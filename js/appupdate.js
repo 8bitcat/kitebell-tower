@@ -1,6 +1,6 @@
 // Självuppdatering i iPhone-appen (Capacitor + @capgo/capacitor-updater i manuellt läge, som Santa Surfer och Kurvkungen):
 //   1. version.json på webben (GitHub Pages) säger vilken spelversion som gäller, vilket paket och dess sha256.
-//   2. Är den nyare än den som körs hämtas paketet (app-paket/pebblepond-<V>.zip, också på Pages) i bakgrunden.
+//   2. Är den nyare än den som körs hämtas paketet (app-paket/kitebell-<V>.zip, också på Pages) i bakgrunden.
 //   3. next({ id }) byter till det vid NÄSTA start. Sparningen (localStorage) ligger kvar. Appen går aldrig bakåt.
 // notifyAppReady måste komma inom 15 s efter start (appReadyTimeout), annars rullar Capgo tillbaka till förra paketet –
 // anropa därför startaAppuppdatering() tidigt när spelet startar. På webben gör modulen ingenting.
@@ -52,4 +52,4 @@ export function startaAppuppdatering() {
 // (i appen finns ingen ny kod att ladda om till förrän paketet hämtats). Ger true när ett paket väntar på omstart.
 export const harAppuppdatering = () => !!UPD;
 export async function letaNu() { if (!UPD) return false; await leta(); return !!vantar; }
-if (typeof window !== 'undefined') window.__ppAppUpdate = letaNu;
+if (typeof window !== 'undefined') window.__kbAppUpdate = letaNu;

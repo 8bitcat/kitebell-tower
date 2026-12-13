@@ -1,14 +1,14 @@
-// Ljudet. Filerna i audio/sfx och audio/music görs av vår lokala AI (ACE-Step + Stable Audio, ai-ljud/pp_kedja.sh).
+// Ljudet. Filerna i audio/sfx och audio/music görs av vår lokala AI (ACE-Step + Stable Audio, ai-ljud/kb_kedja.sh).
 // Saknas en fil spelas en enkel syntton i stället, så att varje tryck alltid hörs. Musik och ljud slås av var för sig.
-const KEY = 'pebblepond.ljud';
+const KEY = 'kitebell.ljud';
 const S = (() => { try { return { music: true, sfx: true, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return { music: true, sfx: true }; } })();
 const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* ok */ } };
 export const soundOn = () => S.sfx, musicOn = () => S.music;
 
 let ac = null, master = null, musicGain = null, ambGain = null, glideGain = null;
 const bufs = new Map(), missing = new Set();
-const SFX = ['klick', 'oppna', 'stang', 'fel', 'kast', 'svep', 'stot', 'stot_mjuk', 'ut', 'spricka', 'vind', 'poang', 'vinst', 'forlust', 'pokal', 'jubel', 'kvack_glad', 'kvack_hm', 'kvack_ledsen', 'kop', 'gava', 'kista', 'sten_ny', 'streak', 'amb_damm', 'amb_glid'];
-const MUSIC = ['meny', 'match'];
+const SFX = ['klick', 'oppna', 'stang', 'fel', 'hopp', 'dubbelhopp', 'landa', 'fjader', 'klocka', 'vakna', 'vind', 'kra', 'kugge', 'fall', 'kop', 'gava', 'del_ny', 'streak', 'rekord', 'varld', 'halsning', 'amb_torn', 'amb_glid'];
+const MUSIC = ['meny', 'klattra', 'urverk'];
 
 function ctxOk() {
   if (!ac) {
@@ -38,14 +38,13 @@ export function preload() { if (!ctxOk()) return; for (const n of SFX) loadBuf(`
 
 // reservljud: korta synttoner. [vågform, frekvenser, längd per ton, styrka]
 const SYN = {
-  klick: ['square', [900], 0.03, 0.05], oppna: ['triangle', [330, 440], 0.05, 0.08], stang: ['triangle', [440, 330], 0.05, 0.08], fel: ['square', [140], 0.12, 0.08],
-  kast: ['sawtooth', [70, 60], 0.12, 0.06], svep: ['square', [180, 0, 170], 0.03, 0.025], stot: ['square', [260, 120], 0.03, 0.14], stot_mjuk: ['square', [300], 0.02, 0.07],
-  ut: ['triangle', [120, 80], 0.06, 0.08], spricka: ['sawtooth', [900, 300, 1200], 0.02, 0.06], vind: ['sawtooth', [80], 0.8, 0.02],
-  poang: ['triangle', [988, 1319], 0.08, 0.1], vinst: ['triangle', [523, 659, 784, 1047, 1319], 0.12, 0.13], forlust: ['triangle', [392, 349, 294], 0.18, 0.08],
-  pokal: ['triangle', [392, 523, 659, 784, 1047, 1319], 0.12, 0.13], jubel: ['square', [500, 620, 540, 700], 0.05, 0.05],
-  kvack_glad: ['square', [300, 380], 0.05, 0.06], kvack_hm: ['square', [200, 180], 0.07, 0.06], kvack_ledsen: ['square', [260, 200, 160], 0.07, 0.06],
-  kop: ['triangle', [1047, 1319, 1568], 0.08, 0.1], gava: ['triangle', [523, 784, 1047, 1568], 0.08, 0.11], kista: ['triangle', [392, 523, 784, 1047], 0.08, 0.1],
-  sten_ny: ['sine', [880, 1175, 1568, 2093], 0.07, 0.1], streak: ['sawtooth', [220, 330, 494], 0.09, 0.07],
+  klick: ['square', [1200], 0.025, 0.04], oppna: ['triangle', [392, 523], 0.05, 0.08], stang: ['triangle', [523, 392], 0.05, 0.08], fel: ['square', [140], 0.12, 0.08],
+  hopp: ['triangle', [330, 520], 0.04, 0.07], dubbelhopp: ['triangle', [440, 660, 880], 0.035, 0.07], landa: ['square', [110], 0.03, 0.05], fjader: ['sine', [1760, 2349], 0.05, 0.07],
+  klocka: ['sine', [262, 262, 0, 262], 0.5, 0.16], vakna: ['triangle', [523, 659, 784, 1047, 1319], 0.1, 0.1], vind: ['sawtooth', [90], 0.5, 0.02],
+  kra: ['sawtooth', [520, 380], 0.08, 0.06], kugge: ['square', [180, 90], 0.05, 0.1], fall: ['triangle', [660, 520, 400, 300], 0.09, 0.08],
+  kop: ['triangle', [1047, 1319, 1568], 0.08, 0.1], gava: ['triangle', [523, 784, 1047, 1568], 0.08, 0.11], del_ny: ['sine', [880, 1175, 1568, 2093], 0.07, 0.1],
+  streak: ['triangle', [784, 988, 1175], 0.09, 0.08], rekord: ['triangle', [523, 659, 784, 1047, 1319], 0.12, 0.13], varld: ['triangle', [392, 523, 659, 784, 1047, 1319], 0.12, 0.13],
+  halsning: ['square', [500, 620, 560], 0.05, 0.04],
 };
 function synth(name, vol) {
   const d = SYN[name]; if (!d) return;
@@ -101,7 +100,7 @@ async function setLoop(kind, name, path) {
 }
 export const music = (name) => setLoop('music', name, `audio/music/${name}.m4a`);
 export const ambience = (name) => setLoop('amb', name, `audio/sfx/${name}.m4a`);
-// stenens glid: en slinga som går medan stenen rör sig
+// drakens fladder: en slinga som går medan Wren glider
 export function loopOn(name, vol = 0.5) { loops.glide.vol = vol; setLoop('glide', name, `audio/sfx/${name}.m4a`); }
 export function loopOff() { setLoop('glide', null, null); }
 export function setMusic(on) { S.music = !!on; persist(); if (ac) musicGain.gain.setTargetAtTime(on && loops.music.src ? loops.music.vol : 0, ac.currentTime, 0.2); }

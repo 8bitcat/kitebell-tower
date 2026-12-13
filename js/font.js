@@ -1,4 +1,4 @@
-// Pebbleponds eget pixeltypsnitt: versalhöjd 7 px, underhäng 2 px, varierande bredd. Ritat för hand (rader med # och .).
+// Kitebell Towers pixeltypsnitt (övertaget från studions gemensamma handritade typsnitt): versalhöjd 7 px, underhäng 2 px, varierande bredd.
 // Varje färg får en egen atlas (en liten canvas med alla tecken), så att text ritas med drawImage per tecken.
 const G = {
   A: '.##./#..#/#..#/####/#..#/#..#/#..#', B: '###./#..#/#..#/###./#..#/#..#/###.', C: '.###/#.../#.../#.../#.../#.../.###',

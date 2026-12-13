@@ -1,9 +1,9 @@
 {
-  "name": "pebblepond-curl",
+  "name": "kitebell-tower",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Pebblepond Curl (io.eightbitcat.pebblepondcurl)",
+  "description": "Kitebell Tower (io.eightbitcat.kitebelltower)",
   "scripts": {
     "serve": "node tools/serve.mjs",
     "test": "node tools/prov.mjs"

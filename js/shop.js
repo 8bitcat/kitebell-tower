@@ -1,11 +1,11 @@
 // Köpen i App Store (StoreKit 2 via @capgo/native-purchases, samma tillägg som Santa Surfer och Kurvkungen).
-// Produkterna skapas i App Store Connect med asc/asc-iap.mjs (id io.eightbitcat.pebblepondcurl.<nyckel>).
-// Engångsköpen går att återställa. Vinterpokalen (30 dagar, icke förnyande) bokförs per transaktions-id och räknas
-// från köpdatumet, så en återställning ger bara de dagar som är kvar. Webben har inga köp ("Finns i appen"). ?testkop=1 låtsas köpa (testerna).
+// Produkterna skapas i App Store Connect med asc/asc-iap.mjs (id io.eightbitcat.kitebelltower.<nyckel>).
+// Engångsköpen (nyckel, silke) går att återställa. Fjäderkorgen är förbrukningsbar och bokförs per
+// transaktions-id, så samma köp aldrig ger fjädrar två gånger. Webben har inga köp ("Finns i appen"). ?testkop=1 låtsas köpa (testerna).
 import { known } from './font.js';
 import { kop, persistKop, grantProduct, PRODUCTS } from './state.js';
 
-const PFX = 'io.eightbitcat.pebblepondcurl.';
+const PFX = 'io.eightbitcat.kitebelltower.';
 const consumable = (k) => !PRODUCTS[k]?.once;
 const TEST = (() => { try { return new URLSearchParams(location.search).has('testkop'); } catch { return false; } })();
 const plug = () => { try { return window.Capacitor?.isNativePlatform?.() ? window.Capacitor.Plugins?.NativePurchases || null : null; } catch { return null; } };
@@ -22,7 +22,7 @@ function book(tx) {
   if (!PRODUCTS[k] || tx.revocationDate) return null;
   const tid = String(tx.transactionId || tx.id || '');
   if (tid && kop.tx.includes(tid)) return null;
-  const ok = grantProduct(k, tx);
+  const ok = grantProduct(k);
   if (tid) { kop.tx.push(tid); if (kop.tx.length > 400) kop.tx.splice(0, kop.tx.length - 400); }
   persistKop();
   return ok ? k : null;
@@ -38,7 +38,7 @@ export async function buy(k) {
   kopPagar = true;
   try {
     const tx = await NP.purchaseProduct({ productIdentifier: PFX + k, productType: 'inapp', quantity: 1, isConsumable: consumable(k) });
-    if (!book(tx) && !tx?.transactionId) grantProduct(k, tx);
+    if (!book(tx) && !tx?.transactionId) grantProduct(k);
     st8('kop');
     return 'ok';
   } catch (e) {
@@ -56,7 +56,6 @@ export async function restore(quiet = false) {
     let n = 0;
     for (const tx of r?.purchases || []) {
       const k = String(tx.productIdentifier || '').slice(PFX.length);
-      if (PRODUCTS[k]?.pass) { const d = Date.parse(tx.purchaseDate || '') || Number(tx.purchaseDate) || 0; if (d && Date.now() - (d < 1e12 ? d * 1000 : d) > 30 * 864e5) continue; }
       if (book(tx)) n++;
     }
     return n;

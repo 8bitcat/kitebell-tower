@@ -35,9 +35,9 @@ export const PARTS = [
 ];
 // drakens utseende (svansen och duken). lapp = start, sol = sviten dag 7, regnbage = Silkesdraken
 export const LOOKS = {
-  lapp: { name: ['Patched kite', 'Lappad drake'], a: '#d9483b', b: '#f4ecd6', tail: ['#d9483b', '#f4ecd6'] },
-  sol: { name: ['Sunrise kite', 'Soluppgångsdraken'], a: '#f2b134', b: '#f28c7a', tail: ['#f2b134', '#f28c7a', '#f4ecd6'] },
-  regnbage: { name: ['Silk kite', 'Silkesdraken'], a: '#8f6bd6', b: '#f4ecd6', tail: ['#d9483b', '#f2b134', '#6fae4f', '#5b8fd6', '#8f6bd6'] },
+  lapp: { name: ['Patched kite', 'Lappad drake'], short: ['Patched', 'Lappad'], a: '#d9483b', b: '#f4ecd6', tail: ['#d9483b', '#f4ecd6'] },
+  sol: { name: ['Sunrise kite', 'Soluppgångsdraken'], short: ['Sunrise', 'Solgång'], a: '#f2b134', b: '#f28c7a', tail: ['#f2b134', '#f28c7a', '#f4ecd6'] },
+  regnbage: { name: ['Silk kite', 'Silkesdraken'], short: ['Silk', 'Silke'], a: '#8f6bd6', b: '#f4ecd6', tail: ['#d9483b', '#f2b134', '#6fae4f', '#5b8fd6', '#8f6bd6'] },
 };
 
 // dagens gåva: sju kort, ett per dag man kommer. Dag 7 = en drakdel (gratis nivå) och första gången solskinnsdraken
