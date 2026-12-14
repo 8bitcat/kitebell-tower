@@ -13,3 +13,6 @@
 - 2026-12-14 Dagens torn: ett liv per försök men obegränsat med gratis nya försök; bästa höjden räknas. Ingen energi och inga väntetider.
 - 2026-12-14 Botten (tools/bot.mjs) hittade att Wren fastnade mot högerväggen på golvavsatsen. Rättat i sim.js innan något bygge.
 - 2026-12-14 Webbsidorna (privacy/support) ligger på GitHub Pages i det publika repot 8bitcat/kitebell-tower, som för Pebblepond.
+- 2026-12-14 Kategorin blev Games → Action + Casual. Apple har ingen Arcade-underkategori i API:t (409).
+- 2026-12-14 Bygge 1.0 (1) är VALID och IN_BETA_TESTING (inskickskoll 0 fel, 1 varning om iPad; iPad 13"-bilderna finns). Carl stod INVITED, så inbjudan skickades igen.
+- 2026-12-14 Inskicket väntar på AI-ljudet (grundregel 3: musik och ljud från vår lokala AI). job-000037 står på plats 18 i GPU-kön, och kedjan startar själv när det är dess tur. Sedan: ljuden in i audio/, bygge 2 och inskick med AFTER_APPROVAL. Syntljudet i bygge 1 är bara reserv.
