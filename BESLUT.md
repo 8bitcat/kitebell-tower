@@ -16,3 +16,4 @@
 - 2026-12-14 Kategorin blev Games → Action + Casual. Apple har ingen Arcade-underkategori i API:t (409).
 - 2026-12-14 Bygge 1.0 (1) är VALID och IN_BETA_TESTING (inskickskoll 0 fel, 1 varning om iPad; iPad 13"-bilderna finns). Carl stod INVITED, så inbjudan skickades igen.
 - 2026-12-14 Inskicket väntar på AI-ljudet (grundregel 3: musik och ljud från vår lokala AI). job-000037 står på plats 18 i GPU-kön, och kedjan startar själv när det är dess tur. Sedan: ljuden in i audio/, bygge 2 och inskick med AFTER_APPROVAL. Syntljudet i bygge 1 är bara reserv.
+- 2026-12-14 07:15 «Pusha alla» från Kontrolltornet: bygge 1 skickas inte in med syntljud (grundregel 3 går före). job-000037 står som nr 15 i GPU-kön (14 jobb före, ~12 h). Ljudkedjan startar själv; då bygge 2 och inskick med AFTER_APPROVAL. Carl stod fortfarande INVITED i TestFlight, så inbjudan skickades igen.
