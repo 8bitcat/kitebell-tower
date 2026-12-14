@@ -28,7 +28,7 @@ function run(T, kite, f0, { secs, floors, oneLife }) {
       plan = null; let best = null; const other = [];
       for (const g of GL) { const y = tj(W, g); if (y == null) continue; if (!best || y > best.y) best = { y, g }; if (Math.abs(y - W.y) > 1) other.push({ y, g }); }
       if (best && best.y > W.y + 4) { press = true; plan = best; gt = 0; }
-      else if (t - since > 1.2 && other.length) { plan = other[Math.floor(Math.random() * other.length)]; press = true; gt = 0; }
+      else if (t - since > 2.8 && other.length) { plan = other[Math.floor(Math.random() * other.length)]; press = true; gt = 0; }
     }
     const hold = !!plan && W.vy < 0 && gt < plan.g; if (hold) gt += DT;
     const ev = step(W, { press, hold }, DT); t += DT;

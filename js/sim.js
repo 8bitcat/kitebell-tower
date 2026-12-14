@@ -37,8 +37,9 @@ export function step(W, inp, dt) {
     // vänd vid kanten (och vid spikar: Wren är försiktig när hon springer)
     let a = lx + 3, b = lx + l.w - 3;
     if (l.spike) { const s0 = l.spike[0] + (lx - l.x), s1 = l.spike[1] + (lx - l.x); if (W.x < s0) b = Math.min(b, s0 - 4); else a = Math.max(a, s1 + 4); }
+    // tornväggen räknas som kant (annars fastnar hon mot väggen på golvavsatsen, som är hela bredden)
+    a = Math.max(a, 4); b = Math.min(b, PW - 4);
     if (W.x > b) { W.x = b; W.dir = -1; } else if (W.x < a) { W.x = a; W.dir = 1; }
-    W.x = Math.max(4, Math.min(PW - 4, W.x));
     W.y = l.y;
     if (inp.press) { W.vy = K.JUMP; W.ground = null; W.jumps = 1; ev.push({ t: 'hopp' }); }
   } else {
