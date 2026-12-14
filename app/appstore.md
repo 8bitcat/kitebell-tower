@@ -28,8 +28,14 @@ Wren springer själv och vänder vid väggarna. Tryck var som helst för att hop
 VÄCK TORNET
 Högst upp på varje våning väntar en sovande klocka. Ring i den så fylls den grå stenen med färg, fönstren tänds och tornets invånare kommer ut och hälsar. Klockan är också din kontrollpunkt: knuffar en kråka eller ett kugghjul ned dig börjar du om vid den senaste klockan.
 
-FYRA VÄRLDAR
-Var tionde våning byter tornet skepnad: Murgrönssalarna, Molnträdgården med varma uppvindar, Urverket med snurrande kugghjul i mässing och Stormtaket med blixtar och kråkbon.
+FEM VÄRLDAR
+Var tionde våning byter tornet skepnad: Murgrönssalarna, Molnträdgården med varma uppvindar, Urverket med snurrande kugghjul i mässing, Stormtaket med blixtar och kråkbon och Lyktloftet, där smala lyktavsatser gungar och fladdermöss flaxar i mörkret.
+
+LYKTOR OCH FÖLJESLAGARE
+Hitta de tio lyktorna som gömmer sig i Lyktloftet så får du Lyktdraken och en liten mal som följer dig. En sparv och en ugglunge kan också följa med.
+
+PRESTATIONER
+Elva prestationer och två topplistor i Game Center: högsta våningen och dagens torn.
 
 BYGG EN BÄTTRE DRAKE
 Samla fjädrar på vägen och använd dem i drakateljén: längre vingar som glider längre, dubbelhopp och en vindmagnet som drar fjädrarna till dig.
@@ -37,7 +43,19 @@ Samla fjädrar på vägen och använd dem i drakateljén: längre vingar som gli
 DAGENS TORN
 Varje dag finns ett nytt torn, samma för alla. Klättra så högt du kan, ta upp till tre stjärnor, dela din höjd och jämför med kompisar med en sexsiffrig kod – inget konto behövs. Tornets invånare ger dig tre små uppdrag varje dag, och en gåva väntar varje dag du kommer.
 
-Mysig pixelgrafik och lugn musik. Ingen reklam, ingen spårning och inga prenumerationer. Varje våning går att klättra utan att betala. Frivilliga engångsköp: Klockringarens nyckel, Silkesdraken och Fjäderkorgen.
+Mysig pixelgrafik och lugn musik. Ingen reklam, ingen spårning och inga prenumerationer. Varje våning går att klättra utan att betala. Frivilliga engångsköp: Klockringarens nyckel, Silkesdraken, Norrskenspaketet, Klätterpaketet och Fjäderkorgen.
+```
+
+**What's New** (högst 4 000)
+```
+En ny värld: Lyktloftet (våning 40–49). Smala lyktavsatser gungar i mörkret och fladdermöss flaxar över våningarna.
+
+• Hitta de tio lyktorna och få Lyktdraken och en liten mal som följeslagare
+• Följeslagare: Sparven, Lilla malen och Ugglungen följer med när du klättrar
+• Nya drakar i ateljén under den nya fliken Utseende
+• Elva prestationer och topplistor i Game Center
+• Tre nya dagliga uppdrag
+• Två nya frivilliga paket: Norrskenspaketet och Klätterpaketet
 ```
 
 **Keywords** (högst 100, kommatecken utan mellanslag)

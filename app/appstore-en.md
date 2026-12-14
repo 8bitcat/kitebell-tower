@@ -28,8 +28,14 @@ Wren runs by herself and turns at the walls. Tap anywhere to jump. Hold your fin
 WAKE THE TOWER
 At the top of every floor a sleeping bell is waiting. Ring it, and the grey stone fills with colour, the windows light up and the tower folk come out to say hello. The bell is also your checkpoint: if a crow or a cog knocks you down, you start again from the last bell.
 
-FOUR WORLDS
-Every ten floors the tower changes: the Ivy Halls, the Cloud Garden with warm updrafts, the Clockwork with turning brass cogs and the Storm Roof with lightning and crow nests.
+FIVE WORLDS
+Every ten floors the tower changes: the Ivy Halls, the Cloud Garden with warm updrafts, the Clockwork with turning brass cogs, the Storm Roof with lightning and crow nests, and the Lantern Loft, where narrow lamp ledges sway and bats flutter in the dark.
+
+LANTERNS AND COMPANIONS
+Find the ten lanterns hidden in the Lantern Loft to earn the Lantern kite and a little moth that follows you. A sparrow and an owlet can join you too.
+
+ACHIEVEMENTS
+Eleven achievements and two Game Center leaderboards: the highest floor and today's tower.
 
 BUILD A BETTER KITE
 Collect feathers on the way and spend them in the kite workshop: longer wings to glide further, a double jump and a wind magnet that pulls feathers to you.
@@ -37,7 +43,19 @@ Collect feathers on the way and spend them in the kite workshop: longer wings to
 TODAY'S TOWER
 Every day there is a new tower, the same for everyone. Climb as high as you can, earn up to three stars, share your height and compare with friends using a six-digit code – no account needed. The tower folk give you three small tasks every day, and a daily gift waits for you.
 
-Cozy pixel art and calm music. No ads, no tracking and no subscriptions. Every floor can be climbed without paying. Optional one-time purchases: the Bell Ringer's Key, the Silk Kite and the Feather Basket.
+Cozy pixel art and calm music. No ads, no tracking and no subscriptions. Every floor can be climbed without paying. Optional one-time purchases: the Bell Ringer's Key, the Silk Kite, the Aurora Pack, the Climber's Starter Pack and the Feather Basket.
+```
+
+**What's New** (max 4,000)
+```
+A new world: the Lantern Loft (floors 40–49). Narrow lamp ledges sway in the dark and bats flutter across the floors.
+
+• Find the ten lanterns to earn the Lantern kite and a little moth companion
+• Companions: the Sparrow, the Little moth and the Owlet follow you as you climb
+• New kites in the Workshop under the new Look tab
+• Eleven achievements and Game Center leaderboards
+• Three new daily tasks
+• Two new optional packs: the Aurora Pack and the Climber's Starter Pack
 ```
 
 **Keywords** (max 100, commas without spaces – words already in the name and subtitle are indexed anyway)
@@ -62,7 +80,7 @@ https://8bitcat.github.io/kitebell-tower/
 
 **Notes**
 ```
-1) No account or login. The first start goes straight into the first floor of the tower with a short guide (TAP to jump, HOLD while falling to glide, feathers, ring the bell). The guide can be skipped ("Skip guide") and is shown again from Settings → How to play (5 steps).
+1) No account or login. The first start goes straight into the first floor of the tower with a short guide (TAP to jump, HOLD while falling to glide, feathers, ring the bell). The guide can be skipped ("Skip guide") and is shown again from Settings → How to play (6 steps).
 
 2) How to play (portrait, one thumb): Wren runs by herself. Tap anywhere to jump; hold the finger down while falling to glide with the kite. Landing on the full-width floor at the top of a floor rings its bell, wakes the floor up and saves a checkpoint. Crows, cogs and spikes knock Wren down; she then starts again from the last bell. There is no game over in the main tower.
 
@@ -70,7 +88,7 @@ https://8bitcat.github.io/kitebell-tower/
 
 4) Start screen: CLIMB (continues from the last bell), and at the bottom Workshop (kite parts bought with feathers), Map (the tower map), Daily (today's tower, daily tasks and friends) and Shop. At the top: streak, settings, daily gift and friends.
 
-5) In-app purchases (all non-consumable except the Feather Basket): Bell Ringer's Key (start from any woken bell on the tower map and double feathers; offered once when floor 20 is reached), Silk Kite (glides 30 % longer, rainbow look; offered once after falling three times on the same floor, from the 3rd session), Feather Basket (consumable, 800 feathers; shown in the Workshop when an upgrade is at most 800 feathers away). Every floor can be climbed without paying. Restore purchases is in the Shop and in Settings.
+5) In-app purchases (all non-consumable except the Feather Basket): Bell Ringer's Key (start from any woken bell on the tower map and double feathers; offered once when floor 20 is reached), Silk Kite (glides 30 % longer, rainbow look; offered once after falling three times on the same floor, from the 3rd session), Feather Basket (consumable, 800 feathers; shown in the Workshop when an upgrade is at most 800 feathers away). Aurora Pack (new in 1.1, non-consumable): the Aurora kite and the Owlet companion, cosmetic only, chosen in Workshop → Look; offered once at floor 43. Climber's Starter Pack (new in 1.1, non-consumable): 600 feathers once, the Sunrise kite and the Sparrow companion. Every floor can be climbed without paying. Restore purchases is in the Shop and in Settings.
 
 6) Friends: no accounts. Each install gets a random six-digit code and a nickname from a built-in list; players cannot type names or messages. Adding a friend's code compares heights in today's tower. Data is stored on our own server kitebell.8bitcat.io and is erased with "Reset my climber code" in Settings.
 
@@ -79,4 +97,8 @@ https://8bitcat.github.io/kitebell-tower/
 8) Settings also have "More games from 8bitcat" (opens the App Store pages of our other apps) and a link to rate the game.
 
 9) Anonymous statistics (no tracking, no IDFA, no ATT): a random install id and game events go to stats.8bitcat.io to measure retention.
+
+10) Game Center (new in 1.1): the game signs in silently in the background and never waits for it. Two leaderboards (highest floor, today's tower) and eleven achievements; the list is under Map → Achievements, with a Game Center button.
+
+11) New world in 1.1: the Lantern Loft starts at floor 40. To see it quickly, the Bell Ringer's Key lets you start from any woken bell.
 ```
