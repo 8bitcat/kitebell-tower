@@ -17,7 +17,7 @@ const HAR = path.dirname(fileURLToPath(import.meta.url)), STORE = path.join(HAR,
 const ISS = '08e19ca3-bbeb-4a09-8096-06f1e3eb6e4b', KID = '94H7H2CY53', APP = '6846888788';   // Kitebell Tower
 const KEYFILE = 'C:/Users/palss/Downloads/AuthKey_94H7H2CY53.p8';
 const BILD = path.join(STORE, 'iap', 'granskning.jpg');   // butiken i spelet, iPhone 2208×1242 (tools/iap-bild.mjs)
-const REVIEW = "Open the shop with the Shop button in the bottom row of the start screen (the first start goes straight into floor 1; tap the pause button at the top right and 'Back to the tower' to reach the start screen). Bell Ringer's Key (non-consumable): on the tower map (Map button) every woken floor can be chosen as a starting point, and every feather counts double. Silk Kite (non-consumable): the kite glides 30 % longer and gets a rainbow tail (visible in the Workshop under Kite cloth). Feather Basket (consumable): 800 feathers for the kite workshop. Restore purchases is in the shop and in the settings.";
+const REVIEW = "Open the shop with the Shop button in the bottom row of the start screen (the first start goes straight into floor 1; tap the pause button at the top right and 'Back to the tower' to reach the start screen). Bell Ringer's Key (non-consumable): on the tower map (Map button) every woken floor can be chosen as a starting point, and every feather counts double. Silk Kite (non-consumable): the kite glides 30 % longer and gets a rainbow tail (visible in the Workshop under Kite cloth). Feather Basket (consumable): 800 feathers for the kite workshop. Aurora Pack (non-consumable, new in 1.1): the Aurora kite and the Owlet companion, cosmetic only; choose them in the Workshop under the Look tab. Climber's Starter Pack (non-consumable, new in 1.1): 600 feathers once, the Sunrise kite and the Sparrow companion. Restore purchases is in the shop and in the settings.";
 const key = fs.readFileSync(KEYFILE, 'utf8');
 const b64 = (o) => Buffer.from(typeof o === 'string' ? o : JSON.stringify(o)).toString('base64url');
 function jwt() {
@@ -49,6 +49,11 @@ const PRODUKTER = [
     'en-US': ['Silk Kite', 'Glides 30 % longer, with a rainbow tail'], sv: ['Silkesdraken', 'Glider 30 % längre, med regnbågssvans'] } },
   { sku: PFX + 'fjaderkorg', typ: 'CONSUMABLE', usd: 1.49, loc: {
     'en-US': ['Feather Basket', '800 feathers for the kite workshop'], sv: ['Fjäderkorg', '800 fjädrar till drakateljén'] } },
+  // 1.1 (utbyggnaden Lyktloftet, 2026-12-14)
+  { sku: PFX + 'norrsken', typ: 'NON_CONSUMABLE', usd: 1.99, loc: {
+    'en-US': ['Aurora Pack', 'Aurora kite and Owlet companion, looks only'], sv: ['Norrskenspaketet', 'Norrskensdraken och Ugglungen, bara utseende'] } },
+  { sku: PFX + 'startpaket', typ: 'NON_CONSUMABLE', usd: 0.99, loc: {
+    'en-US': ["Climber's Starter Pack", '600 feathers, Sunrise kite and Sparrow'], sv: ['Klätterpaketet', '600 fjädrar, Soluppgångsdraken och Sparven'] } },
 ];
 for (const P of PRODUKTER) {
   P.namn = P.loc['en-US'][0];   // referensnamnet i App Store Connect

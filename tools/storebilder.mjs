@@ -47,7 +47,10 @@ for (const lang of SPRAK) for (const enh of ENHETER) {
   const modal = (m, data = null) => ev(([m, d]) => { const G = window.__kb.G; G.queue = []; G.modal = m; G.mdata = d; }, [m, data]);
   if (IAP) {
     await ev(() => window.__kb.goHome()); await modal('shop', {});
-    await pg.waitForTimeout(700); await pg.screenshot({ path: path.join(mapp, 'granskning.jpg'), type: 'jpeg', quality: 92 });
+    await pg.waitForTimeout(4500);   // prestationsrutan vid start hinner försvinna
+    // 1.1: rulla butiken så att de nya köpen (Norrskenspaketet, Klätterpaketet) syns i granskningsbilden
+    if (process.argv[3] !== 'topp') { await pg.mouse.move(207, 560); await pg.mouse.down(); await pg.mouse.move(207, 330, { steps: 8 }); await pg.mouse.up(); await pg.waitForTimeout(500); }
+    await pg.screenshot({ path: path.join(mapp, 'granskning.jpg'), type: 'jpeg', quality: 92 });
     console.log('✓ app/store/iap/granskning.jpg'); await pg.close(); continue;
   }
   let n = 0;
