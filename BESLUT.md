@@ -20,3 +20,17 @@
 - 2026-12-14 07:15 Kontrolltornet («Pusha alla», 07:09): vänta inte. Kitebell-ljudet (job-000037) stod kvar på plats 18 i GPU-kön, där tre jobb hann klart på fem timmar (ungefär 20 h kvar). Rekommenderat val: skicka in bygge 1 nu med AFTER_APPROVAL. Syntljud och syntmusik följer med som reserv. AI-ljudet kommer med självuppdateringen (tools/slapp.mjs) så fort jobbet är klart, utan nytt bygge eller ny granskning. Då uppfylls grundregel 3.
 - 2026-12-14 07:20 Inskickad: 1.0 bygge 1, inskick 778f348f, AFTER_APPROVAL, köpen nyckel/silke/fjaderkorg med. Beskrivningen säger «lugn musik» i stället för «folkmusik på flöjt» tills AI-ljudet finns.
 - 2026-12-14 13:05 Kontrolltornet («Pusha alla», 13:01): inget kvar att trycka på. 1.0 (1) är WAITING_FOR_REVIEW med de tre köpen. AI-ljudet (job-000037) står kvar i GPU-kön; gpu:21 kör nu och vårt jobb är gpu:31. Det går ut med självuppdateringen när det är klart.
+
+## 14 dec: utbyggnad 1.1 («Expandera» från Kontrolltornet 14:18)
+- 2026-12-14 1.0 ligger hos Apple (WAITING_FOR_REVIEW). Den dras inte tillbaka. Utbyggnaden blir version 1.1.
+- 2026-12-14 E1: den nya världen heter Lyktloftet (våning 40–49 i varje varv, +25 % våningar). Där finns smala lyktavsatser som gungar och fladdermöss som flyger i åttor. Svårigheten stiger med varven som förut. Botten klarade 10/10 våningar, med och utan drakdelar, utan fall.
+- 2026-12-14 E2: de nya figurerna är fladdermusen (fiende, «PIP!»), lyktvaktaren Lumi (folk i världen) och tre följeslagare: Sparven, Lilla malen och Ugglungen. Följeslagarna är bara utseende och påverkar inte klättringen.
+- 2026-12-14 E3: en samling med tio lyktor (en per våning i Lyktloftet). Hela samlingen ger Lyktdraken, Lilla malen och 300 fjädrar. Nya drakar: Natt (600 fjädrar), Lykta (samlingen) och Norrsken (köp). Ateljén har fått fliken Utseende.
+- 2026-12-14 E4: två nya köp, Norrskenspaketet $1.99 (Norrskensdraken + Ugglungen, bara utseende) och Klätterpaketet $0.99 (600 fjädrar, Soluppgångsdraken och Sparven). Priserna ligger inom spannet i spelets butik ($0.99–$3.99). De gamla köpens priser är orörda. De nya köpen syns bara när StoreKit returnerar dem, så 1.0-binären visar aldrig ett köp som inte går att göra.
+- 2026-12-14 E5: tre nya uppdrag (glid 40 s, 8 vindstötar, 500 m) och elva prestationer med en egen lista (knappen Prestationer på Tornkartan). Game Center har två topplistor (högsta våning, dagens torn) och elva prestationer. Vi använder ett eget litet plugin (GameCenterPlugin.swift) i stället för ett tredjepartspaket. Inloggningen är tyst och spelet väntar aldrig på Game Center. In-App Event «Lyktloftet öppnar» läggs upp när 1.0 är ute.
+- 2026-12-14 E6: en röd NY-etikett på Karta-knappen och på de nya köpen tills spelaren har sett dem. Påminnelsen till spelare som slutat säger «En ny värld är öppen! Lyktloftet …». Återvändande spelare får en gång rutan «Nytt: Lyktloftet». «Nyheter i versionen» skrivs på engelska och svenska.
+- 2026-12-14 Musiken till Lyktloftet och ljuden lykta/fladder/samling ligger i samma AI-ljudjobb (job-000037). Tills det är klart spelas syntljudet som reserv.
+- 2026-12-14 Provspel med Playwright (tools/prov.mjs): inga fel i konsolen. Hela samlingen gav `{r:2, look:true, mal:true}`, och prestationerna v10, v20, v30, v40 och lyktor delades ut.
+
+![Lyktloftet: klättring, glid, högre våning, hela samlingen, hem med Sparven](docs/prov/1.1-lyktloftet.jpg)
+![Tornkartan med NY, Prestationer, Ateljéns utseende-flik, butiken med de nya köpen](docs/prov/1.1-menyer.jpg)

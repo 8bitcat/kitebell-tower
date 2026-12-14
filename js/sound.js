@@ -7,8 +7,8 @@ export const soundOn = () => S.sfx, musicOn = () => S.music;
 
 let ac = null, master = null, musicGain = null, ambGain = null, glideGain = null;
 const bufs = new Map(), missing = new Set();
-const SFX = ['klick', 'oppna', 'stang', 'fel', 'hopp', 'dubbelhopp', 'landa', 'fjader', 'klocka', 'vakna', 'vind', 'kra', 'kugge', 'fall', 'kop', 'gava', 'del_ny', 'streak', 'rekord', 'varld', 'halsning', 'amb_torn', 'amb_glid'];
-const MUSIC = ['meny', 'klattra', 'urverk'];
+const SFX = ['klick', 'oppna', 'stang', 'fel', 'hopp', 'dubbelhopp', 'landa', 'fjader', 'klocka', 'vakna', 'vind', 'kra', 'kugge', 'fall', 'kop', 'gava', 'del_ny', 'streak', 'rekord', 'varld', 'halsning', 'amb_torn', 'amb_glid', 'lykta', 'fladder', 'samling'];
+const MUSIC = ['meny', 'klattra', 'urverk', 'lykta'];
 
 function ctxOk() {
   if (!ac) {
@@ -45,6 +45,7 @@ const SYN = {
   kop: ['triangle', [1047, 1319, 1568], 0.08, 0.1], gava: ['triangle', [523, 784, 1047, 1568], 0.08, 0.11], del_ny: ['sine', [880, 1175, 1568, 2093], 0.07, 0.1],
   streak: ['triangle', [784, 988, 1175], 0.09, 0.08], rekord: ['triangle', [523, 659, 784, 1047, 1319], 0.12, 0.13], varld: ['triangle', [392, 523, 659, 784, 1047, 1319], 0.12, 0.13],
   halsning: ['square', [500, 620, 560], 0.05, 0.04],
+  lykta: ['sine', [1319, 1760, 2093], 0.06, 0.08], fladder: ['square', [900, 700], 0.04, 0.05], samling: ['triangle', [523, 659, 784, 1047, 1319, 1568], 0.11, 0.12],
 };
 function synth(name, vol) {
   const d = SYN[name]; if (!d) return;
@@ -83,6 +84,7 @@ export function blip(pitch = 'mellan') {
 const PAT = {
   meny: { bpm: 84, bas: [48, 55, 52, 55, 45, 52, 47, 55], mel: [72, 0, 76, 79, 0, 76, 74, 0, 72, 0, 69, 72, 0, 74, 76, 0] },
   klattra: { bpm: 112, bas: [45, 52, 48, 55, 43, 50, 47, 52], mel: [69, 72, 76, 72, 74, 76, 79, 76, 72, 76, 81, 79, 76, 74, 72, 0] },
+  lykta: { bpm: 92, bas: [40, 47, 43, 47, 45, 52, 47, 50], mel: [76, 0, 79, 83, 0, 79, 76, 74, 71, 0, 74, 76, 0, 71, 67, 0] },
   urverk: { bpm: 96, bas: [43, 50, 47, 50, 41, 48, 45, 50], mel: [67, 71, 74, 71, 72, 74, 76, 0, 74, 72, 71, 67, 69, 71, 72, 0] },
 };
 function synthMusic(name) {

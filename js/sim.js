@@ -1,6 +1,6 @@
 // Wrens fysik: springa fram och tillbaka på avsatsen, hoppa, dubbelhoppa, glidflyga, uppvindar, faror och fjädrar.
 // Ren JS utan canvas (provet tools/balans.mjs kör den i node). Spelet ritar bara det som står här.
-import { PW, ledgeX, ledgeDX, crowPos, gearPos } from './world.js';
+import { PW, ledgeX, ledgeDX, crowPos, gearPos, batPos } from './world.js';
 import { FLOOR_H } from './data.js';
 
 export const K = {
@@ -83,6 +83,12 @@ export function step(W, inp, dt) {
   for (const F of floors) {
     for (const c of F.crows) { const p = crowPos(c, t); if (Math.abs(p.x - cx) < 8 && Math.abs(p.y - cy) < 8) { hit(W, 'kra', ev); return ev; } }
     for (const g of F.gears) { const p = gearPos(g, t); if ((p.x - cx) ** 2 + (p.y - cy) ** 2 < (g.r + 4) ** 2) { hit(W, 'kugge', ev); return ev; } }
+    for (const b of F.bats || []) { const p = batPos(b, t); if (Math.abs(p.x - cx) < 7 && Math.abs(p.y - cy) < 6) { hit(W, 'fladder', ev); return ev; } }
+  }
+  // lyktan i Lyktloftet (1.1)
+  for (const F of floors) {
+    const L = F.lantern, key = 'L' + F.f;
+    if (L && !W.got.has(key) && (L.x - cx) ** 2 + (L.y - cy) ** 2 < 12 * 12) { W.got.add(key); ev.push({ t: 'lykta', i: L.i, x: L.x, y: L.y }); }
   }
   // fjädrar (magneten gör räckvidden större)
   const R = 9 + magnetR(W.kite);

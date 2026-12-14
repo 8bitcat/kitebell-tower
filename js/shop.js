@@ -14,6 +14,8 @@ const prices = {};
 const st8 = (h) => { try { window.stats8?.h(h); } catch { /* ingen statistik */ } };
 let kopPagar = false;                                    // ett köp via buy() pågår (statistiken räknar det där)
 export const priceText = (k) => prices[k] || PRODUCTS[k].usd;
+// nya köp (1.1) visas i appen först när App Store har svarat med ett pris (annars är de inte godkända än)
+export const offered = (k) => !PRODUCTS[k]?.ny || !plug() || !!prices[k] || !!kop.own[k];
 
 function book(tx) {
   const id = String(tx?.productIdentifier || '');

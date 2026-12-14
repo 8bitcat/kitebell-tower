@@ -1,18 +1,22 @@
 // Kitebell Tower – världarna, drakdelarna, invånarna, gåvorna, uppdragen och «Fler spel».
 // All text är par [engelska, svenska].
 
-// Var tionde våning är en ny värld (våning 1–9, 10–19, 20–29, 30–39), sedan börjar varvet om med starkare vind.
+// Var tionde våning är en ny värld (våning 1–9, 10–19, 20–29, 30–39, 40–49), sedan börjar varvet om med starkare vind.
+// Lyktloftet (världen högst upp) kom i 1.1.
 export const WORLDS = [
   { id: 'ivy', name: ['Ivy Halls', 'Murgrönssalarna'], sky: ['#f6b98a', '#f2d3a8', '#f4ecd6'], wall: '#6b7fa3', about: ['Sleepy stone halls wrapped in ivy. The sun is just rising.', 'Sömniga stensalar inlindade i murgröna. Solen har precis gått upp.'] },
   { id: 'cloud', name: ['Cloud Garden', 'Molnträdgården'], sky: ['#9fc4e8', '#cfe2f2', '#f4ecd6'], wall: '#8494b3', about: ['Flower pots on the window sills and warm updrafts between the clouds.', 'Blomkrukor i fönstren och varma uppvindar mellan molnen.'] },
   { id: 'clock', name: ['The Clockwork', 'Urverket'], sky: ['#c98a5a', '#e8b878', '#f2d3a8'], wall: '#7a6a5a', about: ['Brass cogs that never stopped turning, even when the wind slept.', 'Kugghjul i mässing som aldrig slutade snurra, inte ens när vinden sov.'] },
   { id: 'storm', name: ['Storm Roof', 'Stormtaket'], sky: ['#3a3f5e', '#5a6284', '#8494b3'], wall: '#4f5d80', about: ['Slate tiles, lightning and the crows\' own nests. Hold on to your kite!', 'Skifferplattor, blixtar och kråkornas egna bon. Håll i draken!'] },
+  { id: 'lantern', name: ['Lantern Loft', 'Lyktloftet'], sky: ['#1d1b3a', '#3b2f5e', '#6a4f7e'], wall: '#5e4a72', ny: '1.1', about: ['Paper lanterns, sleepy bats and the moths who light the way. Find all ten lanterns!', 'Papperslyktor, sömniga fladdermöss och malarna som lyser upp vägen. Hitta alla tio lyktor!'] },
 ];
 export const FLOOR_H = 480;        // en våning i pixlar (8 px = 1 meter, alltså 60 m per våning)
 export const PX_PER_M = 8;
 export const worldOf = (floor1) => WORLDS[Math.floor(floor1 / 10) % WORLDS.length];
 export const worldIdx = (floor1) => Math.floor(floor1 / 10) % WORLDS.length;
-export const lapOf = (floor1) => Math.floor(floor1 / 40);
+export const lapOf = (floor1) => Math.floor(floor1 / (10 * WORLDS.length));
+export const NY = '1.1';          // versionen med det senaste nya innehållet («Nytt»-märket)
+export const LANTERNS = 10;       // lyktorna i Lyktloftet (en per våning)
 
 // invånarna som vaknar när klockan ringer (en per värld) och deras hälsningar
 export const FOLK = {
@@ -20,6 +24,7 @@ export const FOLK = {
   cloud: { name: 'Nimbus', who: ['the cloud sheep', 'molnfåret'], spr: 'nimbus' },
   clock: { name: 'Kuggis', who: ['the clock beetle', 'urverksbaggen'], spr: 'kuggis' },
   storm: { name: 'Tova', who: ['the storm owl', 'stormugglan'], spr: 'tova' },
+  lantern: { name: 'Lumi', who: ['the lantern moth', 'lyktmalen'], spr: 'lumi' },
 };
 export const HELLO = [
   ['Thank you, Wren!', 'Tack, Wren!'], ['The bell! I heard the bell!', 'Klockan! Jag hörde klockan!'], ['Our floor is awake again!', 'Vår våning är vaken igen!'],
@@ -38,6 +43,17 @@ export const LOOKS = {
   lapp: { name: ['Patched kite', 'Lappad drake'], short: ['Patched', 'Lappad'], a: '#d9483b', b: '#f4ecd6', tail: ['#d9483b', '#f4ecd6'] },
   sol: { name: ['Sunrise kite', 'Soluppgångsdraken'], short: ['Sunrise', 'Solgång'], a: '#f2b134', b: '#f28c7a', tail: ['#f2b134', '#f28c7a', '#f4ecd6'] },
   regnbage: { name: ['Silk kite', 'Silkesdraken'], short: ['Silk', 'Silke'], a: '#8f6bd6', b: '#f4ecd6', tail: ['#d9483b', '#f2b134', '#6fae4f', '#5b8fd6', '#8f6bd6'] },
+  // 1.1: nattdraken köps för fjädrar, lyktdraken ger lyktsamlingen, norrskensdraken finns i Norrskenspaketet
+  natt: { name: ['Night kite', 'Nattdraken'], short: ['Night', 'Natt'], a: '#3a3f83', b: '#f2b134', tail: ['#3a3f83', '#f2b134', '#22263b'], cost: 600 },
+  lykta: { name: ['Lantern kite', 'Lyktdraken'], short: ['Lantern', 'Lykta'], a: '#e8743b', b: '#ffe9a8', tail: ['#e8743b', '#ffe9a8', '#c23a62'] },
+  norrsken: { name: ['Aurora kite', 'Norrskensdraken'], short: ['Aurora', 'Norrsken'], a: '#2fb58f', b: '#9fd8f2', tail: ['#2fb58f', '#5bd6c0', '#9fc4e8', '#8f6bd6', '#c23a62'] },
+};
+
+// 1.1: följeslagarna som flyger bredvid Wren (bara utseende, de ändrar inte klättringen)
+export const PETS = {
+  sparv: { name: ['Sparrow', 'Sparven'], how: ['Wake the Lantern Loft (floor 40).', 'Väck Lyktloftet (våning 40).'] },
+  mal: { name: ['Little moth', 'Lilla malen'], how: ['Find all ten lanterns.', 'Hitta alla tio lyktor.'] },
+  uggla: { name: ['Owlet', 'Ugglungen'], how: ['In the Aurora Pack.', 'I Norrskenspaketet.'] },
 };
 
 // dagens gåva: sju kort, ett per dag man kommer. Dag 7 = en drakdel (gratis nivå) och första gången solskinnsdraken
@@ -53,7 +69,28 @@ export const QUESTS = [
   { id: 'vind', n: 4, f: 40, t: ['Ride {0} updrafts', 'Åk med {0} uppvindar'] },
   { id: 'dagens', n: 1, f: 50, t: ["Climb today's tower", 'Klättra i dagens torn'] },
   { id: 'hojd', n: 300, f: 60, t: ["Reach {0} m in today's tower", 'Nå {0} m i dagens torn'] },
+  // 1.1
+  { id: 'glid2', n: 40, f: 80, t: ['Glide for {0} seconds', 'Glid i {0} sekunder'], key: 'glid' },
+  { id: 'vind2', n: 8, f: 70, t: ['Ride {0} updrafts', 'Åk med {0} uppvindar'], key: 'vind' },
+  { id: 'hojd2', n: 500, f: 90, t: ["Reach {0} m in today's tower", 'Nå {0} m i dagens torn'], key: 'hojd' },
 ];
+
+// 1.1: prestationerna (samma id i Game Center: kb_<id>). p = poäng i Game Center
+export const ACH = [
+  { id: 'forsta', p: 10, icon: 'bell', name: ['First bell', 'Första klockan'], how: ['Ring your first bell.', 'Ring i din första klocka.'] },
+  { id: 'v10', p: 20, icon: 'tower', name: ['Ivy Halls awake', 'Murgrönssalarna vaknar'], how: ['Wake floor 10.', 'Väck våning 10.'] },
+  { id: 'v20', p: 30, icon: 'tower', name: ['Cloud Garden awake', 'Molnträdgården vaknar'], how: ['Wake floor 20.', 'Väck våning 20.'] },
+  { id: 'v30', p: 40, icon: 'tower', name: ['Clockwork awake', 'Urverket vaknar'], how: ['Wake floor 30.', 'Väck våning 30.'] },
+  { id: 'v40', p: 60, icon: 'tower', name: ['Storm Roof awake', 'Stormtaket vaknar'], how: ['Wake floor 40.', 'Väck våning 40.'] },
+  { id: 'v50', p: 100, icon: 'lantern', name: ['Top of the tower', 'Tornets topp'], how: ['Wake all of the Lantern Loft (floor 50).', 'Väck hela Lyktloftet (våning 50).'] },
+  { id: 'lyktor', p: 80, icon: 'lantern', name: ['Lantern collector', 'Lyktsamlaren'], how: ['Find all ten lanterns.', 'Hitta alla tio lyktor.'] },
+  { id: 'glid300', p: 30, icon: 'kite', name: ['Sky dancer', 'Himlens dansare'], how: ['Glide for 5 minutes in total.', 'Glid i sammanlagt 5 minuter.'] },
+  { id: 'svit7', p: 40, icon: 'streak', name: ['A week of bells', 'En vecka med klockor'], how: ['Keep a 7-day streak.', 'Håll sviten i 7 dagar.'] },
+  { id: 'dagens3', p: 50, icon: 'daily', name: ['Three stars', 'Tre stjärnor'], how: ["Get three stars in today's tower.", 'Få tre stjärnor i dagens torn.'] },
+  { id: 'drake', p: 30, icon: 'atelier', name: ['Master kite maker', 'Mästerlig drakbyggare'], how: ['Fill one kite part in the workshop.', 'Fyll en drakdel i ateljén.'] },
+];
+// topplistorna i Game Center
+export const BOARDS = { vaningar: 'kb_vaningar', dagens: 'kb_dagens' };
 
 // smeknamn till kompislistan (ingen textinmatning)
 export const NICK_A = ['Windy', 'Brave', 'Lucky', 'Swift', 'Sunny', 'Brassy', 'Tiny', 'Misty', 'Merry', 'Quiet', 'Bouncy', 'Cozy', 'Jolly', 'Wise', 'Breezy', 'Mossy'];

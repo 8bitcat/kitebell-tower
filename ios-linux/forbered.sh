@@ -36,6 +36,8 @@ tr -d '\r' < "$IOS/AppDelegate.swift" | sed -e 's/^@UIApplicationMain/@main/' \
 grep -q 'XtoolPluginer.klasser' "$UT/Sources/$APPNAMN/AppDelegate.swift" || { echo "hittade inte didFinishLaunching i AppDelegate.swift"; exit 1; }
 cp "$MALL/XtoolPluginer.swift" "$UT/Sources/$APPNAMN/"
 tr -d '\r' < "$IOS/SceneDelegate.swift" > "$UT/Sources/$APPNAMN/SceneDelegate.swift"
+# appens egna tillägg (1.1: Game Center) ligger bredvid AppDelegate och registreras i packageClassList nedan
+for f in "$IOS"/*Plugin.swift; do [ -f "$f" ] && tr -d '\r' < "$f" > "$UT/Sources/$APPNAMN/$(basename "$f")"; done
 
 mkdir -p "$UT/plugins"
 for p in @capacitor-community/in-app-review @capacitor/app @capacitor/local-notifications @capacitor/push-notifications \
@@ -50,4 +52,15 @@ done
 
 mkdir -p "$UT/res"
 rsync -a "$IOS/public" "$IOS/capacitor.config.json" "$IOS/config.xml" "$UT/res/"
+python3 - "$UT/res/capacitor.config.json" "$IOS" <<'PY'
+import json, sys, glob, os
+p, ios = sys.argv[1], sys.argv[2]
+d = json.load(open(p))
+egna = [os.path.basename(f)[:-6] for f in glob.glob(os.path.join(ios, '*Plugin.swift'))]
+lst = d.setdefault('packageClassList', [])
+for k in egna:
+    if k not in lst: lst.append(k)
+json.dump(d, open(p, 'w'), indent=2)
+print('packageClassList:', ', '.join(lst))
+PY
 echo "klart: $UT ($NAMN, $BUNDLE, version $VERSION, bygge $BUILD)"

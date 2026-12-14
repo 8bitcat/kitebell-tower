@@ -53,6 +53,28 @@ await pg.evaluate(() => { window.__kb.startClimb(31); });
 await pg.waitForTimeout(500); await shot('22-stormtaket');
 await pg.evaluate(() => { window.__kb.startClimb(11); });
 await pg.waitForTimeout(500); await shot('23-molntradgarden');
+// 1.1: Lyktloftet, lyktorna, följeslagarna, prestationerna, ateljéns andra flik och butiken
+await pg.evaluate(() => { const S = window.__kb.S; S.rung = 44; S.pets = { sparv: 1 }; S.pet = 'sparv'; S.lyktor = { 0: 1, 1: 1, 2: 1 }; window.__kb.startClimb(41); });
+await pg.waitForTimeout(600); await shot('30-lyktloftet');
+for (let i = 0; i < 3; i++) { await tap(); await pg.waitForTimeout(450); }
+await tap(196, 500, 700); await shot('31-lyktloftet-glid');
+await pg.evaluate(() => { window.__kb.startClimb(46); });
+await pg.waitForTimeout(500); await shot('32-lyktloftet-hogre');
+// sista lyktan: hela samlingen
+await pg.evaluate(() => { const S = window.__kb.S; for (let i = 0; i < 9; i++) S.lyktor[i] = 1; delete S.lyktor[9]; window.__kb.G.onLantern(false); });
+const res = await pg.evaluate(async () => { const st = await import('./js/state.js'); const r = st.takeLantern(9); window.__kb.G.onLantern(r === 2); return { r, look: !!window.__kb.S.looks.lykta, mal: !!window.__kb.S.pets.mal }; });
+console.log('samlingen', JSON.stringify(res));
+await pg.waitForTimeout(300); await shot('33-alla-lyktor');
+await pg.evaluate(() => { const G = window.__kb.G; G.modal = null; G.queue = []; window.__kb.goHome(); });
+await pg.waitForTimeout(400); await shot('34-hem-med-sparv');
+for (const [m, extra] of [['map', null], ['ach', null], ['atelier', 'look'], ['atelier', 'parts'], ['shop', null]]) {
+  await pg.evaluate(([m, x]) => { const G = window.__kb.G; G.queue = []; G.modal = m; G.mdata = {}; if (x) G.atTab = x; }, [m, extra]);
+  await pg.waitForTimeout(300); await shot('35-' + m + (extra ? '-' + extra : ''));
+}
+await pg.mouse.move(196, 600); await pg.mouse.down(); await pg.mouse.move(196, 300, { steps: 8 }); await pg.mouse.up();
+await pg.waitForTimeout(300); await shot('36-shop-rullad');
+const ach = await pg.evaluate(() => Object.keys(window.__kb.S.ach));
+console.log('prestationer', ach.join(','));
 fs.writeFileSync('shots/prov-fel.txt', fel.join('\n'));
 console.log(fel.length ? fel.join('\n') : 'inga fel');
 await b.close(); srv.close();

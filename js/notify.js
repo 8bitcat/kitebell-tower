@@ -42,7 +42,8 @@ export function plan(now = Date.now()) {
   out.push({ id: IDS.knock, prio: 1, t: at(1, h, 5), body: L(KNOCKS[(dayNo + 1) % KNOCKS.length]) });
   const w = worldOf(floorsWoken() + 1);
   out.push({ id: IDS.back3, prio: 2, t: at(3, h, 5), body: L(['The bells in {0} are still asleep. Wren\'s kite is ready.', 'Klockorna i {0} sover fortfarande. Wrens drake är redo.'], L(w.name)) });
-  out.push({ id: IDS.back7, prio: 2, t: at(7, h, 5), body: L(['The wind has been waiting for you all week. The tower is quiet without its bell ringer.', 'Vinden har väntat på dig hela veckan. Tornet är tyst utan sin klockringare.']) });
+  // 1.1: den som inte nått Lyktloftet får veta att en ny värld är öppen (E6)
+  out.push({ id: IDS.back7, prio: 2, t: at(7, h, 5), body: S.rung < 39 ? L(['A new world is open! The Lantern Loft glows at the top of the tower, with ten lanterns to find.', 'En ny värld är öppen! Lyktloftet lyser högst upp i tornet, med tio lyktor att hitta.']) : L(['The wind has been waiting for you all week. The tower is quiet without its bell ringer.', 'Vinden har väntat på dig hela veckan. Tornet är tyst utan sin klockringare.']) });
   for (const n of out) { n.t = allowed(n.t); n.title = 'Kitebell Tower'; }
   const perDay = new Map(), keep = [];
   for (const n of out.sort((a, b) => a.prio - b.prio)) { const d = new Date(n.t).toDateString(), k = perDay.get(d) || 0; if (k < 2) { perDay.set(d, k + 1); keep.push(n); } }
