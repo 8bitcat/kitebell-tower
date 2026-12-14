@@ -2,7 +2,8 @@
 //   node tools/storebilder.mjs [en|sv] [iphone69|iphone65|ipad]
 //   → app/store/skarmbilder/<en|sv>/iphone69-N.png (1320×2868), iphone65-N.png (1242×2688), ipad-N.png (2064×2752)
 //   node tools/storebilder.mjs iap  → app/store/iap/granskning.jpg (butiken, 1242×2208)
-// Bilderna: 1 sikte i en match, 2 svepning, 3 ligakartan, 4 vinst, 5 stenarna, 6 dagens is med kompisar.
+// Bilderna: 1 glid med draken i Urverket, 2 hopp i Molnträdgården, 3 tornet på startskärmen, 4 kartan,
+// 5 ateljén (drakdelarna), 6 dagens torn med kompisarnas höjder.
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -14,10 +15,10 @@ const IAP = process.argv[2] === 'iap';
 const SPRAK = IAP ? ['en'] : process.argv[2] ? [process.argv[2]] : ['en', 'sv'];
 const ENHET = { iphone69: { vp: [440, 956], dpr: 3 }, iphone65: { vp: [414, 896], dpr: 3 }, ipad: { vp: [1032, 1376], dpr: 2 }, iap: { vp: [414, 736], dpr: 3 } };
 const ENHETER = IAP ? ['iap'] : process.argv[3] ? [process.argv[3]] : ['iphone69', 'iphone65', 'ipad'];
-const VANNER = { kod: '482915', vanner: [
-  { kod: '222333', namn: 'Frosty Toad', rang: 5, streak: 9, inne: true, idag: { stjarnor: 3, tips: 3 } },
-  { kod: '555111', namn: 'Mossy Lantern', rang: 3, streak: 4, inne: false, idag: { stjarnor: 2, tips: 11 } },
-  { kod: '777444', namn: 'Pip Puddle', rang: 2, streak: 0, inne: false, idag: null },
+const VANNER = { ok: true, kod: '482915', vanner: [
+  { kod: '222333', namn: 'Breezy Owl', rang: 31, streak: 9, inne: true, idag: { stjarnor: 3, tips: 864 } },
+  { kod: '555111', namn: 'Mossy Lantern', rang: 18, streak: 4, inne: false, idag: { stjarnor: 2, tips: 455 } },
+  { kod: '777444', namn: 'Tiny Sparrow', rang: 7, streak: 0, inne: false, idag: null },
 ] };
 const fel = [];
 const srv = await startServer(PORT);
@@ -28,61 +29,50 @@ for (const lang of SPRAK) for (const enh of ENHETER) {
   pg.on('pageerror', (e) => fel.push(`${lang} ${enh}: ${e.message}`));
   await pg.route('**/stats.8bitcat.io/**', (r) => r.fulfill({ status: 204, body: '' }));
   await pg.route('**/kitebell.8bitcat.io/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(VANNER) }));
-  // en spelare en bit in i ligan: tre dammar vunna, några stenar, en svit och dagens gåva redan tagen
+  // en spelare en bit upp i tornet: 24 klockor ringda, några drakdelar, solgångsdraken, en svit och dagens torn klättrat
   await pg.addInitScript(() => {
     const d = new Date(), idag = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    localStorage.setItem('kitebell.save', JSON.stringify({ v: 1, wins: { 0: 1, 1: 1, 2: 1 }, matches: 6, stones: { river: 1, slate: 1, granite: 1, basalt: 1 }, sweepers: { pip: 1, bramble: 1 }, stone: 'granite', sweeper: 'bramble', chest: { n: 2, ready: 0, opened: 1 }, gift: { i: 3, last: idag }, streak: { n: 5, last: idag, best: 5, freeze: '' }, days: [idag], daily: { [idag]: { done: 1, stars: 2, best: 4, tries: 2 } }, seen: { first: 1, tut1: 1 }, offer: 1 }));
+    localStorage.setItem('kitebell.save', JSON.stringify({ v: 1, feathers: 640, rung: 23, parts: { glid: 2, dubbel: 1, magnet: 1 }, look: 'sol', looks: { lapp: 1, sol: 1 },
+      best: 1490, gift: { i: 3, last: idag }, streak: { n: 6, last: idag, best: 6, freeze: '' }, daily: { [idag]: { done: true, best: 612, stars: 2, tries: 3 } },
+      quests: { d: '', list: [] }, days: [idag], nick: 'Swift Wren', seen: { first: 1, tut: 1, offerNyckel: 1, offerSilke: 1 }, sessions: 9, fallsAt: {}, falls: 4,
+      tot: { bells: 24, feathers: 1900, glide: 300 }, t0: Date.now() - 6 * 864e5 }));
+    localStorage.setItem('kitebell.ljud', JSON.stringify({ music: false, sfx: false }));
   });
   await pg.goto(`http://127.0.0.1:${PORT}/?lang=${lang}${enh.startsWith('iphone') || IAP ? '&notch' : ''}`);
-  await pg.waitForFunction(() => window.__pp?.ready, null, { timeout: 20000 });
-  await pg.waitForTimeout(600);
+  await pg.waitForFunction(() => window.__kb?.ready, null, { timeout: 20000 });
+  await pg.waitForTimeout(800);
   const ev = (f, a) => pg.evaluate(f, a);
   const mapp = IAP ? path.join(ROOT, 'app', 'store', 'iap') : path.join(ROOT, 'app', 'store', 'skarmbilder', lang);
   fs.mkdirSync(mapp, { recursive: true });
+  const modal = (m, data = null) => ev(([m, d]) => { const G = window.__kb.G; G.queue = []; G.modal = m; G.mdata = d; }, [m, data]);
   if (IAP) {
-    await ev(() => { const p = window.__pp; p.G.go('home'); p.G.modal = 'shop'; p.G.mdata = {}; });
+    await ev(() => window.__kb.goHome()); await modal('shop', {});
     await pg.waitForTimeout(700); await pg.screenshot({ path: path.join(mapp, 'granskning.jpg'), type: 'jpeg', quality: 92 });
     console.log('✓ app/store/iap/granskning.jpg'); await pg.close(); continue;
   }
   let n = 0;
   const bild = async (vanta = 400) => { await pg.waitForTimeout(vanta); await pg.screenshot({ path: path.join(mapp, `${enh}-${++n}.png`) }); };
-  // logiska koordinater (216×400) → sidans pixlar
-  const px = (lx, ly) => ev(([x, y]) => { const v = window.__pp.V, r = document.querySelector('canvas').getBoundingClientRect(); return [r.left + x * r.width / v.W, r.top + y * r.height / v.H]; }, [lx, ly]);
+  const [cx, cy] = [E.vp[0] / 2, E.vp[1] * 0.6];
+  const tap = async (hold = 60) => { await pg.mouse.move(cx, cy); await pg.mouse.down(); await pg.waitForTimeout(hold); await pg.mouse.up(); };
 
-  // 1. matchen på Mistmere (vind): fyra stenar i spel, siktet dras
-  await ev(() => { window.__pp.G.modal = null; window.__pp.startMatch(3, { seed: 7 }); });
-  await pg.waitForFunction(() => window.__pp.currentMatch()?.phase === 'aim', null, { timeout: 15000 });
-  await ev(async () => {
-    const { newStone } = await import('./js/fysik.js'), { STONES } = await import('./js/data.js'), M = window.__pp.currentMatch();
-    const typ = (id) => STONES.find((s) => s.id === id);
-    const put = (team, id, x, y) => { const s = newStone(team, typ(id), x, y); s.thrown = true; M.stones.push(s); };
-    put('opp', 'river', 9, 44); put('me', 'granite', -5, 56); put('opp', 'river', -16, 70); put('me', 'granite', 3, 128);
-    M.thrown = { me: 2, opp: 2 }; M.spin = -0.6;
-  });
-  await pg.waitForTimeout(3600);   // tränarens pratbubbla hinner försvinna
-  const [ax, ay] = await px(108, 250), [bx, by] = await px(104, 292);
-  await pg.mouse.move(ax, ay); await pg.mouse.down(); await pg.mouse.move(bx, by, { steps: 10 });
-  await bild(300);
-  // 2. kastet glider och grodorna sveper
-  await pg.mouse.up();
-  const [s1x, s1y] = await px(70, 300), [s2x, s2y] = await px(150, 312);
-  const t0 = Date.now();
-  while (Date.now() - t0 < 1500) { await pg.mouse.move(s1x, s1y); await pg.mouse.down(); await pg.mouse.move(s2x, s2y, { steps: 2 }); await pg.mouse.move(s1x, s1y, { steps: 2 }); await pg.mouse.up(); }
-  await pg.mouse.move(s1x, s1y); await pg.mouse.down(); await pg.mouse.move(s2x, s2y, { steps: 2 });
+  // 1. Urverket: två hopp uppför, sedan ett hopp där draken bär henne (bilden tas mitt i glidet)
+  await ev(() => { window.__kb.G.modal = null; window.__kb.startClimb(21); });
+  await pg.waitForTimeout(900);
+  await tap(); await pg.waitForTimeout(700); await tap(); await pg.waitForTimeout(700);
+  await pg.mouse.move(cx, cy); await pg.mouse.down(); await pg.waitForTimeout(650);
+  await bild(0); await pg.mouse.up();
+  // 2. Molnträdgården: uppvindar och fjädrar, mitt i ett hopp
+  await ev(() => window.__kb.startClimb(11));
+  await pg.waitForTimeout(900);
+  await tap(); await pg.waitForTimeout(800); await tap(); await pg.waitForTimeout(260);
   await bild(0);
-  await pg.mouse.up();
-  // 3. ligakartan
-  await ev(() => { const p = window.__pp; p.G.modal = null; p.G.go('home'); });
-  await bild(800);
-  // 4. vinst mot Tiltwater
-  await ev(() => { const p = window.__pp; p.G.modal = 'result'; p.G.mdata = { win: true, first: true, me: 5, opp: 2, pondIdx: 3, ends: [{ team: 'me', n: 2 }, { team: 'opp', n: 1 }, { team: 'me', n: 1 }, { team: 'me', n: 2 }] }; });
-  await bild();
-  // 5. stenarna
-  await ev(() => { const p = window.__pp; p.G.modal = 'stones'; p.G.mdata = {}; });
-  await bild();
-  // 6. dagens is med kompisarnas resultat
-  await ev(() => { const p = window.__pp; const d = new Date(), idag = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; p.G.modal = 'daily'; p.G.mdata = { ch: p.dailyChallenge(idag) }; });
-  await bild(1200);
+  // 3. startskärmen med de väckta våningarna
+  await ev(() => { window.__kb.goHome(); window.__kb.G.modal = null; window.__kb.G.queue = []; });
+  await bild(900);
+  // 4. kartan  5. ateljén  6. dagens torn med kompisarna
+  await modal('map'); await bild(500);
+  await modal('atelier'); await bild(500);
+  await modal('dagens'); await bild(1200);
   console.log(`✓ ${lang} ${enh}: ${n} bilder`);
   await pg.close();
 }

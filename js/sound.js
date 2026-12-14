@@ -79,6 +79,31 @@ export function blip(pitch = 'mellan') {
   o.connect(g); g.connect(master); o.start(t0); o.stop(t0 + 0.06);
 }
 
+// reservmusik: pentatoniska slingor (midinoter, 0 = paus), melodi i åttondelar och bas i fjärdedelar
+const PAT = {
+  meny: { bpm: 84, bas: [48, 55, 52, 55, 45, 52, 47, 55], mel: [72, 0, 76, 79, 0, 76, 74, 0, 72, 0, 69, 72, 0, 74, 76, 0] },
+  klattra: { bpm: 112, bas: [45, 52, 48, 55, 43, 50, 47, 52], mel: [69, 72, 76, 72, 74, 76, 79, 76, 72, 76, 81, 79, 76, 74, 72, 0] },
+  urverk: { bpm: 96, bas: [43, 50, 47, 50, 41, 48, 45, 50], mel: [67, 71, 74, 71, 72, 74, 76, 0, 74, 72, 71, 67, 69, 71, 72, 0] },
+};
+function synthMusic(name) {
+  const p = PAT[name], len = 60 / p.bpm / 2;
+  let i = 0, next = ac.currentTime + 0.5;
+  const note = (m, t, d, type, vol) => {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.value = 440 * 2 ** ((m - 69) / 12);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0008, t + d);
+    o.connect(g); g.connect(musicGain); o.start(t); o.stop(t + d + 0.05);
+  };
+  const id = setInterval(() => {
+    while (next < ac.currentTime + 0.3) {
+      const m = p.mel[i % p.mel.length]; if (m) note(m, next, len * 1.6, 'triangle', 0.1);
+      if (i % 2 === 0) note(p.bas[(i >> 1) % p.bas.length], next, len * 1.9, 'sine', 0.16);
+      next += len; i++;
+    }
+  }, 100);
+  return { stop: () => clearInterval(id) };
+}
+
 // musik och bakgrundsljud: en slinga i taget av varje, mjuk övergång
 const loops = { music: { name: null, src: null, gain: () => musicGain, vol: 0.34 }, amb: { name: null, src: null, gain: () => ambGain, vol: 0.3 }, glide: { name: null, src: null, gain: () => glideGain, vol: 0.5 } };
 async function setLoop(kind, name, path) {
@@ -92,7 +117,12 @@ async function setLoop(kind, name, path) {
   if (old) setTimeout(() => { try { old.stop(); } catch { /* ok */ } }, 900);
   if (!name) return;
   const b = await loadBuf(path);
-  if (!b || L.name !== name) return;
+  if (L.name !== name) return;
+  if (!b) {
+    // ingen musikfil (AI-musiken kommer med självuppdateringen): en enkel syntslinga, så att musiken ändå hörs
+    if (kind === 'music' && PAT[name]) { L.src = synthMusic(name); g.gain.setTargetAtTime(S.music ? L.vol : 0, ac.currentTime + 0.4, 0.5); }
+    return;
+  }
   const src = ac.createBufferSource(); src.buffer = b; src.loop = true; src.connect(g);
   src.start(ac.currentTime + (kind === 'glide' ? 0 : 0.6)); L.src = src;
   const on = kind === 'music' ? S.music : S.sfx;
