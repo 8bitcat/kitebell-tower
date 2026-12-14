@@ -4,11 +4,11 @@
 // Var tionde våning är en ny värld (våning 1–9, 10–19, 20–29, 30–39, 40–49), sedan börjar varvet om med starkare vind.
 // Lyktloftet (världen högst upp) kom i 1.1.
 export const WORLDS = [
-  { id: 'ivy', name: ['Ivy Halls', 'Murgrönssalarna'], sky: ['#f6b98a', '#f2d3a8', '#f4ecd6'], wall: '#6b7fa3', about: ['Sleepy stone halls wrapped in ivy. The sun is just rising.', 'Sömniga stensalar inlindade i murgröna. Solen har precis gått upp.'] },
-  { id: 'cloud', name: ['Cloud Garden', 'Molnträdgården'], sky: ['#9fc4e8', '#cfe2f2', '#f4ecd6'], wall: '#8494b3', about: ['Flower pots on the window sills and warm updrafts between the clouds.', 'Blomkrukor i fönstren och varma uppvindar mellan molnen.'] },
-  { id: 'clock', name: ['The Clockwork', 'Urverket'], sky: ['#c98a5a', '#e8b878', '#f2d3a8'], wall: '#7a6a5a', about: ['Brass cogs that never stopped turning, even when the wind slept.', 'Kugghjul i mässing som aldrig slutade snurra, inte ens när vinden sov.'] },
-  { id: 'storm', name: ['Storm Roof', 'Stormtaket'], sky: ['#3a3f5e', '#5a6284', '#8494b3'], wall: '#4f5d80', about: ['Slate tiles, lightning and the crows\' own nests. Hold on to your kite!', 'Skifferplattor, blixtar och kråkornas egna bon. Håll i draken!'] },
-  { id: 'lantern', name: ['Lantern Loft', 'Lyktloftet'], sky: ['#1d1b3a', '#3b2f5e', '#6a4f7e'], wall: '#5e4a72', ny: '1.1', about: ['Paper lanterns, sleepy bats and the moths who light the way. Find all ten lanterns!', 'Papperslyktor, sömniga fladdermöss och malarna som lyser upp vägen. Hitta alla tio lyktor!'] },
+  { id: 'ivy', name: ['Ivy Halls', 'Murgrönssalarna'], sky: ['#f2b88a', '#f2dca0', '#fff4dc'], wall: '#b0a898', about: ['Sleepy stone halls wrapped in ivy. The sun is just rising.', 'Sömniga stensalar inlindade i murgröna. Solen har precis gått upp.'] },
+  { id: 'cloud', name: ['Cloud Garden', 'Molnträdgården'], sky: ['#6cc4e4', '#a8e4f0', '#fff4dc'], wall: '#d8c8ac', about: ['Flower pots on the window sills and warm updrafts between the clouds.', 'Blomkrukor i fönstren och varma uppvindar mellan molnen.'] },
+  { id: 'clock', name: ['The Clockwork', 'Urverket'], sky: ['#e8a868', '#f2c27e', '#f2dca0'], wall: '#c8503e', about: ['Brass cogs that never stopped turning, even when the wind slept.', 'Kugghjul i mässing som aldrig slutade snurra, inte ens när vinden sov.'] },
+  { id: 'storm', name: ['Storm Roof', 'Stormtaket'], sky: ['#4e3a5c', '#6a5a7c', '#8a7c94'], wall: '#6a8ea4', about: ['Slate tiles, lightning and the crows\' own nests. Hold on to your kite!', 'Skifferplattor, blixtar och kråkornas egna bon. Håll i draken!'] },
+  { id: 'lantern', name: ['Lantern Loft', 'Lyktloftet'], sky: ['#2a1c3e', '#46305e', '#6a4a7c'], wall: '#6c5278', ny: '1.1', about: ['Paper lanterns, sleepy bats and the moths who light the way. Find all ten lanterns!', 'Papperslyktor, sömniga fladdermöss och malarna som lyser upp vägen. Hitta alla tio lyktor!'] },
 ];
 export const FLOOR_H = 480;        // en våning i pixlar (8 px = 1 meter, alltså 60 m per våning)
 export const PX_PER_M = 8;
@@ -40,13 +40,13 @@ export const PARTS = [
 ];
 // drakens utseende (svansen och duken). lapp = start, sol = sviten dag 7, regnbage = Silkesdraken
 export const LOOKS = {
-  lapp: { name: ['Patched kite', 'Lappad drake'], short: ['Patched', 'Lappad'], a: '#d9483b', b: '#f4ecd6', tail: ['#d9483b', '#f4ecd6'] },
-  sol: { name: ['Sunrise kite', 'Soluppgångsdraken'], short: ['Sunrise', 'Solgång'], a: '#f2b134', b: '#f28c7a', tail: ['#f2b134', '#f28c7a', '#f4ecd6'] },
-  regnbage: { name: ['Silk kite', 'Silkesdraken'], short: ['Silk', 'Silke'], a: '#8f6bd6', b: '#f4ecd6', tail: ['#d9483b', '#f2b134', '#6fae4f', '#5b8fd6', '#8f6bd6'] },
+  lapp: { name: ['Patched kite', 'Lappad drake'], short: ['Patched', 'Lappad'], a: '#e8604c', b: '#fff4dc', tail: ['#e8604c', '#fff4dc'] },
+  sol: { name: ['Sunrise kite', 'Soluppgångsdraken'], short: ['Sunrise', 'Solgång'], a: '#f6d050', b: '#ff9a84', tail: ['#f6d050', '#ff9a84', '#fff4dc'] },
+  regnbage: { name: ['Silk kite', 'Silkesdraken'], short: ['Silk', 'Silke'], a: '#a874d0', b: '#fff4dc', tail: ['#e8604c', '#f6d050', '#86c04a', '#5a90dc', '#a874d0'] },
   // 1.1: nattdraken köps för fjädrar, lyktdraken ger lyktsamlingen, norrskensdraken finns i Norrskenspaketet
-  natt: { name: ['Night kite', 'Nattdraken'], short: ['Night', 'Natt'], a: '#3a3f83', b: '#f2b134', tail: ['#3a3f83', '#f2b134', '#22263b'], cost: 600 },
-  lykta: { name: ['Lantern kite', 'Lyktdraken'], short: ['Lantern', 'Lykta'], a: '#e8743b', b: '#ffe9a8', tail: ['#e8743b', '#ffe9a8', '#c23a62'] },
-  norrsken: { name: ['Aurora kite', 'Norrskensdraken'], short: ['Aurora', 'Norrsken'], a: '#2fb58f', b: '#9fd8f2', tail: ['#2fb58f', '#5bd6c0', '#9fc4e8', '#8f6bd6', '#c23a62'] },
+  natt: { name: ['Night kite', 'Nattdraken'], short: ['Night', 'Natt'], a: '#3d6cb8', b: '#f6d050', tail: ['#3d6cb8', '#f6d050', '#284a88'], cost: 600 },
+  lykta: { name: ['Lantern kite', 'Lyktdraken'], short: ['Lantern', 'Lykta'], a: '#e87a3c', b: '#fff0a0', tail: ['#e87a3c', '#fff0a0', '#c23e3a'] },
+  norrsken: { name: ['Aurora kite', 'Norrskensdraken'], short: ['Aurora', 'Norrsken'], a: '#3cb88a', b: '#a8e4f0', tail: ['#3cb88a', '#86d6b0', '#a8e4f0', '#a874d0', '#e8604c'] },
 };
 
 // 1.1: följeslagarna som flyger bredvid Wren (bara utseende, de ändrar inte klättringen)

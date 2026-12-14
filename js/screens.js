@@ -1,7 +1,7 @@
 // Startskärmen (tornet med Wren och den stora KLÄTTRA-knappen) och alla rutor: paus, tornkartan, ateljén,
 // dagens gåva, sviten, dagens torn med uppdragen, resultatet, butiken, kompisar, inställningar, guiden,
 // fler spel, notisfrågan och belöningar. Allt nås inom två tryck från startskärmen.
-import { V, PAL, rect, panel, spr, disc, glow, sky, wind, rnd, icon, mix } from './gfx.js';
+import { V, PAL, rect, panel, spr, disc, glow, sky, wind, rnd, icon, mix, shadow, selout, lighten, darken, SHADE, line } from './gfx.js';
 import { text, para, textW, LINE } from './font.js';
 import { hit, button, iconButton, modal, scroll, endScroll, dot } from './ui.js';
 import { G, say1 } from './app.js';
@@ -17,17 +17,24 @@ import { buy, restore, priceText, canBuy, offered } from './shop.js';
 import { askOnce, declineAsk, notisOn, setNotis } from './notify.js';
 import { vanner } from './vanner.js';
 import { VERSION, WEB, APP_STORE_ID } from './config.js';
-import { startClimb, startDaily, current } from './climb.js';
+import { startClimb, startDaily, current, grass } from './climb.js';
 import { dayNo, STARS } from './daily.js';
 import { shareResult } from './share.js';
 
 const openUrl = (u) => { try { window.open(u, '_blank'); } catch { /* ok */ } };
 const fmt = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 const FOLKS = ['ivy', 'cloud', 'clock', 'storm', 'lantern'];
-function bar(c, x, y, w, f, col = PAL.grn1) { rect(c, x, y, w, 7, PAL.ink0); rect(c, x + 1, y + 1, w - 2, 5, PAL.st4); const fw = Math.round((w - 2) * Math.max(0, Math.min(1, f))); rect(c, x + 1, y + 1, fw, 5, col); rect(c, x + 1, y + 1, fw, 1, PAL.cream0); }
+function bar(c, x, y, w, f, col = PAL.grn1) { rect(c, x, y, w, 7, PAL.tra4); rect(c, x + 1, y + 1, w - 2, 5, PAL.tra3); const fw = Math.round((w - 2) * Math.max(0, Math.min(1, f))); rect(c, x + 1, y + 1, fw, 5, col); rect(c, x + 1, y + 1, fw, 1, PAL.cream0); }
 // «Nytt»-märket (1.1): en liten röd lapp
-function nyTag(c, x, y) { const t = L(['NEW', 'NY']), w = textW(t) + 6; rect(c, x, y, w, 10, PAL.ink0); rect(c, x + 1, y + 1, w - 2, 8, PAL.red1); text(c, t, x + w / 2, y + 2, { align: 'c', color: PAL.cream0 }); }
+function nyTag(c, x, y) { const t = L(['NEW', 'NY']), w = textW(t) + 6; rect(c, x, y, w, 10, selout(PAL.red2)); rect(c, x + 1, y + 1, w - 2, 8, PAL.red1); text(c, t, x + w / 2, y + 2, { align: 'c', color: PAL.cream0 }); }
 const nyOsedd = () => S.nySett !== NY;
+// ett moln: gräddvita bollar med sel-out-kontur och en skuggad underkant
+function cloud(c, x, y) {
+  const B = [[0, 0, 7], [8, -3, 8], [16, 0, 6]], e = selout(PAL.cream3);
+  for (const [dx, dy, r] of B) disc(c, x + dx, y + dy, r + 1, e);
+  for (const [dx, dy, r] of B) disc(c, x + dx, y + dy, r, PAL.cream2);
+  for (const [dx, dy, r] of B) disc(c, x + dx - 1, y + dy - 1, r - 1, PAL.cream0);
+}
 function stars(c, n, x, y) { for (let i = 0; i < 3; i++) text(c, i < n ? '★' : '☆', x + i * 9, y, { color: i < n ? PAL.gold2 : PAL.st2 }); }
 export const productName = (k) => L(PTEXT[k].name);
 export function goHome() { G.go('home'); music('meny'); ambience('amb_torn'); }
@@ -39,58 +46,69 @@ export function drawHome(c) {
   sky(c, 0, 0, V.W, V.H, w.sky);
   wind(c, 0, 0, V.W, V.H, t, 0.35, PAL.cream0, t * 8);
   // moln som driver förbi
-  for (let i = 0; i < 6; i++) { const x = ((rnd(i * 7 + 1) * V.W + t * (4 + i)) % (V.W + 60)) - 30, y = V.top + 60 + rnd(i * 3 + 2) * (V.H * 0.55); disc(c, x, y, 7, PAL.cream0); disc(c, x + 8, y - 3, 8, PAL.cream0); disc(c, x + 16, y, 6, PAL.cream0); }
+  for (let i = 0; i < 6; i++) { const x = ((rnd(i * 7 + 1) * V.W + t * (4 + i)) % (V.W + 60)) - 30, y = V.top + 60 + rnd(i * 3 + 2) * (V.H * 0.55); cloud(c, x, y); }
 
   // ---- tornet: våningarna runt kontrollpunkten, väckta lyser ----
   const tw = 96, tx = Math.round(V.W / 2 - tw / 2), fh = 34, baseY = V.H - V.bot - 112;
   const lo = Math.max(0, cp - 3);
+  grass(c, baseY, 11);
+  shadow(c, V.W / 2 + 6, baseY + 3, tw + 34, 7);
   for (let i = 0; i < 9; i++) {
     const f = lo + i, y = baseY - (i + 1) * fh;
     if (y < V.top + 74) break;
     const W2 = WORLDS[worldIdx(f + 1)], awake = f <= S.rung;
-    const stone = awake ? W2.wall : mix(PAL.st5, PAL.ink2, 0.5);
-    rect(c, tx - 1, y, tw + 2, fh, PAL.ink0);
+    const stone = awake ? W2.wall : mix(W2.wall, PAL.st3, 0.6), hi = lighten(stone, 0.18), seam = darken(stone, 0.34);
+    rect(c, tx - 1, y, tw + 2, fh, selout(stone));
     rect(c, tx, y, tw, fh - 1, stone);
-    for (let yy = y + 8, row = 0; yy < y + fh - 2; yy += 8, row++) { rect(c, tx, yy, tw, 1, mix(stone, PAL.ink1, 0.4)); for (let xx = tx + (row % 2 ? 6 : 14); xx < tx + tw; xx += 16) rect(c, xx, yy - 7, 1, 7, mix(stone, PAL.ink1, 0.4)); }
-    // två fönster
-    for (const wx of [tx + 14, tx + tw - 30]) { rect(c, wx - 1, y + 9, 18, 18, PAL.ink0); rect(c, wx, y + 10, 16, 16, awake ? (Math.floor(t + f) % 7 ? PAL.lamp : PAL.gold1) : PAL.ink2); rect(c, wx + 7, y + 10, 2, 16, PAL.ink1); rect(c, wx, y + 17, 16, 2, PAL.ink1); if (awake) glow(c, wx + 8, y + 18, 12, PAL.lamp, 0.5); }
-    // golvlist + klocka i mitten
-    rect(c, tx - 4, y + fh - 3, tw + 8, 3, awake ? PAL.gold3 : PAL.st4);
+    rect(c, tx, y, 1, fh - 1, hi);
+    for (let yy = y + 8, row = 0; yy < y + fh - 2; yy += 8, row++) { rect(c, tx, yy, tw, 1, seam); rect(c, tx, yy + 1, tw, 1, hi); for (let xx = tx + (row % 2 ? 6 : 14); xx < tx + tw; xx += 16) { rect(c, xx, yy - 7, 1, 7, seam); rect(c, xx + 1, yy - 6, 1, 6, hi); } }
+    // två fönster med spröjs och fönsterbräda
+    for (const wx of [tx + 14, tx + tw - 30]) {
+      rect(c, wx - 1, y + 9, 18, 18, darken(stone, 0.45));
+      const lit = awake ? (Math.floor(t + f) % 7 ? PAL.lamp : PAL.gold1) : mix(PAL.st5, PAL.ink1, 0.5);
+      rect(c, wx, y + 10, 16, 16, lit);
+      if (awake) { rect(c, wx + 1, y + 11, 2, 1, PAL.cream0); rect(c, wx + 1, y + 12, 1, 2, PAL.cream0); }
+      rect(c, wx + 7, y + 10, 2, 16, PAL.tra3); rect(c, wx, y + 17, 16, 2, PAL.tra3); rect(c, wx + 7, y + 10, 1, 16, PAL.tra2); rect(c, wx, y + 17, 16, 1, PAL.tra2);
+      rect(c, wx - 2, y + 26, 20, 2, lighten(stone, 0.3)); rect(c, wx - 2, y + 28, 20, 1, SHADE);
+      if (awake) glow(c, wx + 8, y + 18, 12, PAL.lamp, 0.5);
+    }
+    // golvlist (trä på väckta våningar) + klocka i mitten
+    rect(c, tx - 5, y + fh - 4, tw + 10, 4, selout(awake ? PAL.tra2 : PAL.st3)); rect(c, tx - 4, y + fh - 3, tw + 8, 2, awake ? PAL.tra1 : PAL.st3); rect(c, tx - 4, y + fh - 3, tw + 8, 1, awake ? PAL.tra0 : PAL.st2);
     const bellY = y + 4, rung = awake, next = f === cp;
-    spr(c, 'bell', V.W / 2 - 7, bellY + 6, { swap: { Y: rung ? PAL.gold1 : PAL.st2, u: rung ? PAL.gold0 : PAL.st1, z: rung ? PAL.gold3 : PAL.st4 }, f: next && Math.floor(t * 3) % 2 ? 1 : 0 });
+    spr(c, 'bell', V.W / 2 - 7, bellY + 6, { swap: { Y: rung ? PAL.gold1 : PAL.st3, u: rung ? PAL.gold0 : PAL.st2, z: rung ? PAL.gold3 : PAL.st4 }, f: next && Math.floor(t * 3) % 2 ? 1 : 0 });
     if (next && Math.floor(t * 2) % 2) text(c, '!', V.W / 2 + 8, bellY + 6, { color: PAL.red1, outline: PAL.ink0 });
-    text(c, String(f + 1), tx + tw + 6, y + 12, { color: PAL.cream0, outline: PAL.ink0 });
+    text(c, String(f + 1), tx + tw + 6, y + 12, { color: PAL.cream0, outline: PAL.tra4 });
     // invånaren i fönstret på väckta våningar
     if (awake && i % 2 === 0) spr(c, FOLK[FOLKS[worldIdx(f + 1)]].spr, tx + 16, y + 14, { f: Math.floor(t * 1.2 + f) % 5 === 0 ? 1 : 0 });
   }
-  // marken / grunden
-  rect(c, 0, baseY, V.W, V.H - baseY, PAL.grn2); rect(c, 0, baseY, V.W, 2, PAL.grn1);
-  rect(c, tx - 8, baseY - 2, tw + 16, 6, PAL.st4);
+  // grunden: sten med ljus överkant
+  rect(c, tx - 8, baseY - 2, tw + 16, 6, selout(PAL.st3)); rect(c, tx - 7, baseY - 1, tw + 14, 4, PAL.st2); rect(c, tx - 7, baseY - 1, tw + 14, 1, PAL.st0);
   // Wren med draken ovanför tornet på kontrollpunktens våning
   const wy = baseY - (cp - lo) * fh - 12, bob = Math.round(Math.sin(t * 2) * 2), look = lookOf();
   const kx = V.W / 2 + 30, ky = wy - 46 + bob;
   for (let i = 0; i < 9; i++) rect(c, kx + 6 - i * 2 - 2, ky + 12 + i * 2 + Math.round(Math.sin(t * 6 + i) * 1.5), 2, 2, look.tail[i % look.tail.length]);
-  c.strokeStyle = PAL.ink1; c.lineWidth = 1; c.beginPath(); c.moveTo(kx + 6.5, ky + 13); c.lineTo(V.W / 2 + 18.5, wy + 2); c.stroke();
+  line(c, kx + 6, ky + 13, V.W / 2 + 24, wy + 1, PAL.tra3);
   spr(c, 'kite', kx, ky, { swap: { X: look.a, O: look.b } });
-  spr(c, 'wren', V.W / 2 + 12, wy - 2, { f: Math.floor(t * 0.6) % 4 === 0 ? 5 : 0 });
+  shadow(c, V.W / 2 + 19, wy + 10, 12, 3);
+  spr(c, 'wren', V.W / 2 + 12, wy - 7, { f: Math.floor(t * 0.6) % 4 === 0 ? 5 : 0 });
   const pet = petOf();
   if (pet) spr(c, pet, V.W / 2 - 2, wy - 16 + Math.round(Math.sin(t * 4) * 2), { f: Math.floor(t * 6) % 2 });
 
   // ---- toppen: loggan och de runda knapparna ----
   const ty = V.top + 6;
   panel(c, V.cx + 4, ty, V.cw - 8, 46, 'stone');
-  text(c, 'KITEBELL', V.W / 2, ty + 7, { align: 'c', color: PAL.cream0, outline: PAL.ink0, scale: 2 });
-  text(c, 'TOWER', V.W / 2, ty + 27, { align: 'c', color: PAL.gold1, outline: PAL.ink0 });
+  text(c, 'KITEBELL', V.W / 2, ty + 7, { align: 'c', color: PAL.cream0, outline: PAL.tra4, scale: 2 });
+  text(c, 'TOWER', V.W / 2, ty + 27, { align: 'c', color: PAL.gold1, outline: PAL.tra4 });
   iconButton(c, V.cx + 10, ty + 12, 'streak', () => G.show('streak'), { size: 22, badge: streakNow() || null });
   iconButton(c, V.cx + 36, ty + 12, 'settings', () => G.show('settings'), { size: 22 });
   iconButton(c, V.cx + V.cw - 58, ty + 12, 'gift', () => G.show('gift'), { size: 22, dot: giftReady(), on: giftReady() });
   iconButton(c, V.cx + V.cw - 32, ty + 12, 'friends', () => G.show('friends'), { size: 22 });
   // fjädrar och bästa höjd
   const iy = ty + 52;
-  rect(c, V.cx + 8, iy, V.cw - 16, 16, 'rgba(20,22,42,0.65)');
+  panel(c, V.cx + 8, iy, V.cw - 16, 17, 'cream', false);
   icon(c, 'feather', V.cx + 10, iy);
-  text(c, fmt(S.feathers), V.cx + 28, iy + 4, { color: PAL.cream0 });
-  text(c, L(['Best {0} m', 'Bäst {0} m'], fmt(bestM())), V.cx + V.cw - 12, iy + 4, { align: 'r', color: PAL.gold1 });
+  text(c, fmt(S.feathers), V.cx + 28, iy + 5, { color: PAL.ink1 });
+  text(c, L(['Best {0} m', 'Bäst {0} m'], fmt(bestM())), V.cx + V.cw - 12, iy + 5, { align: 'r', color: PAL.red2 });
   hit(V.cx + 8, iy, V.cw / 2, 16, () => G.show('atelier'));
 
   // ---- KLÄTTRA ----
@@ -109,7 +127,7 @@ export function drawHome(c) {
     const x = V.cx + 6 + i * (gw + 3);
     button(c, x, ry, gw, 38, '', fn, { kind: i === 2 ? 'sky' : 'stone', dot: d, noDeco: true });
     icon(c, ic, x + gw / 2 - 8, ry + 4);
-    text(c, lab, x + gw / 2, ry + 24, { align: 'c', color: i === 2 ? PAL.ink1 : PAL.cream0 });
+    text(c, lab, x + gw / 2, ry + 24, { align: 'c', color: i === 2 ? PAL.ink1 : PAL.cream0, outline: i === 2 ? null : selout(PAL.tra3) });
     if (ic === 'map' && nyOsedd()) nyTag(c, x + gw - 18, ry - 4);
   });
 }
@@ -147,10 +165,10 @@ M.map = (c) => {
     }
     const f = row.f, awake = f <= S.rung, here = f === cp, open = f <= cp;
     if (yy > y0 - rowH && yy < r.y + r.h) {
-      panel(c, r.x, yy, r.w - 4, rowH - 3, here ? 'brass' : awake ? 'cream' : 'dark', false);
+      panel(c, r.x, yy, r.w - 4, rowH - 3, here ? 'brass' : awake ? 'cream' : 'muted', false);
       spr(c, 'bell', r.x + 4, yy + 4, { swap: { Y: awake ? PAL.gold1 : PAL.st3, u: awake ? PAL.gold0 : PAL.st2, z: awake ? PAL.gold3 : PAL.st4 } });
-      text(c, L(['Floor {0}', 'Våning {0}'], f + 1), r.x + 24, yy + 3, { color: awake || here ? PAL.ink1 : PAL.st2 });
-      text(c, `${fmt(meters(f * FLOOR_H))} m`, r.x + 24, yy + 12, { color: awake || here ? PAL.ink3 : PAL.ink4 });
+      text(c, L(['Floor {0}', 'Våning {0}'], f + 1), r.x + 24, yy + 3, { color: awake || here ? PAL.ink1 : PAL.st4 });
+      text(c, `${fmt(meters(f * FLOOR_H))} m`, r.x + 24, yy + 12, { color: awake || here ? PAL.ink3 : PAL.st3 });
       if (here) text(c, L(['You are here', 'Du är här']), r.x + r.w - 10, yy + 8, { align: 'r', color: PAL.red2 });
       else if (open) { icon(c, owns('nyckel') ? 'play' : 'key', r.x + r.w - 26, yy + 2); }
       else icon(c, 'lock', r.x + r.w - 26, yy + 2, { alpha: 0.6 });
@@ -175,9 +193,9 @@ M.ach = (c) => {
   ACH.forEach((a, i) => {
     const yy = y0 + i * rowH - off, have = !!S.ach[a.id];
     if (yy < y0 - rowH || yy > bot) return;
-    panel(c, r.x, yy, r.w - 4, rowH - 3, have ? 'cream' : 'dark', false);
+    panel(c, r.x, yy, r.w - 4, rowH - 3, have ? 'cream' : 'muted', false);
     icon(c, a.icon, r.x + 3, yy + 4, { alpha: have ? 1 : 0.5 });
-    text(c, L(a.name), r.x + 22, yy + 3, { color: have ? PAL.red2 : PAL.st2 });
+    text(c, L(a.name), r.x + 22, yy + 3, { color: have ? PAL.red2 : PAL.st4 });
     text(c, L(a.how), r.x + 22, yy + 13, { color: have ? PAL.ink3 : PAL.st3 });
     if (have) icon(c, 'check', r.x + r.w - 22, yy + 4); else icon(c, 'lock', r.x + r.w - 22, yy + 4, { alpha: 0.6 });
   });
@@ -286,10 +304,10 @@ M.gift = (c) => {
     const big = i === 6, col = big ? 2 : i % 4, row = big ? 1 : Math.floor(i / 4);
     const x = r.x + col * (cw + 4), y = r.y + 28 + row * (ch + 6), w = big ? cw * 2 + 4 : cw;
     const took = i < cur || (i === cur && !giftReady()), now = i === cur && giftReady();
-    panel(c, x, y, w, ch, now ? 'brass' : took ? 'dark' : 'cream', now);
-    text(c, L(['Day {0}', 'Dag {0}'], i + 1), x + w / 2, y + 4, { align: 'c', color: now ? PAL.ink1 : took ? PAL.st2 : PAL.ink3 });
+    panel(c, x, y, w, ch, now ? 'brass' : took ? 'muted' : 'cream', now);
+    text(c, L(['Day {0}', 'Dag {0}'], i + 1), x + w / 2, y + 4, { align: 'c', color: now ? PAL.ink1 : took ? PAL.st3 : PAL.ink3 });
     icon(c, g.part ? 'kite' : g.box ? 'chest' : 'feather', x + w / 2 - 8, y + 16);
-    text(c, g.part ? L(['Kite part', 'Drakdel']) : g.box ? L(['Mystery', 'Mysterium']) : `+${g.f}`, x + w / 2, y + 36, { align: 'c', color: now ? PAL.ink1 : took ? PAL.st2 : PAL.ink1 });
+    text(c, g.part ? L(['Kite part', 'Drakdel']) : g.box ? L(['Mystery', 'Mysterium']) : `+${g.f}`, x + w / 2, y + 36, { align: 'c', color: now ? PAL.ink1 : took ? PAL.st3 : PAL.ink1 });
     if (took) icon(c, 'check', x + w - 16, y + ch - 16);
   });
   if (giftReady()) button(c, r.x + 10, r.y + r.h - 28, r.w - 20, 26, L(['TAKE IT', 'TA EMOT']), () => {
@@ -307,7 +325,7 @@ M.gift = (c) => {
 // belöningsruta: { icon | world, title, body }
 M.reward = (c, d) => {
   const r = modal(c, 204, 156, null, G.close);
-  for (let i = 0; i < 14; i++) { const a = G.t * 2 + i * 0.45; rect(c, r.x + r.w / 2 + Math.cos(a) * (40 + (i % 3) * 6), r.y + 36 + Math.sin(a) * 26, 2, 2, [PAL.red1, PAL.gold1, PAL.grn1, '#9fc4e8'][i % 4]); }
+  for (let i = 0; i < 14; i++) { const a = G.t * 2 + i * 0.45; rect(c, r.x + r.w / 2 + Math.cos(a) * (40 + (i % 3) * 6), r.y + 36 + Math.sin(a) * 26, 2, 2, [PAL.red1, PAL.gold1, PAL.grn1, PAL.sky0][i % 4]); }
   glow(c, r.x + r.w / 2, r.y + 34, 30, PAL.lamp, 1.2);
   if (d.world != null) spr(c, FOLK[FOLKS[d.world]].spr, r.x + r.w / 2 - 6, r.y + 26, { f: Math.floor(G.t * 2) % 2 });
   else if (d.pet) spr(c, d.pet, r.x + r.w / 2 - 5, r.y + 28, { f: Math.floor(G.t * 6) % 2 });
@@ -339,10 +357,10 @@ M.dagens = (c) => {
   text(c, L(['Tasks from the tower folk', 'Uppdrag från tornets invånare']), r.x + 2, y, { color: PAL.red2 }); y += 12;
   for (const q of quests()) {
     const done = q.have >= q.n;
-    panel(c, r.x, y, r.w - 2, 30, q.taken ? 'dark' : 'cream', false);
-    text(c, L(q.t, fmt(q.n)), r.x + 6, y + 4, { color: q.taken ? PAL.st2 : PAL.ink1 });
+    panel(c, r.x, y, r.w - 2, 30, q.taken ? 'muted' : 'cream', false);
+    text(c, L(q.t, fmt(q.n)), r.x + 6, y + 4, { color: q.taken ? PAL.st4 : PAL.ink1 });
     bar(c, r.x + 6, y + 16, 90, q.have / q.n, PAL.gold2);
-    text(c, `${fmt(Math.min(q.have, q.n))}/${fmt(q.n)}`, r.x + 102, y + 16, { color: q.taken ? PAL.st2 : PAL.ink3 });
+    text(c, `${fmt(Math.min(q.have, q.n))}/${fmt(q.n)}`, r.x + 102, y + 16, { color: q.taken ? PAL.st3 : PAL.ink3 });
     if (q.taken) icon(c, 'check', r.x + r.w - 22, y + 7);
     else if (done) button(c, r.x + r.w - 62, y + 5, 56, 20, `+${q.f}`, () => { const f = takeQuest(q.id); if (f) { play('gava'); G.st8('uppdrag'); say1(L(['+{0} feathers!', '+{0} fjädrar!'], f)); } }, { kind: 'green', icon: 'feather' });
     else { icon(c, 'feather', r.x + r.w - 46, y + 7, { alpha: 0.6 }); text(c, `+${q.f}`, r.x + r.w - 28, y + 11, { color: PAL.ink3 }); }

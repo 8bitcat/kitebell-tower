@@ -83,7 +83,7 @@ function raw(c, s, x, y, color, scale) {
 }
 // o: { color, scale, align: 'l'|'c'|'r', shadow: färg, outline: färg }
 export function text(c, s, x, y, o = {}) {
-  const scale = o.scale || 1, color = o.color || '#e9dcc0';
+  const scale = o.scale || 1, color = o.color || '#fff4dc';
   s = String(s);
   if (o.align === 'c') x -= Math.round(textW(s, scale) / 2); else if (o.align === 'r') x -= textW(s, scale);
   x = Math.round(x); y = Math.round(y);

@@ -1,19 +1,35 @@
 // Ritytan och grafiken för Kitebell Tower. Canvas i heltalsskala, logisk bredd 216–264 px, stående.
 // All grafik är handpixlad i koden (js/sprites.js) – inga bildfiler behövs, så spelet startar direkt och utan nät.
-// Formspråket: sten och mässing, nitade mässingsskyltar, tygvimplar som i en drake, vind som streck.
+// Formspråket följer Drömgården-stilen (D:\GamesProjects\grafikstilar\dromgarden\README.md): varm, grov pixelgrafik,
+// ljus uppifrån vänster, sel-out-kontur i brunlila (aldrig svart), platta ytor med ljus kant och skuggkant,
+// trä och pergament i gränssnittet, mjuka platta markskuggor.
 import { text, textW } from './font.js';
 import { SPR } from './sprites.js';
 
-// konceptets palett (#22263b #6b7fa3 #f4ecd6 #f2b134 #d9483b) med toner runt omkring
+// Drömgårdens ramper (ljus → mörk). Namnen är kvar från förut, så resten av koden följer med.
 export const PAL = {
-  ink0: '#14162a', ink1: '#22263b', ink2: '#30364f', ink3: '#454d6b', ink4: '#6b7fa3',
-  st0: '#d4dbe8', st1: '#b0bbd0', st2: '#8e9cb9', st3: '#6b7fa3', st4: '#525f82', st5: '#3c4664',
-  cream: '#f4ecd6', cream0: '#fffaf0', cream2: '#e3d6b4', cream3: '#c7b48c',
-  gold0: '#ffe9a8', gold1: '#f2b134', gold2: '#c98a1e', gold3: '#8a5a12', gold4: '#5a3a0c',
-  red0: '#f28c7a', red1: '#d9483b', red2: '#a5302a', red3: '#6b1f1f',
-  grn0: '#bfe08f', grn1: '#73ae50', grn2: '#4a7d37', grn3: '#2d4f27',
-  sky0: '#9fc4e8', lamp: '#ffd27a', white: '#ffffff', violet: '#8f6bd6',
+  ink0: '#2a1c1e', ink1: '#3e2a26', ink2: '#56382e', ink3: '#74503c', ink4: '#9c7a5c',
+  st0: '#d8d0c0', st1: '#c4bcac', st2: '#b0a898', st3: '#8a8278', st4: '#645e58', st5: '#443e3c',
+  cream: '#fff4dc', cream0: '#fff8ec', cream2: '#f2e0b8', cream3: '#e0c890', cream4: '#c8a468',
+  gold0: '#fff0a0', gold1: '#f6d050', gold2: '#d8a030', gold3: '#a87020', gold4: '#74482c',
+  red0: '#ff9a84', red1: '#e8604c', red2: '#c23e3a', red3: '#8c2636',
+  grn0: '#a8d65a', grn1: '#86c04a', grn2: '#67a63e', grn3: '#4c8a36', grn4: '#386c2e',
+  tra0: '#e8b878', tra1: '#c98e52', tra2: '#a46a3a', tra3: '#7c4a2a', tra4: '#56321e',
+  sky0: '#a8e4f0', sky1: '#6cc4e4', blu0: '#b8d8ff', blu1: '#5a90dc', blu2: '#3d6cb8',
+  lamp: '#fff0a0', white: '#fff8ec', violet: '#a874d0',
 };
+// skuggan som allt på marken får, och slöjan bakom rutor (varma, aldrig grå eller svarta)
+export const SHADE = 'rgba(30,26,20,0.26)';
+export const VEIL = 'rgba(42,28,30,0.62)';
+
+// sel-out: konturen är grannfärgen × 0,42, blandad 40 % mot #2a1c1e
+const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const hex = (a) => '#' + a.map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
+const K0 = rgb(PAL.ink0);
+export const selout = (col) => hex(rgb(col).map((v, i) => v * 0.42 * 0.6 + K0[i] * 0.4));
+export const lighten = (col, u = 0.22) => hex(rgb(col).map((v) => v + (255 - v) * u * 0.96));
+export const darken = (col, u = 0.18) => hex(rgb(col).map((v, i) => v + (K0[i] - v) * u));
+const lum = (col) => { const [r, g, b] = rgb(col); return r * 0.3 + g * 0.59 + b * 0.11; };
 
 export const cv = document.getElementById('game');
 export const ctx = cv.getContext('2d');
@@ -64,13 +80,64 @@ function build(name, fi, swap, flip) {
   const h = fr.length, w = Math.max(...fr.map((r) => r.length));
   const k = document.createElement('canvas'); k.width = w; k.height = h;
   const g = k.getContext('2d');
-  for (let y = 0; y < h; y++) for (let x = 0; x < fr[y].length; x++) {
-    const ch = fr[y][x]; if (ch === '.' || ch === ' ') continue;
-    const col = (swap && swap[ch]) || s.p[ch];
-    if (!col) continue;
-    g.fillStyle = col; g.fillRect(flip ? w - 1 - x : x, y, 1, 1);
+  // 1) fyllnadsfärgerna; 'k' är kontur och får färg efter grannen (sel-out)
+  const col = [], isK = [];
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const ch = fr[y][x] || '.', i = y * w + x;
+    isK[i] = ch === 'k';
+    col[i] = ch === '.' || ch === ' ' || ch === 'k' ? null : (swap && swap[ch]) || s.p[ch] || null;
+  }
+  const at = (x, y) => (x < 0 || y < 0 || x >= w || y >= h ? null : col[y * w + x]);
+  const solid = (x, y) => x >= 0 && y >= 0 && x < w && y < h && (col[y * w + x] || isK[y * w + x]);
+  const out = col.slice();
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = y * w + x;
+    if (isK[i]) {
+      // vanligaste grannfärgen (4-grannar, sedan 8, sedan radie 2); lika många → den mörkaste
+      let pick = null;
+      for (const R of [[[0, 1], [-1, 0], [1, 0], [0, -1]], [[-1, -1], [1, -1], [-1, 1], [1, 1]], [[0, 2], [-2, 0], [2, 0], [0, -2]]]) {
+        const n = new Map();
+        for (const [dx, dy] of R) { const c2 = at(x + dx, y + dy); if (c2) n.set(c2, (n.get(c2) || 0) + 1); }
+        if (n.size) { pick = [...n.entries()].sort((a, b) => b[1] - a[1] || lum(a[0]) - lum(b[0]))[0][0]; break; }
+      }
+      out[i] = pick ? selout(pick) : PAL.ink0;
+    } else if (col[i] && !s.flat) {
+      // 2) ljus uppifrån vänster: ljus kant upptill/till vänster, skuggkant nedtill/till höger (bara på ytor, inte på enstaka prickar)
+      const c0 = col[i];
+      const same = (dx, dy) => at(x + dx, y + dy) === c0;
+      if (!(same(0, 1) || same(0, -1) || same(1, 0) || same(-1, 0))) continue;
+      const edgeT = !solid(x, y - 1) || isK[(y - 1) * w + x], edgeL = !solid(x - 1, y) || isK[y * w + x - 1];
+      const edgeB = !solid(x, y + 1) || isK[(y + 1) * w + x], edgeR = !solid(x + 1, y) || isK[y * w + x + 1];
+      if ((edgeT || edgeL) && !(edgeB && edgeT)) out[i] = lighten(c0, 0.2);
+      else if ((edgeB || edgeR) && !(edgeT || edgeL)) out[i] = darken(c0, 0.16);
+    }
+  }
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const c2 = out[y * w + x]; if (!c2) continue;
+    g.fillStyle = c2; g.fillRect(flip ? w - 1 - x : x, y, 1, 1);
   }
   return k;
+}
+// en pixelrak linje (Bresenham), utan utjämning – till drakens linor
+export function line(c, x0, y0, x1, y1, col) {
+  x0 = Math.round(x0); y0 = Math.round(y0); x1 = Math.round(x1); y1 = Math.round(y1);
+  const dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1;
+  let e = dx + dy; c.fillStyle = col;
+  for (let i = 0; i < 400; i++) { c.fillRect(x0, y0, 1, 1); if (x0 === x1 && y0 === y1) break; const e2 = 2 * e; if (e2 >= dy) { e += dy; x0 += sx; } if (e2 <= dx) { e += dx; y0 += sy; } }
+}
+// mjuk platt markskugga (ellips) under det som står på marken: cx = mitten, y = markens rad
+const shadows = new Map();
+export function shadow(c, cx, y, w, h = 0) {
+  w = Math.max(4, Math.round(w)); h = h || Math.max(2, Math.round(w / 4));
+  const key = w + 'x' + h;
+  let k = shadows.get(key);
+  if (!k) {
+    k = document.createElement('canvas'); k.width = w; k.height = h;
+    const g = k.getContext('2d'); g.fillStyle = SHADE;
+    for (let py = 0; py < h; py++) for (let px = 0; px < w; px++) if (((px + 0.5 - w / 2) / (w / 2)) ** 2 + ((py + 0.5 - h / 2) / (h / 2)) ** 2 <= 1) g.fillRect(px, py, 1, 1);
+    shadows.set(key, k);
+  }
+  c.drawImage(k, Math.round(cx - w / 2), Math.round(y - h / 2));
 }
 export function sprite(name, fi = 0, swap = null, flip = false) {
   const key = name + '|' + fi + '|' + (swap ? JSON.stringify(swap) : '') + '|' + (flip ? 1 : 0);
@@ -155,42 +222,53 @@ export function wind(c, x, y, w, h, t, alpha = 0.5, col = PAL.cream0, up = 0) {
 }
 
 // ---------- skyltar och rutor ----------
-// kind: 'stone' (huggen sten), 'brass' (mässingsplåt med nitar), 'cream' (pergament), 'dark' (natt)
+// kind: 'stone' (träram av brädor, som bokens pärm), 'brass' (mässingsplåt med nitar), 'cream' (pergament), 'dark' (mörkt trä), 'muted' (blekt pergament)
 const PANEL = {
-  stone: { a: PAL.st3, b: PAL.st4, edge: PAL.ink1, hi: PAL.st2, lo: PAL.st5 },
-  brass: { a: PAL.gold2, b: PAL.gold3, edge: PAL.gold4, hi: PAL.gold1, lo: PAL.gold3 },
-  cream: { a: PAL.cream, b: PAL.cream2, edge: PAL.ink2, hi: PAL.cream0, lo: PAL.cream2 },
-  dark: { a: PAL.ink2, b: PAL.ink1, edge: PAL.ink0, hi: PAL.ink3, lo: PAL.ink0 },
+  stone: { a: PAL.tra2, b: PAL.tra3, edge: PAL.ink0, hi: PAL.tra1, lo: PAL.tra3, wood: true },
+  brass: { a: PAL.gold2, b: PAL.gold3, edge: selout(PAL.gold3), hi: PAL.gold1, lo: PAL.gold3 },
+  cream: { a: PAL.cream, b: PAL.cream2, edge: PAL.tra4, hi: PAL.cream0, lo: PAL.cream3 },
+  dark: { a: PAL.tra3, b: PAL.tra4, edge: PAL.ink0, hi: PAL.tra2, lo: PAL.tra4, wood: true },
+  muted: { a: '#e6dac0', b: '#d8c8ac', edge: PAL.st3, hi: '#f0e4cc', lo: '#d8c8ac' },   // låst eller redan tagen: blekt pergament
 };
 export function panel(c, x, y, w, h, kind = 'stone', deco = true) {
   x = Math.round(x); y = Math.round(y); w = Math.round(w); h = Math.round(h);
   const K = PANEL[kind] || PANEL.stone;
-  rect(c, x + 2, y + h, w - 2, 2, 'rgba(10,12,28,0.45)');
+  rect(c, x + 2, y + h, w - 2, 2, SHADE);
   rect(c, x + 1, y, w - 2, h, K.edge); rect(c, x, y + 1, w, h - 2, K.edge);
   rect(c, x + 1, y + 1, w - 2, h - 2, K.a);
-  if (kind === 'stone') {   // stenblock i förband
-    for (let py = y + 8, row = 0; py < y + h - 3; py += 8, row++) {
-      rect(c, x + 1, py, w - 2, 1, K.b);
-      for (let px = x + (row % 2 ? 6 : 16); px < x + w - 4; px += 20) rect(c, px, py - 7, 1, 7, K.b);
+  if (K.wood) {   // brädor med fogar och en ljus överkant per bräda
+    for (let py = y + 9, row = 0; py < y + h - 3; py += 9, row++) {
+      rect(c, x + 1, py, w - 2, 1, K.b); rect(c, x + 2, py + 1, w - 4, 1, K.hi);
+      for (let px = x + (row % 2 ? 22 : 48); px < x + w - 6; px += 56) { rect(c, px, py - 8, 1, 8, K.b); rect(c, px + 1, py - 8, 1, 8, K.hi); }
     }
   }
   rect(c, x + 2, y + 1, w - 4, 1, K.hi); rect(c, x + 1, y + 2, 1, h - 4, K.hi);
   rect(c, x + 2, y + h - 2, w - 4, 1, K.lo); rect(c, x + w - 2, y + 2, 1, h - 4, K.lo);
-  if (deco && (kind === 'brass' || kind === 'stone')) { rivet(c, x + 3, y + 3); rivet(c, x + w - 5, y + 3); rivet(c, x + 3, y + h - 5); rivet(c, x + w - 5, y + h - 5); }
+  if (deco && K.wood) { corner(c, x, y, 1, 1); corner(c, x + w, y, -1, 1); corner(c, x, y + h, 1, -1); corner(c, x + w, y + h, -1, -1); }
+  else if (deco && kind === 'brass') { rivet(c, x + 3, y + 3); rivet(c, x + w - 5, y + 3); rivet(c, x + 3, y + h - 5); rivet(c, x + w - 5, y + h - 5); }
+  else if (deco && kind === 'cream' && w > 30 && h > 20) { rect(c, x + 2, y + 2, 2, 1, PAL.cream4); rect(c, x + 2, y + 2, 1, 2, PAL.cream4); rect(c, x + w - 4, y + h - 3, 2, 1, PAL.cream4); rect(c, x + w - 3, y + h - 4, 1, 2, PAL.cream4); }
+}
+// guldhörn som på bokens pärm (sx/sy = riktning in mot rutan)
+function corner(c, x, y, sx, sy) {
+  const px = (dx, dy, col) => rect(c, sx > 0 ? x + dx : x - 1 - dx, sy > 0 ? y + dy : y - 1 - dy, 1, 1, col);
+  for (let i = 0; i < 6; i++) { px(i, 0, PAL.gold4); px(0, i, PAL.gold4); }
+  for (let i = 1; i < 5; i++) { px(i, 1, i === 1 ? PAL.gold0 : PAL.gold1); px(1, i, PAL.gold1); }
+  for (let i = 2; i < 4; i++) { px(i, 2, PAL.gold2); px(2, i, PAL.gold2); }
 }
 export function rivet(c, x, y) { rect(c, x, y, 2, 2, PAL.gold3); rect(c, x, y, 1, 1, PAL.gold0); }
 // en tygvimpel (som en drakes svans) med text, t.ex. rubriker
 export function pennant(c, cx, y, label, col = PAL.red1) {
-  const tw = textW(label) + 20, x = Math.round(cx - tw / 2);
-  rect(c, x, y, tw, 14, PAL.ink0);
+  const tw = textW(label) + 20, x = Math.round(cx - tw / 2), edge = selout(PAL.red2);
+  rect(c, x + 2, y + 14, tw - 2, 2, SHADE);
+  rect(c, x, y, tw, 14, edge);
   rect(c, x + 1, y + 1, tw - 2, 12, col);
-  rect(c, x + 1, y + 1, tw - 2, 1, PAL.red0);
+  rect(c, x + 1, y + 1, tw - 2, 1, PAL.red0); rect(c, x + 1, y + 12, tw - 2, 1, PAL.red2);
   // urklippta ändar
-  rect(c, x - 6, y + 3, 7, 10, PAL.ink0); rect(c, x - 5, y + 4, 6, 8, PAL.red2); rect(c, x - 5, y + 7, 2, 2, PAL.ink0);
-  rect(c, x + tw - 1, y + 3, 7, 10, PAL.ink0); rect(c, x + tw - 1, y + 4, 6, 8, PAL.red2); rect(c, x + tw + 3, y + 7, 2, 2, PAL.ink0);
+  rect(c, x - 6, y + 3, 7, 10, edge); rect(c, x - 5, y + 4, 6, 8, PAL.red2); rect(c, x - 5, y + 4, 6, 1, PAL.red1); rect(c, x - 5, y + 7, 2, 2, edge);
+  rect(c, x + tw - 1, y + 3, 7, 10, edge); rect(c, x + tw - 1, y + 4, 6, 8, PAL.red2); rect(c, x + tw - 1, y + 4, 6, 1, PAL.red1); rect(c, x + tw + 3, y + 7, 2, 2, edge);
   // stygn
-  for (let i = x + 4; i < x + tw - 4; i += 4) rect(c, i, y + 11, 2, 1, PAL.red2);
-  text(c, label, cx, y + 3, { align: 'c', color: PAL.cream0 });
+  for (let i = x + 4; i < x + tw - 4; i += 4) rect(c, i, y + 10, 2, 1, PAL.red2);
+  text(c, label, cx, y + 3, { align: 'c', color: PAL.cream0, outline: edge });
 }
 
 // en ikon ur sprite-arket (16×16)

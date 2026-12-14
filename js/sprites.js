@@ -1,29 +1,39 @@
-// Kitebell Towers handpixlade grafik (12×12 för figurerna, 16×16 för ikonerna). Varje sprite = palett + ramar av
-// teckenrader ('.' = genomskinligt). Drakens färger byts vid ritning: X = duken, O = lappen (se gfx.js spr(..., { swap })).
+// Kitebell Towers handpixlade grafik i Drömgården-stilen (D:\GamesProjects\grafikstilar\dromgarden\README.md).
+// Varje sprite = palett + ramar av teckenrader ('.' = genomskinligt). 'k' är konturen: gfx.js färgar den med
+// sel-out (grannfärgen × 0,42 mot #2a1c1e) och lägger ljus kant uppe till vänster och skuggkant nere till höger.
+// Drakens färger byts vid ritning: X = duken, O = lappen (se gfx.js spr(..., { swap })).
 const C = {
-  k: '#14162a', w: '#ffffff', n: '#f4ecd6', N: '#e3d6b4',
-  y: '#f2b134', Y: '#c98a1e', u: '#ffe9a8', z: '#8a5a12',
-  o: '#f2b134', d: '#c98a1e', D: '#8a5a12', e: '#5a3a0c', E: '#3a250a',
-  r: '#d9483b', R: '#a5302a', q: '#f28c7a',
-  b: '#22263b', B: '#454d6b', s: '#6b7fa3', S: '#525f82', a: '#b0bbd0', A: '#8e9cb9',
-  g: '#73ae50', G: '#4a7d37', l: '#bfe08f', M: '#2d4f27', f: '#e3edb0',
-  j: '#9fc4e8', J: '#5b8fd6', p: '#f6c9a0', P: '#d99a78', h: '#7a4a2a',
-  c: '#c23a62', v: '#5b63b8', V: '#3a3f83', t: '#b8924a', T: '#7d6130', x: '#e2c27a', m: '#6b1f1f',
-  i: '#d4dbe8', X: '#d9483b', O: '#f4ecd6',
+  k: '#2a1c1e', w: '#fff8ec', n: '#fff4dc', N: '#e0c890',
+  y: '#f6d050', Y: '#d8a030', u: '#fff0a0', z: '#a87020',
+  o: '#e8b878', d: '#c98e52', D: '#a46a3a', e: '#7c4a2a', E: '#56321e',
+  r: '#e8604c', R: '#c23e3a', q: '#ff9a84',
+  b: '#3e2a26', B: '#6a5048', s: '#8cb0c0', S: '#6a8ea4', a: '#d8d0c0', A: '#b0a898',
+  g: '#86c04a', G: '#4c8a36', l: '#a8d65a', M: '#386c2e', f: '#e8f0b0',
+  j: '#6cc4e4', J: '#3d6cb8', p: '#f4c098', P: '#d8986e', h: '#96643c',
+  c: '#a874d0', v: '#7a4ca8', V: '#52307c', t: '#c8a062', T: '#a07c48', x: '#f2dca0', m: '#8c2636',
+  i: '#f0e4cc', X: '#e8604c', O: '#fff4dc',
 };
 const P = (extra = {}) => ({ ...C, ...extra });
 
+// Wren (14×17, tittar åt höger, fötterna på nedersta raden): stort huvud med flygarmössa och glasögon i pannan,
+// två ögon med vit glimt, rosa kinder, röd tunika med gräddvit lapp, blå byxor och bruna kängor.
+const WREN_HEAD = ['....kkkkkk....', '...kyyyyyyk...', '..kuyyyyyyyk..', '..kuyyyyyyYk..', '.hkkjjkkjjkk..', 'hhhhppppppphk.', '.khpwbppwbpk..', '.khpbbppbbpk..', '..kqppppppqk..', '...kPppppPk...'];
+const WREN_BODY = ['...kkrrrrkk...', '..krrrnnrrrk..', '.kprrrnnrrrpk.', '..kkRrrrrRkk..', '...kJJkkJJk...'];
+const WREN_UP = (mouth) => ['....kkkkkk....', 'kk.kyyyyyyk.kk', 'kpkuyyyyyyykpk', 'kpkuyyyyyyYkpk', 'krkkjjkkjjkkrk', 'krhhppppppphrk', 'krhpwbppwbphrk', 'krhpbbppbbphrk', mouth ? 'krkqppRRppqkrk' : 'krkqppppppqkrk', 'krrkPppppPkrrk', '.kkkkrrrrkkkk.', '..krrrnnrrrk..', '..krrrnnrrrk..', '..kkRrrrrRkk..'];
+const wrenRun1 = [...WREN_HEAD, ...WREN_BODY, '..kEEk..kEEk..', '..kkkk..kkkk..'];
+const wrenRun2 = [...WREN_HEAD, ...WREN_BODY, '....kEEkEEk...', '....kkkkkkk...'];
+
 export const SPR = {
-  // ---------- Wren (12×12, tittar åt höger): spring 1, spring 2, hopp, glid (händerna i drakens linor), faller, jublar ----------
+  // ---------- Wren: spring 1, spring 2, hopp, glid (händerna i drakens linor), faller (upp och ned), jublar ----------
   wren: {
     p: P(),
     f: [
-      ['....kkkk....', '...kyyyyk...', '..kyuyyyyk..', '.kkkkkkkkkk.', '..kphppbpk..', '..khppppk...', '...kpppk....', '..krrnnrk...', '.kprrnnrrpk.', '..krrrrrrk..', '..kbk..kbk..', '.kkk....kkk.'],
-      ['....kkkk....', '...kyyyyk...', '..kyuyyyyk..', '.kkkkkkkkkk.', '..kphppbpk..', '..khppppk...', '...kpppk....', '..krrnnrk...', '.kprrnnrrpk.', '..krrrrrrk..', '...kbkkbk...', '...kk..kk...'],
-      ['.kp.kkkk.pk.', '.kpkyyyykpk.', '.kkyuyyyykk.', '.kkkkkkkkkk.', '..kphppbpk..', '..khppppk...', '...kpppk....', '..krrnnrk...', '..krrnnrrk..', '..krrrrrrk..', '..kbk..kbk..', '..kk....kk..'],
-      ['..kp.kkkk.pk', '..kpkyyyykpk', '..kkyuyyyykk', '.kkkkkkkkkk.', '..kphppbpk..', '..khppppk...', '...kpppk....', '..krrnnrk...', '..krrnnrrk..', '...krrrrk...', '...kbkkbk...', '....kk.kk...'],
-      ['............', '..kk....kk..', '.kbbk..kbbk.', '..kkrrrrkk..', '..krrnnrrk..', '.kprrnnrrpk.', '..kpkpppkpk.', '...kpbppk...', '..kkkkkkkkk.', '..kyyuyyyk..', '...kyyyyk...', '....kkkk....'],
-      ['.kp.kkkk.pk.', '.kpkyyyykpk.', '.kkyuyyyykk.', '.kkkkkkkkkk.', '..kphppbpk..', '..khprrpk...', '...kpppk....', '..krrnnrk...', '..krrnnrrk..', '..krrrrrrk..', '..kbk..kbk..', '.kkk....kkk.'],
+      wrenRun1,
+      wrenRun2,
+      [...WREN_UP(false), '...kJJJJJJk...', '...kEEkkEEk...', '...kkk..kkk...'],
+      [...WREN_UP(false), '...kJJkkJJk...', '...kEEk.kEEk..', '...kkkk.kkkk..'],
+      wrenRun1.slice().reverse(),
+      [...WREN_UP(true), '...kJJkkJJk...', '..kEEk..kEEk..', '..kkkk..kkkk..'],
     ],
   },
   // draken öppen (13×13), duken X och lappen O byts efter utseende

@@ -1,6 +1,6 @@
 // Klättringen: kameran, tornet (väggar som vaknar när klockan ringer), avsatserna, farorna, Wren med draken,
 // HUD:en och guiden på första våningen. Fysiken står i sim.js och tornet i world.js – här ritas och styrs det.
-import { V, PAL, rect, spr, disc, glow, sky, wind, mix, rnd, icon } from './gfx.js';
+import { V, PAL, rect, spr, disc, glow, sky, wind, mix, rnd, icon, panel, shadow, selout, lighten, darken, SHADE, line } from './gfx.js';
 import { text, textW } from './font.js';
 import { hit, iconButton, button, pointer, onButton } from './ui.js';
 import { G, say, moveBubble, drawBubble } from './app.js';
@@ -128,7 +128,7 @@ function onBell(k) {
 function wakeFx(k) {
   R.wake = { floor: k, t0: R.t };
   const y = (k + 1) * FLOOR_H;
-  for (let i = 0; i < 28; i++) R.parts.push({ x: PW / 2, y: y + 30, vx: (Math.random() - 0.5) * 160, vy: 40 + Math.random() * 120, life: 1.4, t: 0, kind: 'petal', col: [PAL.gold1, PAL.red1, PAL.cream0, PAL.grn1, '#9fc4e8'][i % 5] });
+  for (let i = 0; i < 28; i++) R.parts.push({ x: PW / 2, y: y + 30, vx: (Math.random() - 0.5) * 160, vy: 40 + Math.random() * 120, life: 1.4, t: 0, kind: 'petal', col: [PAL.gold1, PAL.red1, PAL.cream0, PAL.grn1, PAL.sky0][i % 5] });
   const F = R.T.floor(k);
   if (F) { say(HELLO[F.folk.say], ox() + folkX(F), sy0(F.top) - 14, 2.8); R.bubbleFloor = k; }
   setMusicFor(R, k + 1);
@@ -181,7 +181,7 @@ export function drawClimb(c) {
   const yTop = R.cam + (base() - 0) + 40, yBot = R.cam - 60;
   const f0 = Math.max(0, Math.floor(yBot / FLOOR_H)), f1 = Math.floor(yTop / FLOOR_H);
   const g0 = sy0(0);
-  if (g0 < V.H) { rect(c, 0, g0, V.W, V.H - g0, PAL.grn2); rect(c, 0, g0, V.W, 3, PAL.grn1); for (let i = 0; i < 40; i++) rect(c, Math.floor(rnd(i * 5 + 3) * V.W), g0 + 8 + Math.floor(rnd(i * 7 + 1) * Math.max(1, V.H - g0 - 8)), 2, 1, PAL.grn3); }
+  if (g0 < V.H) grass(c, g0);
   for (let f = f0; f <= f1; f++) drawWall(c, f, X);
   for (let f = f0; f <= f1; f++) drawFloor(c, f, X);
   drawWren(c, X);
@@ -194,12 +194,25 @@ export function drawClimb(c) {
     else if (p.kind === 'text') { c.save(); c.globalAlpha = Math.min(1, a * 2); text(c, p.txt, Math.max(V.cx + 30, Math.min(V.cx + V.cw - 30, px)), py, { align: 'c', color: PAL.cream0, outline: PAL.ink0 }); c.restore(); }
   }
   c.restore();
-  if (R.flash > 0.6) rect(c, 0, 0, V.W, V.H, `rgba(255,255,255,${(R.flash - 0.6) * 1.2})`);
+  if (R.flash > 0.6) rect(c, 0, 0, V.W, V.H, `rgba(255,248,236,${(R.flash - 0.6) * 1.2})`);
   if (R.bubbleFloor != null) { const F = R.T.floor(R.bubbleFloor); if (F) moveBubble(X + folkX(F), sy0(F.top) - 14); }
   drawBubble(c);
   drawHud(c);
 }
 
+// gräset vid tornets fot: mellangrön yta, glesa tuvor i ljusare och mörkare grönt, några gula och vita blomprickar
+export function grass(c, g0, seed = 0) {
+  rect(c, 0, g0, V.W, V.H - g0, PAL.grn2);
+  rect(c, 0, g0, V.W, 1, PAL.grn4); rect(c, 0, g0 + 1, V.W, 2, PAL.grn1); rect(c, 0, g0 + 3, V.W, 1, PAL.grn0);
+  const hgt = Math.max(1, V.H - g0 - 6);
+  for (let i = 0; i < 70; i++) {
+    const gx = Math.floor(rnd(seed + i * 5 + 3) * V.W), gy = g0 + 6 + Math.floor(rnd(seed + i * 7 + 1) * hgt), k = i % 7;
+    if (k < 3) { rect(c, gx, gy, 1, 2, PAL.grn3); rect(c, gx + 2, gy - 1, 1, 3, PAL.grn3); rect(c, gx + 1, gy, 1, 2, PAL.grn4); }
+    else if (k < 5) { rect(c, gx, gy, 1, 2, PAL.grn1); rect(c, gx + 1, gy - 1, 1, 2, PAL.grn0); }
+    else if (k === 5) { rect(c, gx, gy, 1, 1, PAL.gold1); rect(c, gx, gy + 1, 1, 1, PAL.grn3); }
+    else { rect(c, gx, gy, 1, 1, PAL.cream0); rect(c, gx, gy + 1, 1, 1, PAL.grn3); }
+  }
+}
 // invånaren står på klockavsatsen bredvid klockan (inte under den)
 const folkX = (F) => (Math.abs(F.folk.x - PW / 2) < 26 ? F.folk.x + (F.folk.x < PW / 2 ? -40 : 40) : F.folk.x);
 // bakväggen för våning f: stenblock och fönster; grå och sömnig tills dess klocka ringt, sedan varm och färgad
@@ -208,41 +221,58 @@ function drawWall(c, f, X) {
   const yA = sy0(F.top), yB = sy0(F.y0), w = WORLDS[F.world];
   let awake = woke(f) ? 1 : 0;   // våning f vaknar när dess klocka (högst upp) ringer
   if (R.wake && R.wake.floor === f) awake = Math.min(1, (R.t - R.wake.t0) / 1.2);
-  const stone = mix(mix(PAL.st5, PAL.ink2, 0.5), w.wall, awake), seam = mix(PAL.ink1, mix(w.wall, PAL.ink1, 0.35), awake);
+  // en sovande våning är dämpad mot varm mörk sten; den vaknar till sin egen färg
+  const stone = mix(darken(mix(w.wall, PAL.st3, 0.6), 0.12), w.wall, awake);
+  const hi = lighten(stone, 0.18), seam = darken(stone, 0.34), spot = darken(stone, 0.14);
   const top = Math.max(yA, -2), bot = Math.min(yB, V.H + 2);
   if (bot <= top) return;
   rect(c, X, top, PW, bot - top, stone);
-  // förband
-  for (let y = yB - 10, row = 0; y > yA; y -= 10, row++) {
-    if (y < -10 || y > V.H + 10) continue;
-    rect(c, X, y, PW, 1, seam);
-    for (let x = (row % 2 ? 8 : 20); x < PW; x += 24) rect(c, X + x, y, 1, 10, seam);
+  // stenrader: fog, ljus överkant och vänsterkant på varje sten, en och annan detaljpixel
+  for (let y = yB - 10, row = 0; y > yA - 1; y -= 10, row++) {
+    if (y < -12 || y > V.H + 10) continue;
+    rect(c, X, y, PW, 1, seam); rect(c, X, y + 1, PW, 1, hi);
+    for (let x = (row % 2 ? 8 : 20), k = 0; x < PW; x += 24, k++) {
+      rect(c, X + x, y + 1, 1, 9, seam); rect(c, X + x + 1, y + 2, 1, 8, hi);
+      const r0 = rnd(f * 977 + row * 31 + k);
+      if (r0 < 0.3) rect(c, X + x + 6 + Math.floor(r0 * 30), y + 4 + (k % 3), 2, 1, spot);
+    }
   }
-  // fönster (himlen syns igenom; sover = mörkblå)
+  // fönster med spröjs, fönsterbräda och (i de två första världarna) en blomlåda
   for (let i = 0; i < 3; i++) {
     const wy = yA + 70 + i * 140, wx = X + (i % 2 ? PW - 52 : 22);
     if (wy < -60 || wy > V.H + 10) continue;
-    rect(c, wx - 1, wy - 1, 32, 46, PAL.ink0);
-    rect(c, wx, wy + 6, 30, 38, awake > 0.5 ? mix(w.sky[0], w.sky[1], 0.4) : PAL.ink2);
-    rect(c, wx + 4, wy + 2, 22, 4, awake > 0.5 ? mix(w.sky[0], w.sky[1], 0.4) : PAL.ink2); rect(c, wx + 8, wy, 14, 2, awake > 0.5 ? w.sky[0] : PAL.ink2);
-    rect(c, wx + 14, wy, 2, 44, PAL.ink1); rect(c, wx, wy + 22, 30, 2, PAL.ink1);
-    if (awake > 0.5) { rect(c, wx + 2, wy + 8, 3, 3, PAL.cream0); }
+    const frame = darken(stone, 0.42), lit = awake > 0.5;
+    rect(c, wx - 2, wy + 4, 34, 42, frame); rect(c, wx + 2, wy, 26, 6, frame); rect(c, wx + 6, wy - 2, 18, 4, frame);
+    const pane = lit ? mix(w.sky[0], w.sky[1], 0.4) : mix(PAL.st5, PAL.ink1, 0.5);
+    rect(c, wx, wy + 6, 30, 38, pane); rect(c, wx + 4, wy + 2, 22, 4, pane); rect(c, wx + 8, wy, 14, 2, pane);
+    if (lit) { for (let k = 0; k < 4; k++) rect(c, wx + 3 + k, wy + 18 - k * 3, 1, 3, lighten(pane, 0.45)); rect(c, wx + 18, wy + 30, 1, 3, lighten(pane, 0.45)); }
+    rect(c, wx + 14, wy, 2, 44, PAL.tra3); rect(c, wx + 14, wy, 1, 44, PAL.tra2); rect(c, wx, wy + 22, 30, 2, PAL.tra3); rect(c, wx, wy + 22, 30, 1, PAL.tra2);
+    // fönsterbrädan
+    rect(c, wx - 4, wy + 44, 38, 4, darken(stone, 0.4)); rect(c, wx - 3, wy + 44, 36, 2, lighten(stone, 0.3)); rect(c, wx - 3, wy + 48, 37, 2, SHADE);
+    if (lit && F.world <= 1) {
+      rect(c, wx + 2, wy + 37, 26, 7, PAL.tra4); rect(c, wx + 3, wy + 38, 24, 5, PAL.tra2); rect(c, wx + 3, wy + 38, 24, 1, PAL.tra1);
+      for (let k = 0; k < 6; k++) { const fx = wx + 4 + k * 4; rect(c, fx, wy + 34, 3, 3, PAL.grn2); rect(c, fx + 1, wy + 33, 1, 1, PAL.grn0); rect(c, fx + 1, wy + 34, 1, 1, [PAL.red1, PAL.gold1, PAL.cream0][(k + f) % 3]); }
+    }
   }
-  // världens dekor på väckta våningar: murgröna, blomkrukor, kugghjul i väggen, skiffer
+  // världens dekor på väckta våningar: murgröna, blomkrukor, kugghjul i väggen, lyktor, skiffer
   if (awake > 0.3) {
     for (let i = 0; i < 6; i++) {
       const dx = X + Math.floor(rnd(f * 31 + i) * (PW - 10)), dy = yA + 20 + Math.floor(rnd(f * 17 + i) * (FLOOR_H - 60));
       if (dy < -10 || dy > V.H) continue;
       if (F.world === 0) { for (let k = 0; k < 5; k++) spr(c, 'ivy', dx + (k % 2) * 3, dy + k * 4); }
       else if (F.world === 1) spr(c, 'pot', dx, dy);
-      else if (F.world === 2) { const a = t0() * (i % 2 ? 1 : -1); disc(c, dx + 6, dy + 6, 7, PAL.gold3); disc(c, dx + 6, dy + 6, 5, PAL.gold2); rect(c, dx + 6 + Math.round(Math.cos(a) * 4), dy + 6 + Math.round(Math.sin(a) * 4), 2, 2, PAL.gold0); disc(c, dx + 6, dy + 6, 2, PAL.gold4); }
-      else if (F.world === 4) { if (i % 2) { glow(c, dx + 4, dy + 8, 10, PAL.lamp, 0.6); rect(c, dx + 4, dy - 6, 1, 6, PAL.ink1); spr(c, 'lykta', dx, dy, { alpha: 0.85 }); } else rect(c, dx, dy, 2, 2, PAL.gold0); }
-      else { rect(c, dx, dy, 14, 6, PAL.st5); rect(c, dx + 1, dy + 1, 12, 1, PAL.st4); }
+      else if (F.world === 2) { const a = t0() * (i % 2 ? 1 : -1); disc(c, dx + 6, dy + 6, 8, selout(PAL.gold3)); disc(c, dx + 6, dy + 6, 7, PAL.gold2); disc(c, dx + 5, dy + 5, 5, PAL.gold1); rect(c, dx + 6 + Math.round(Math.cos(a) * 4), dy + 6 + Math.round(Math.sin(a) * 4), 2, 2, PAL.gold0); disc(c, dx + 6, dy + 6, 2, PAL.gold3); }
+      else if (F.world === 4) { if (i % 2) { glow(c, dx + 4, dy + 8, 10, PAL.lamp, 0.6); rect(c, dx + 4, dy - 6, 1, 6, PAL.tra4); spr(c, 'lykta', dx, dy, { alpha: 0.9 }); } else rect(c, dx, dy, 1, 1, PAL.gold0); }
+      else { rect(c, dx, dy, 14, 6, darken(stone, 0.3)); rect(c, dx + 1, dy + 1, 12, 4, lighten(stone, 0.12)); rect(c, dx + 1, dy + 1, 12, 1, lighten(stone, 0.3)); }
     }
   }
-  // våningsnumret på en mässingsplåt vid golvet
+  // våningsnumret på en träskylt vid golvet
   const lab = String(f + 1), lw = textW(lab) + 8;
-  if (yB - 26 > -12 && yB - 26 < V.H) { rect(c, X + 4, yB - 26, lw, 12, PAL.gold4); rect(c, X + 5, yB - 25, lw - 2, 10, awake ? PAL.gold1 : PAL.st4); text(c, lab, X + 4 + lw / 2, yB - 24, { align: 'c', color: PAL.ink1 }); }
+  if (yB - 26 > -12 && yB - 26 < V.H) {
+    rect(c, X + 6, yB - 13, lw, 2, SHADE);
+    rect(c, X + 4, yB - 26, lw, 13, selout(PAL.tra2)); rect(c, X + 5, yB - 25, lw - 2, 11, awake ? PAL.tra1 : PAL.tra3); rect(c, X + 5, yB - 25, lw - 2, 1, awake ? PAL.tra0 : PAL.tra2);
+    text(c, lab, X + 4 + lw / 2, yB - 23, { align: 'c', color: awake ? PAL.ink1 : PAL.tra1 });
+  }
 }
 const t0 = () => G.t;
 
@@ -253,7 +283,7 @@ function drawFloor(c, f, X) {
   for (const z of F.winds) {
     const zx = X + z.x, zy = sy0(z.y + z.h), zh = z.h;
     if (zy > V.H || zy + zh < 0) continue;
-    c.save(); c.globalAlpha = 0.18; rect(c, zx, zy, z.w, zh, PAL.cream0); c.restore();
+    c.save(); c.globalAlpha = 0.16; rect(c, zx, zy, z.w, zh, PAL.cream0); c.restore();
     for (let k = 0; k < 4; k++) {
       const py = zy + zh - ((G.t * 50 + k * zh / 4) % zh);
       const cx = zx + z.w / 2;
@@ -271,10 +301,11 @@ function drawFloor(c, f, X) {
   const by = sy0(F.top) - 34, bx = X + PW / 2;
   if (by > -40 && by < V.H + 10) {
     const rung = woke(f), swing = R.wake && R.wake.floor === f && R.t - R.wake.t0 < 2.4 ? 1 + (Math.floor((R.t - R.wake.t0) * 6) % 2) : 0;
-    rect(c, bx - 24, by - 6, 48, 4, PAL.gold4); rect(c, bx - 24, by - 6, 48, 1, PAL.gold2);
-    rect(c, bx - 1, by - 2, 2, 4, PAL.ink0);
+    rect(c, bx - 25, by - 7, 50, 6, selout(PAL.tra2)); rect(c, bx - 24, by - 6, 48, 4, PAL.tra2); rect(c, bx - 24, by - 6, 48, 1, PAL.tra0); rect(c, bx - 24, by - 3, 48, 1, PAL.tra3);
+    rect(c, bx - 23, by - 1, 47, 2, SHADE);
+    rect(c, bx - 1, by - 2, 2, 4, PAL.tra4);
     if (rung) glow(c, bx, by + 8, 22, PAL.lamp, 0.8);
-    spr(c, 'bell', bx - 7, by + 1, { f: swing, swap: { Y: rung ? PAL.gold1 : PAL.st2, u: rung ? PAL.gold0 : PAL.st1, z: rung ? PAL.gold3 : PAL.st4 } });
+    spr(c, 'bell', bx - 7, by + 1, { f: swing, swap: { Y: rung ? PAL.gold1 : PAL.st3, u: rung ? PAL.gold0 : PAL.st2, z: rung ? PAL.gold3 : PAL.st4 } });
     if (!rung && R.mode === 'main' && f === S.rung + 1 && Math.floor(G.t * 2) % 2) text(c, '!', bx + 10, by + 2, { color: PAL.red1, outline: PAL.ink0 });
   }
   // fjädrarna (magneten drar dem lite mot Wren)
@@ -300,38 +331,51 @@ function drawFloor(c, f, X) {
     if (ly > -20 && ly < V.H + 10) { glow(c, lx, ly + 6, 16, PAL.lamp, 0.9 + Math.sin(G.t * 4) * 0.2); spr(c, 'lykta', lx - 4, ly); }
   }
   // invånaren på väckta våningar (står på golvet)
-  if (woke(f)) { const sp = FOLK[FOLKS[F.world]].spr, fy = sy0(F.top) - 12; if (fy > -12 && fy < V.H) spr(c, sp, X + folkX(F) - 6, fy, { f: Math.floor(G.t * 1.5 + f) % 4 === 0 ? 1 : 0, flip: folkX(F) > PW / 2 }); }
+  if (woke(f)) { const sp = FOLK[FOLKS[F.world]].spr, fy = sy0(F.top) - 12; if (fy > -12 && fy < V.H) { shadow(c, X + folkX(F), fy + 12, 11, 3); spr(c, sp, X + folkX(F) - 6, fy, { f: Math.floor(G.t * 1.5 + f) % 4 === 0 ? 1 : 0, flip: folkX(F) > PW / 2 }); } }
 }
+// avsatsernas material (ljus, bas, skugga, mörk) per värld
+const MAT = {
+  stone: [PAL.st0, PAL.st2, PAL.st3, PAL.st4], cloud: [PAL.cream0, '#f0e4cc', '#d8c8ac', '#b0a898'],
+  brass: [PAL.gold0, PAL.gold1, PAL.gold2, PAL.gold3], slate: ['#8cb0c0', '#6a8ea4', '#4e6e86', '#364e68'],
+  lantern: [PAL.tra0, PAL.tra1, PAL.tra2, PAL.tra3],
+};
 function drawBase(c, F, l, X, ly) {
-  const kind = F.kind, awake = F.f === 0 || woke(F.f - 1);
-  rect(c, X - 30, ly, PW + 60, 10, PAL.ink0);
-  rect(c, X - 30, ly + 1, PW + 60, 8, awake ? (kind === 'brass' ? PAL.gold3 : kind === 'lantern' ? '#8a5a34' : PAL.st4) : PAL.st5);
-  rect(c, X - 30, ly + 1, PW + 60, 2, awake ? (kind === 'brass' ? PAL.gold1 : kind === 'lantern' ? '#c98a5a' : PAL.st2) : PAL.st4);
-  for (let x = 6; x < PW; x += 16) rect(c, X + x, ly + 3, 1, 6, PAL.ink1);
+  const awake = F.f === 0 || woke(F.f - 1), M = MAT[F.kind] || MAT.stone;
+  const m = awake ? M : M.map((col) => mix(col, PAL.st5, 0.55));
+  rect(c, X - 30, ly + 10, PW + 60, 3, SHADE);
+  rect(c, X - 30, ly, PW + 60, 10, selout(m[1]));
+  rect(c, X - 30, ly + 1, PW + 60, 8, m[1]);
+  rect(c, X - 30, ly + 1, PW + 60, 1, m[0]); rect(c, X - 30, ly + 7, PW + 60, 2, m[2]);
+  for (let x = 6; x < PW; x += 16) { rect(c, X + x, ly + 2, 1, 6, m[3]); rect(c, X + x + 1, ly + 2, 1, 5, m[0]); }
 }
 function drawLedge(c, F, l, lx, ly) {
-  const w = l.w, kind = F.kind;
-  const C = { stone: [PAL.st2, PAL.st3, PAL.st4], cloud: [PAL.cream0, '#dfe9f3', '#b9cbe0'], brass: [PAL.gold1, PAL.gold2, PAL.gold3], slate: [PAL.st3, PAL.st4, PAL.st5], lantern: ['#c98a5a', '#8a5a34', '#5e3b22'] }[kind] || [PAL.st2, PAL.st3, PAL.st4];
-  rect(c, lx - 1, ly - 1, w + 2, 9, PAL.ink0);
-  rect(c, lx, ly, w, 7, C[1]); rect(c, lx, ly, w, 2, C[0]); rect(c, lx, ly + 6, w, 1, C[2]);
-  if (kind === 'stone' || kind === 'slate') for (let x = 7; x < w - 2; x += 12) rect(c, lx + x, ly + 2, 1, 5, C[2]);
-  if (kind === 'brass') for (let x = 3; x < w - 2; x += 10) { rect(c, lx + x, ly + 3, 2, 2, PAL.gold0); }
-  if (kind === 'cloud') { disc(c, lx + 4, ly + 2, 4, C[0]); disc(c, lx + w - 4, ly + 2, 4, C[0]); disc(c, lx + w / 2, ly, 5, C[0]); }
+  const w = l.w, kind = F.kind, C = MAT[kind] || MAT.stone, edge = selout(C[1]);
+  if (l.mv) { rect(c, lx + 4, ly - 30, 1, 30, PAL.tra3); rect(c, lx + w - 5, ly - 30, 1, 30, PAL.tra3); rect(c, lx + 4, ly - 30, 1, 30, PAL.tra3); }
+  rect(c, lx + 1, ly + 8, w, 2, SHADE);
+  rect(c, lx, ly - 1, w, 9, edge); rect(c, lx - 1, ly, w + 2, 7, edge);
+  rect(c, lx, ly, w, 7, C[1]); rect(c, lx, ly, w, 1, C[0]); rect(c, lx, ly + 1, 1, 5, C[0]);
+  rect(c, lx, ly + 5, w, 2, C[2]); rect(c, lx + w - 1, ly + 1, 1, 5, C[2]);
+  if (kind === 'stone' || kind === 'slate') for (let x = 7; x < w - 2; x += 12) { rect(c, lx + x, ly + 1, 1, 5, C[3]); rect(c, lx + x + 1, ly + 1, 1, 4, C[0]); }
+  if (kind === 'brass') for (let x = 3; x < w - 2; x += 10) { rect(c, lx + x, ly + 2, 2, 2, C[2]); rect(c, lx + x, ly + 2, 1, 1, PAL.gold0); }
+  if (kind === 'cloud') { for (const [dx, dy, r] of [[4, 2, 4], [w - 4, 2, 4], [w / 2, 0, 5]]) disc(c, lx + dx, ly + dy, r + 1, edge); for (const [dx, dy, r] of [[4, 2, 4], [w - 4, 2, 4], [w / 2, 0, 5]]) { disc(c, lx + dx, ly + dy, r, C[1]); disc(c, lx + dx - 1, ly + dy - 1, r - 2, C[0]); } }
   if (kind === 'stone' && F.world === 0 && w > 30) { spr(c, 'ivy', lx + 4, ly + 6); spr(c, 'ivy', lx + 6, ly + 10); }
-  if (kind === 'lantern') { for (let x = 9; x < w - 2; x += 14) rect(c, lx + x, ly + 2, 1, 4, C[2]); if (l.lamp) { rect(c, lx + w / 2, ly + 7, 1, 3, PAL.ink1); glow(c, lx + w / 2, ly + 15, 9, PAL.lamp, 0.7); spr(c, 'lykta', lx + w / 2 - 4, ly + 9); } }
-  if (l.mv) { rect(c, lx + 4, ly - 30, 1, 30, PAL.ink3); rect(c, lx + w - 5, ly - 30, 1, 30, PAL.ink3); }
+  if (kind === 'lantern') { for (let x = 9; x < w - 2; x += 14) { rect(c, lx + x, ly + 1, 1, 5, C[3]); rect(c, lx + x + 1, ly + 1, 1, 4, C[0]); } if (l.lamp) { rect(c, lx + w / 2, ly + 7, 1, 3, PAL.tra4); glow(c, lx + w / 2, ly + 15, 9, PAL.lamp, 0.7); spr(c, 'lykta', lx + w / 2 - 4, ly + 9); } }
   if (l.spike) {
-    const sx = lx + (l.spike[0] - l.x), sw = l.spike[1] - l.spike[0];
-    for (let x = 0; x + 5 <= sw; x += 5) { for (let k = 0; k < 4; k++) rect(c, sx + x + k * 0.5 + (k > 1 ? 0 : 0), ly - 4 + k, 5 - k * 1, 1, k === 0 ? PAL.cream0 : PAL.st1); rect(c, sx + x + 2, ly - 5, 1, 1, PAL.ink0); }
-    rect(c, sx, ly - 1, sw, 1, PAL.ink1);
+    const sx = lx + (l.spike[0] - l.x), sw = l.spike[1] - l.spike[0], se = selout(PAL.st3);
+    for (let x = 0; x + 5 <= sw; x += 5) {
+      rect(c, sx + x, ly - 1, 5, 1, se); rect(c, sx + x + 1, ly - 2, 3, 1, se); rect(c, sx + x + 2, ly - 5, 1, 3, se);
+      rect(c, sx + x + 1, ly - 1, 3, 1, PAL.st2); rect(c, sx + x + 2, ly - 3, 1, 2, PAL.st0); rect(c, sx + x + 3, ly - 1, 1, 1, PAL.st3);
+    }
   }
 }
 // kugghjul: skiva + tänder som roterar
 function drawGear(c, x, y, r, a) {
   if (y < -20 || y > V.H + 20) return;
-  disc(c, x, y, r + 1, PAL.ink0);
-  for (let i = 0; i < 8; i++) { const an = a + i * Math.PI / 4, tx = x + Math.cos(an) * (r + 1), ty = y + Math.sin(an) * (r + 1); rect(c, tx - 2, ty - 2, 4, 4, PAL.ink0); rect(c, tx - 1, ty - 1, 2, 2, PAL.gold2); }
-  disc(c, x, y, r, PAL.gold2); disc(c, x, y, r - 2, PAL.gold1); disc(c, x, y, 3, PAL.gold4);
+  const e = selout(PAL.gold2);
+  shadow(c, x + 2, y + r + 3, r * 2, 3);
+  disc(c, x, y, r + 1, e);
+  for (let i = 0; i < 8; i++) { const an = a + i * Math.PI / 4, tx = x + Math.cos(an) * (r + 1), ty = y + Math.sin(an) * (r + 1); rect(c, tx - 2, ty - 2, 4, 4, e); rect(c, tx - 1, ty - 1, 2, 2, PAL.gold2); }
+  disc(c, x, y, r, PAL.gold2); disc(c, x - 1, y - 1, r - 2, PAL.gold1); disc(c, x, y, 3, PAL.gold3); rect(c, x - 1, y - 1, 1, 1, PAL.gold4);
   rect(c, x + Math.round(Math.cos(a) * (r - 4)) - 1, y + Math.round(Math.sin(a) * (r - 4)) - 1, 2, 2, PAL.gold0);
 }
 
@@ -343,42 +387,43 @@ function drawWren(c, X) {
   const open = !W.ground && R.deadT == null;
   if (open) {
     // draken öppen ovanför, linorna till händerna och svansen fladdrar bakom
-    const kx = x - 6 - W.dir * 3, ky = y - 32 - (W.gliding ? 2 : 0);
+    const kx = x - 6 - W.dir * 3, ky = y - 40 - (W.gliding ? 2 : 0);
     const tail = look.tail;
     for (let i = 0; i < 9; i++) rect(c, kx + 6 - W.dir * (i * 2 + 2), ky + 12 + i * 2 + Math.round(Math.sin(G.t * 10 + i) * 1.5), 2, 2, tail[i % tail.length]);
-    c.strokeStyle = PAL.ink1; c.lineWidth = 1; c.beginPath(); c.moveTo(kx + 6.5, ky + 12); c.lineTo(x - 2.5, y - 10); c.moveTo(kx + 6.5, ky + 12); c.lineTo(x + 2.5, y - 10); c.stroke();
+    line(c, kx + 6, ky + 12, x - 6, y - 14, PAL.tra3); line(c, kx + 6, ky + 12, x + 5, y - 14, PAL.tra3);
     spr(c, 'kite', kx, ky, { swap });
-  } else if (R.deadT == null) spr(c, 'kitepack', x - 3 - W.dir * 5, y - 15, { swap });
-  spr(c, 'wren', x - 6, y - 12, { f, flip });
+  } else if (R.deadT == null) spr(c, 'kitepack', x - 3 - W.dir * 6, y - 17, { swap });
+  if (W.ground && R.deadT == null) shadow(c, x, y, 12, 3);
+  spr(c, 'wren', x - 7, y - 17, { f, flip });
   // följeslagaren (1.1) flyger lite bakom och ovanför
   const pet = petOf();
-  if (pet && R.deadT == null) { R.petX = R.petX == null ? x : R.petX + (x - W.dir * 16 - R.petX) * 0.08; R.petY = R.petY == null ? y : R.petY + (y - 26 - R.petY) * 0.1; spr(c, pet, Math.round(R.petX) - 4, Math.round(R.petY + Math.sin(G.t * 5) * 2), { f: Math.floor(G.t * 7) % 2, flip }); }
+  if (pet && R.deadT == null) { R.petX = R.petX == null ? x : R.petX + (x - W.dir * 16 - R.petX) * 0.08; R.petY = R.petY == null ? y : R.petY + (y - 30 - R.petY) * 0.1; spr(c, pet, Math.round(R.petX) - 4, Math.round(R.petY + Math.sin(G.t * 5) * 2), { f: Math.floor(G.t * 7) % 2, flip }); }
   // glidkraften: en liten mätare ovanför när hon glider
   if (W.gliding || (!W.ground && W.stam < glideTime(W.kite) - 0.01)) {
     const fr = W.stam / glideTime(W.kite), bw = 18;
-    rect(c, x - bw / 2 - 1, y + 3, bw + 2, 4, PAL.ink0); rect(c, x - bw / 2, y + 4, Math.round(bw * fr), 2, fr > 0.3 ? '#9fc4e8' : PAL.red1);
+    rect(c, x - bw / 2 - 1, y + 3, bw + 2, 4, PAL.tra4); rect(c, x - bw / 2, y + 4, bw, 2, PAL.tra3); rect(c, x - bw / 2, y + 4, Math.round(bw * fr), 2, fr > 0.3 ? PAL.sky1 : PAL.red1); rect(c, x - bw / 2, y + 4, Math.round(bw * fr), 1, fr > 0.3 ? PAL.sky0 : PAL.red0);
   }
 }
 
 const fmtM = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 function drawHud(c) {
   const W = R.W, y = V.top + 4, x = V.cx + 4, w = V.cw - 8;
-  rect(c, x, y, w, 22, 'rgba(20,22,42,0.78)'); rect(c, x, y + 22, w, 1, PAL.gold3);
+  panel(c, x, y, w, 23, 'cream');
   const fl = Math.floor(W.y / FLOOR_H) + 1, m = R.mode === 'daily' ? meters(W.best - R.startY) : meters(W.y);
-  if (R.mode === 'daily') text(c, L(["TODAY'S TOWER #{0}", 'DAGENS TORN #{0}'], R.day.n), x + 6, y + 3, { color: PAL.gold1 });
-  else text(c, L(['FLOOR {0}', 'VÅNING {0}'], fl), x + 6, y + 3, { color: PAL.gold1 });
-  text(c, fmtM(m) + ' m', x + 6, y + 12, { color: PAL.cream0 });
+  if (R.mode === 'daily') text(c, L(["TODAY'S TOWER #{0}", 'DAGENS TORN #{0}'], R.day.n), x + 6, y + 3, { color: PAL.red2 });
+  else text(c, L(['FLOOR {0}', 'VÅNING {0}'], fl), x + 6, y + 3, { color: PAL.red2 });
+  text(c, fmtM(m) + ' m', x + 6, y + 12, { color: PAL.ink1 });
   icon(c, 'feather', x + w - 82, y + 3);
-  text(c, String(R.mode === 'daily' ? R.feathers : S.feathers), x + w - 64, y + 8, { color: PAL.cream0 });
+  text(c, String(R.mode === 'daily' ? R.feathers : S.feathers), x + w - 64, y + 8, { color: PAL.ink1 });
   iconButton(c, x + w - 24, y + 1, 'pause', () => G.show('pause'), { size: 20, kind: 'stone' });
-  if (R.mode === 'main' && WORLDS[Math.floor(Math.floor(W.y / FLOOR_H + 1) / 10) % WORLDS.length].id === 'lantern') { rect(c, x + w - 82, y + 24, 58, 12, 'rgba(20,22,42,0.78)'); spr(c, 'lykta', x + w - 78, y + 24); text(c, `${lanternCount()}/${LANTERNS}`, x + w - 64, y + 27, { color: PAL.gold1 }); }
+  if (R.mode === 'main' && WORLDS[Math.floor(Math.floor(W.y / FLOOR_H + 1) / 10) % WORLDS.length].id === 'lantern') { panel(c, x + w - 82, y + 25, 58, 14, 'cream', false); spr(c, 'lykta', x + w - 78, y + 26); text(c, `${lanternCount()}/${LANTERNS}`, x + w - 64, y + 28, { color: PAL.ink1 }); }
   // guiden på första våningen
   if (R.tut && R.deadT == null) {
     const msg = { hopp: ['TAP to jump', 'TRYCK för att hoppa'], glid: ['HOLD while falling to glide with the kite', 'HÅLL INNE när du faller för att glida'], fjader: ['Feathers buy kite parts in the workshop', 'Fjädrar köper drakdelar i ateljén'], klocka: ['Ring the bell at the top of the floor!', 'Ring i klockan högst upp på våningen!'] }[R.tut];
     const by = V.H - V.bot - 52;
-    rect(c, V.cx + 10, by, V.cw - 20, 30, 'rgba(244,236,214,0.94)'); rect(c, V.cx + 10, by, V.cw - 20, 1, PAL.gold2); rect(c, V.cx + 10, by + 29, V.cw - 20, 1, PAL.gold2);
+    panel(c, V.cx + 10, by, V.cw - 20, 31, 'cream');
     text(c, L(msg), V.W / 2, by + 5, { align: 'c', color: PAL.ink1 });
-    if (R.tut === 'hopp' || R.tut === 'glid') { const p = Math.floor(G.t * 3) % 2; rect(c, V.W / 2 - 3, by - 14 + p * 2, 6, 8, PAL.cream0); rect(c, V.W / 2 - 2, by - 22 + p * 2, 4, 8, PAL.cream0); rect(c, V.W / 2 - 4, by - 14 + p * 2, 1, 6, PAL.ink1); }
+    if (R.tut === 'hopp' || R.tut === 'glid') { const p = Math.floor(G.t * 3) % 2; rect(c, V.W / 2 - 4, by - 15 + p * 2, 8, 10, selout(PAL.cream2)); rect(c, V.W / 2 - 3, by - 23 + p * 2, 6, 9, selout(PAL.cream2)); rect(c, V.W / 2 - 3, by - 14 + p * 2, 6, 8, PAL.cream0); rect(c, V.W / 2 - 2, by - 22 + p * 2, 4, 8, PAL.cream0); rect(c, V.W / 2 + 1, by - 14 + p * 2, 2, 7, PAL.cream2); }
     if (R.tut === 'klocka') { const bx = ox() + PW / 2, bys = sy0(FLOOR_H) - 44; if (bys > V.top + 30) text(c, 'v', bx, bys - 6 + Math.round(Math.sin(G.t * 6) * 2), { align: 'c', color: PAL.red1, outline: PAL.cream0, scale: 2 }); }
     button(c, V.cx + V.cw - 82, by + 16, 68, 12, L(['Skip guide', 'Hoppa över']), skipTutorial, { kind: 'cream', quiet: false });
   } else if (R.mode === 'main' && S.rung < 2 && W.ground && !R.tut) {

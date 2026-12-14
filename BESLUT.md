@@ -43,3 +43,12 @@
 - 2026-12-15 Tornet: 1.1 väntar inte på AI-ljudet (job-000037). 1.1 byggs och skickas in när grafiken och de 15 språken är klara. Ljudet går ut med självuppdateringen (tools/slapp.mjs) efter godkännandet, utan nytt bygge.
 - 2026-12-15 Grundregel 0: 15 språk (en sv de fr es it pt nl nb da fi pl tr id cs) i spelet, på App Store-sidan, i köpen, prestationerna, topplistorna, händelsen och serverns pushtexter. Övriga språk slår upp den engelska texten (js/i18n/<id>.js). Fem agenter översatte parallellt. tools/i18n-koll.mjs: 0 fel. Varningarna gäller texter som är längre än engelskan men naturliga (t.ex. franska drakar), och de kontrolleras på skärmbilder.
 - 2026-12-15 Pixeltypsnittet får accenterna för alla språk från Hollowmere 1.2 (grundbokstav + märke). Det görs efter grafiksessionens commit, liksom språkväljaren i inställningarna.
+
+## 15 dec: grafiken i Drömgården-stilen (Carl: «följ denna grafiska stil», D:\GamesProjects\grafikstilar\dromgarden\README.md)
+- 2026-12-15 Hela 1.1 ritas om i Drömgården-stilen: varma ramper i stället för marinblått, sel-out-kontur i brunlila (aldrig svart), ljus uppifrån vänster, platta markskuggor och trä och pergament i gränssnittet. 1.0 hos Apple rörs inte.
+- 2026-12-15 Konturen och ljuset läggs på automatiskt i gfx.js: varje 'k' i en sprite får grannfärgen × 0,42 mot #2a1c1e, och ytor får ljus kant uppe till vänster och skuggkant nere till höger. Spritenas former är kvar, så sim och världar är orörda.
+- 2026-12-15 Wren är omritad större (14×17 i stället för 12×12), med stort huvud, flygarmössa med glasögon, två ögon med vit glimt och rosa kinder. Kroppen i sim.js (8×11) är oförändrad, så klättringen känns likadan. Balansprovet säger fortfarande «alla våningar går att nå».
+- 2026-12-15 Världarnas väggar: Murgrönssalarna varm sten, Molnträdgården sandsten, Urverket tegel, Stormtaket skiffer, Lyktloftet dämpad lila (#6c5278, den mättade lila tonen skrek mot resten). Sovande våningar är varmgrå, inte mörka.
+- 2026-12-15 Låsta och redan tagna rader (kartan, prestationerna, gåvorna, uppdragen) har en egen blek pergamentruta («muted»), så texten går att läsa. Mörkt trä är kvar för rutorna med ljus text.
+- 2026-12-15 Appikonen och startbilden är omritade i samma stil, bara med heltalsförstoring (Wren var förut ×2,5, vilket blandade pixelstorlekar). Drakens linor ritas pixelraka (Bresenham) i stället för utjämnade streck.
+- 2026-12-15 Exempelbilden av all grafik tas med `node tools/arket.mjs` (shots/arket.png), som README:n för stilen kräver.
