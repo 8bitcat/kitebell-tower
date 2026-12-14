@@ -37,7 +37,7 @@ Samla fjädrar på vägen och använd dem i drakateljén: längre vingar som gli
 DAGENS TORN
 Varje dag finns ett nytt torn, samma för alla. Klättra så högt du kan, ta upp till tre stjärnor, dela din höjd och jämför med kompisar med en sexsiffrig kod – inget konto behövs. Tornets invånare ger dig tre små uppdrag varje dag, och en gåva väntar varje dag du kommer.
 
-Mysig pixelgrafik och lugn folkmusik på flöjt. Ingen reklam, ingen spårning och inga prenumerationer. Varje våning går att klättra utan att betala. Frivilliga engångsköp: Klockringarens nyckel, Silkesdraken och Fjäderkorgen.
+Mysig pixelgrafik och lugn musik. Ingen reklam, ingen spårning och inga prenumerationer. Varje våning går att klättra utan att betala. Frivilliga engångsköp: Klockringarens nyckel, Silkesdraken och Fjäderkorgen.
 ```
 
 **Keywords** (högst 100, kommatecken utan mellanslag)

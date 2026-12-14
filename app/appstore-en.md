@@ -37,7 +37,7 @@ Collect feathers on the way and spend them in the kite workshop: longer wings to
 TODAY'S TOWER
 Every day there is a new tower, the same for everyone. Climb as high as you can, earn up to three stars, share your height and compare with friends using a six-digit code – no account needed. The tower folk give you three small tasks every day, and a daily gift waits for you.
 
-Cozy pixel art and calm flute folk music. No ads, no tracking and no subscriptions. Every floor can be climbed without paying. Optional one-time purchases: the Bell Ringer's Key, the Silk Kite and the Feather Basket.
+Cozy pixel art and calm music. No ads, no tracking and no subscriptions. Every floor can be climbed without paying. Optional one-time purchases: the Bell Ringer's Key, the Silk Kite and the Feather Basket.
 ```
 
 **Keywords** (max 100, commas without spaces – words already in the name and subtitle are indexed anyway)
