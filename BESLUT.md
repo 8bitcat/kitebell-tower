@@ -34,3 +34,6 @@
 
 ![Lyktloftet: klättring, glid, högre våning, hela samlingen, hem med Sparven](docs/prov/1.1-lyktloftet.jpg)
 ![Tornkartan med NY, Prestationer, Ateljéns utseende-flik, butiken med de nya köpen](docs/prov/1.1-menyer.jpg)
+- 2026-12-14 23:20 E4 i App Store Connect: Norrskenspaketet ($1.99) och Klätterpaketet ($0.99) är skapade med en och sv, 174 länder utan Kina, granskningsbild (butiken rullad till de nya köpen) och Review Notes. Båda står READY_TO_SUBMIT och följer med 1.1.
+- 2026-12-14 23:20 E5 i App Store Connect: App ID:t har fått GAME_CENTER, och den nya App Store-profilen har com.apple.developer.game-center. Topplistorna kb_vaningar och kb_dagens är heltal där bästa resultatet räknas. De elva prestationerna (490/1000 p) finns på en och sv. Bilderna till prestationerna görs efter den nya grafikstilen.
+- 2026-12-15 Carl lät kitebell-tower-69 byta grafiken till Drömgården-stilen. Den sessionen har sprites/gfx/world/ui/screens/climb och butiksbilderna. 1.1 byggs först när den säger till.

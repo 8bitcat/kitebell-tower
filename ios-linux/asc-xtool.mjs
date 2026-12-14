@@ -71,7 +71,8 @@ async function signering(ut) {
   // App ID:ts förmågor styr vad profilen tillåter: push (aps-environment i App.entitlements) och köp i appen.
   // Utan PUSH_NOTIFICATIONS här avvisar Apple bygget med ITMS-90163 (Kitebell Tower bygge 1, 13 dec).
   const har = new Set((await alla(`/v1/bundleIds/${bid.id}/bundleIdCapabilities`)).map((c) => c.attributes.capabilityType));
-  for (const typ of ['PUSH_NOTIFICATIONS', 'IN_APP_PURCHASE']) {
+  // 1.1: GAME_CENTER (com.apple.developer.game-center i App.entitlements, topplistor och prestationer)
+  for (const typ of ['PUSH_NOTIFICATIONS', 'IN_APP_PURCHASE', 'GAME_CENTER']) {
     if (har.has(typ)) continue;
     await call('POST', '/v1/bundleIdCapabilities', { data: { type: 'bundleIdCapabilities', attributes: { capabilityType: typ }, relationships: { bundleId: rel('bundleIds', bid.id) } } });
     console.log(`förmåga påslagen på App ID: ${typ}`);
@@ -81,9 +82,11 @@ async function signering(ut) {
   for (const p of profiler) {
     if (p.attributes.profileType !== 'IOS_APP_STORE' || p.attributes.profileState !== 'ACTIVE') continue;
     // en profil gjord innan push slogs på saknar aps-environment → ta bort den, en ny skapas nedan
-    if (!Buffer.from(p.attributes.profileContent || '', 'base64').toString('latin1').includes('aps-environment')) {
+    const inneh = Buffer.from(p.attributes.profileContent || '', 'base64').toString('latin1');
+    const saknas = ['aps-environment', 'com.apple.developer.game-center'].filter((k) => !inneh.includes(k));
+    if (saknas.length) {
       await call('DELETE', `/v1/profiles/${p.id}`);
-      console.log(`profil utan aps-environment borttagen: ${p.attributes.name} (${p.id})`);
+      console.log(`profil utan ${saknas.join(', ')} borttagen: ${p.attributes.name} (${p.id})`);
       continue;
     }
     const cs = await call('GET', `/v1/profiles/${p.id}/certificates?limit=50`);
