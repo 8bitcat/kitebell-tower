@@ -1,6 +1,6 @@
 // Kitebell Tower i App Store Connect via App Store Connect API – kopierad från
 // mobilfabriken/app/tools/asc-app.mjs 2026-12-13 och anpassad: en app, stående skärmbilder iPhone 6,9" + 6,5" + iPad 13",
-// kategori Games → Arcade, Casual. Texterna läses ur app/appstore-en.md (en-US, huvudspråk) och app/appstore.md (sv).
+// kategori Games → Action, Casual. Texterna läses ur app/appstore-en.md (en-US, huvudspråk) och app/appstore.md (sv).
 //   node app/tools/asc-app.mjs koll        finns appen? versioner, språk, bygge, pris, granskning, åldersgräns
 //   node app/tools/asc-app.mjs info        kategorier, innehållsrättigheter, åldersgräns 4+, namn/undertitel/integritets-URL
 //   node app/tools/asc-app.mjs version     copyright, släpps efter godkännande, beskrivning, nyckelord, promo, support-URL
@@ -123,8 +123,8 @@ async function info() {
   const app = await appen(), i = await infoAv(app);
   await call('PATCH', `/v1/apps/${app.id}`, { data: { type: 'apps', id: app.id, attributes: { contentRightsDeclaration: 'DOES_NOT_USE_THIRD_PARTY_CONTENT' } } });
   console.log('✓ innehållsrättigheter: inget tredjepartsinnehåll');
-  await call('PATCH', `/v1/appInfos/${i.id}`, { data: { type: 'appInfos', id: i.id, relationships: { primaryCategory: rel('appCategories', 'GAMES'), primarySubcategoryOne: rel('appCategories', 'GAMES_ARCADE'), primarySubcategoryTwo: rel('appCategories', 'GAMES_CASUAL') } } });
-  console.log('✓ kategori: Games → Arcade, Casual');
+  await call('PATCH', `/v1/appInfos/${i.id}`, { data: { type: 'appInfos', id: i.id, relationships: { primaryCategory: rel('appCategories', 'GAMES'), primarySubcategoryOne: rel('appCategories', 'GAMES_ACTION'), primarySubcategoryTwo: rel('appCategories', 'GAMES_CASUAL') } } });
+  console.log('✓ kategori: Games → Action, Casual');
   const lok = await alla(`/v1/appInfos/${i.id}/appInfoLocalizations`);
   for (const [loc, T] of Object.entries(SPRAK)) {
     const finns = lokal(lok, loc);
@@ -393,6 +393,7 @@ async function inskick() {
   }
 }
 
-const K = { inskick, push, film, koll, info, version, bilder, granskning, pris, bygge, skicka, slapp, autoslapp, nyversion, bytversion, allt: async () => { await info(); await version(); await bilder(); await granskning(); await pris(); await bygge(); console.log('Klart för inskick (kräver Carls ja): node app/tools/asc-app.mjs skicka'); } };
+const kategorier = async () => console.log((await alla('/v1/appCategories/GAMES/subcategories')).map((c) => c.id).join(' '));
+const K = { kategorier, inskick, push, film, koll, info, version, bilder, granskning, pris, bygge, skicka, slapp, autoslapp, nyversion, bytversion, allt: async () => { await info(); await version(); await bilder(); await granskning(); await pris(); await bygge(); console.log('Klart för inskick (kräver Carls ja): node app/tools/asc-app.mjs skicka'); } };
 if (!K[cmd]) { console.log('okänt kommando', cmd); process.exit(1); }
 await K[cmd]();
