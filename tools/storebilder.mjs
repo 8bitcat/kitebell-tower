@@ -27,11 +27,11 @@ for (const lang of SPRAK) for (const enh of ENHETER) {
   const pg = await br.newPage({ viewport: { width: E.vp[0], height: E.vp[1] }, deviceScaleFactor: E.dpr, hasTouch: true });
   pg.on('pageerror', (e) => fel.push(`${lang} ${enh}: ${e.message}`));
   await pg.route('**/stats.8bitcat.io/**', (r) => r.fulfill({ status: 204, body: '' }));
-  await pg.route('**/pebblepond.8bitcat.io/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(VANNER) }));
+  await pg.route('**/kitebell.8bitcat.io/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(VANNER) }));
   // en spelare en bit in i ligan: tre dammar vunna, några stenar, en svit och dagens gåva redan tagen
   await pg.addInitScript(() => {
     const d = new Date(), idag = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    localStorage.setItem('pebblepond.save', JSON.stringify({ v: 1, wins: { 0: 1, 1: 1, 2: 1 }, matches: 6, stones: { river: 1, slate: 1, granite: 1, basalt: 1 }, sweepers: { pip: 1, bramble: 1 }, stone: 'granite', sweeper: 'bramble', chest: { n: 2, ready: 0, opened: 1 }, gift: { i: 3, last: idag }, streak: { n: 5, last: idag, best: 5, freeze: '' }, days: [idag], daily: { [idag]: { done: 1, stars: 2, best: 4, tries: 2 } }, seen: { first: 1, tut1: 1 }, offer: 1 }));
+    localStorage.setItem('kitebell.save', JSON.stringify({ v: 1, wins: { 0: 1, 1: 1, 2: 1 }, matches: 6, stones: { river: 1, slate: 1, granite: 1, basalt: 1 }, sweepers: { pip: 1, bramble: 1 }, stone: 'granite', sweeper: 'bramble', chest: { n: 2, ready: 0, opened: 1 }, gift: { i: 3, last: idag }, streak: { n: 5, last: idag, best: 5, freeze: '' }, days: [idag], daily: { [idag]: { done: 1, stars: 2, best: 4, tries: 2 } }, seen: { first: 1, tut1: 1 }, offer: 1 }));
   });
   await pg.goto(`http://127.0.0.1:${PORT}/?lang=${lang}${enh.startsWith('iphone') || IAP ? '&notch' : ''}`);
   await pg.waitForFunction(() => window.__pp?.ready, null, { timeout: 20000 });

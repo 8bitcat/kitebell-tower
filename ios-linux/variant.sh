@@ -1,10 +1,10 @@
-# Varianten för bygget i WSL (kopierat från mobilfabriken/ios-linux, 2026-12-13). Pebblepond Curl har bara en variant.
-#   . ios-linux/variant.sh [pebblepond]     sätter VARIANT APPNAMN BUNDLE APPID NAMN SCHEMA
+# Varianten för bygget i WSL (kopierat från mobilfabriken/ios-linux, 2026-12-13). Kitebell Tower har bara en variant.
+#   . ios-linux/variant.sh [kitebell]     sätter VARIANT APPNAMN BUNDLE APPID NAMN SCHEMA
 # APPNAMN = SwiftPM-produkten (körbara filen, modulen, ~/xt/<APPNAMN>, ~/xt/ut/<APPNAMN>.ipa).
 # APPID = appens Apple ID i App Store Connect.
-VARIANT=${1:-pebblepond}
+VARIANT=${1:-kitebell}
 case "$VARIANT" in
-  pebblepond) APPNAMN=PebblepondCurl; BUNDLE=io.eightbitcat.pebblepondcurl; APPID=6846837323; NAMN="Pebblepond Curl"; SCHEMA=pebblepond ;;
-  *) echo "okänd variant «$VARIANT» (pebblepond)" >&2; return 1 2>/dev/null || exit 1 ;;
+  kitebell) APPNAMN=KitebellTower; BUNDLE=io.eightbitcat.kitebelltower; APPID=6846888788; NAMN="Kitebell Tower"; SCHEMA=kitebell ;;
+  *) echo "okänd variant «$VARIANT» (kitebell)" >&2; return 1 2>/dev/null || exit 1 ;;
 esac
 export VARIANT APPNAMN BUNDLE APPID NAMN SCHEMA
