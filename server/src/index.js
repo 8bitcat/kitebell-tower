@@ -119,9 +119,9 @@ async function kompisPush(env, namn, tips, lista) {
   if (bort.length) await hubOf(env).glomToken(bort);
   return res;
 }
-// kom tillbaka-push (cron): en gång efter 3 dagar utan besök, en gång efter 7, sedan tyst
-async function tillbaka(env, nu) {
-  const hub = hubOf(env);
+// kom tillbaka-push: en gång efter 3 dagar utan besök, en gång efter 7, sedan tyst. Körs av hubbens eget alarm var
+// 20:e minut (kontot har redan gratisnivåns fem cron-triggers i bruk, 2026-12-14), med hubben själv som hub.
+async function tillbaka(env, nu, hub = hubOf(env)) {
   await hub.rensa(nu);
   const lista = await hub.plan(nu, null);
   const res = await Promise.all(lista.map((p) => skickaPush(env, p.token, text('tillbaka', p.sprak), 'tillbaka')));
@@ -223,7 +223,7 @@ export default {
       };
       const r = await hub.dag(id, p, nu);
       if (!r.ok) return svar(r);
-      if (test && d.torr) return svar({ ok: true, push: r.push.map((x) => ({ kod: x.kod, text: text('van', x.sprak, r.namn, p.stjarnor) })) });
+      if (test && d.torr) return svar({ ok: true, push: r.push.map((x) => ({ kod: x.kod, text: text('van', x.sprak, r.namn, String(p.tips).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')) })) });
       if (r.push.length) ctx.waitUntil(kompisPush(env, r.namn, String(p.tips).replace(/\B(?=(\d{3})+(?!\d))/g, ' '), r.push));
       return svar({ ok: true });
     }
@@ -248,6 +248,12 @@ export class Hub extends DurableObject {
       CREATE INDEX IF NOT EXISTS spelare_sedd ON spelare (sedd);
       CREATE INDEX IF NOT EXISTS spelare_token ON spelare (token);
       CREATE TABLE IF NOT EXISTS vanner (a TEXT NOT NULL, b TEXT NOT NULL, t INTEGER NOT NULL, PRIMARY KEY (a, b));`);
+    // alarmet ersätter cron: startas första gången hubben väcks och ställer sedan om sig själv
+    ctx.blockConcurrencyWhile(async () => { if (!(await ctx.storage.getAlarm())) await ctx.storage.setAlarm(Date.now() + MIN); });
+  }
+  async alarm() {
+    try { await tillbaka(this.env, Date.now(), this); } catch (e) { console.log('tillbaka:', e?.message || e); }
+    finally { await this.ctx.storage.setAlarm(Date.now() + 20 * MIN); }
   }
   rader(q, ...a) { return this.sql.exec(q, ...a).toArray(); }
   rad(q, ...a) { return this.rader(q, ...a)[0] || null; }
