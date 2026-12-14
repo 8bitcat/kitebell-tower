@@ -9,6 +9,7 @@
 import fs from 'fs';
 import crypto from 'crypto';
 import path from 'path';
+import { fileURLToPath } from 'url';
 import { ACH, BOARDS } from '../../js/data.js';
 
 const ISS = '08e19ca3-bbeb-4a09-8096-06f1e3eb6e4b', KID = '94H7H2CY53', APP = '6846888788';   // Kitebell Tower
@@ -35,8 +36,15 @@ async function alla(p) { const out = []; let next = p; while (next) { const j = 
 const tyst404 = (pr) => pr.catch((e) => { if (e.status === 404) return null; throw e; });
 const rel = (type, id) => ({ data: { type, id } });
 
-// språken: engelska och svenska, som resten av spelet
+// språken: engelska och svenska ur js/data.js, de 13 övriga ur app/store/sprak/<id>.json (tavlor, ach)
 const SPRAK = { 'en-US': 0, sv: 1 };
+const BUTIK = { de: 'de-DE', fr: 'fr-FR', es: 'es-ES', it: 'it', pt: 'pt-BR', nl: 'nl-NL', nb: 'no', da: 'da', fi: 'fi', pl: 'pl', tr: 'tr', id: 'id', cs: 'cs' };
+const OVR = {};
+for (const [id, loc] of Object.entries(BUTIK)) {
+  const f = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'store', 'sprak', id + '.json');
+  if (fs.existsSync(f)) OVR[loc] = JSON.parse(fs.readFileSync(f, 'utf8'));
+}
+const LOCS = [...Object.keys(SPRAK), ...Object.keys(OVR)];
 const TAVLOR = [
   { id: BOARDS.vaningar, ref: 'Highest floor', namn: ['Highest floor', 'Högsta våningen'], suffix: [' floors', ' våningar'], ett: [' floor', ' våning'] },
   { id: BOARDS.dagens, ref: "Today's tower", namn: ["Today's tower", 'Dagens torn'], suffix: [' m', ' m'], ett: [' m', ' m'] },
@@ -82,10 +90,12 @@ if (cmd === 'allt') {
       console.log(`+ topplista ${T.id} (${t.id})`);
     } else console.log(`✓ topplista ${T.id}`);
     const loc = await alla(`/v1/gameCenterLeaderboards/${t.id}/localizations`);
-    for (const [locale, i] of Object.entries(SPRAK)) {
+    for (const locale of LOCS) {
       if (loc.some((l) => l.attributes.locale === locale)) continue;
-      await call('POST', '/v1/gameCenterLeaderboardLocalizations', { data: { type: 'gameCenterLeaderboardLocalizations', attributes: { locale, name: T.namn[i], formatterSuffix: T.suffix[i], formatterSuffixSingular: T.ett[i] }, relationships: { gameCenterLeaderboard: rel('gameCenterLeaderboards', t.id) } } });
-      console.log(`  + ${locale}: ${T.namn[i]}`);
+      const i = SPRAK[locale];
+      const [name, formatterSuffix, formatterSuffixSingular] = i !== undefined ? [T.namn[i], T.suffix[i], T.ett[i]] : OVR[locale].tavlor[T.id];
+      await call('POST', '/v1/gameCenterLeaderboardLocalizations', { data: { type: 'gameCenterLeaderboardLocalizations', attributes: { locale, name, formatterSuffix, formatterSuffixSingular }, relationships: { gameCenterLeaderboard: rel('gameCenterLeaderboards', t.id) } } });
+      console.log(`  + ${locale}: ${name}`);
     }
   }
   // prestationerna: kb_<id>, poängen ur ACH, syns innan de klarats, går inte att ta igen
@@ -98,11 +108,14 @@ if (cmd === 'allt') {
       console.log(`+ prestation ${vid} ${A.p} p (${a.id})`);
     } else console.log(`✓ prestation ${vid}`);
     const loc = await alla(`/v1/gameCenterAchievements/${a.id}/localizations`);
-    for (const [locale, i] of Object.entries(SPRAK)) {
+    for (const locale of LOCS) {
       if (loc.some((l) => l.attributes.locale === locale)) continue;
-      const klar = i ? `Klart: ${A.how[1].replace(/\.$/, '').toLowerCase()}.` : `Done: ${A.how[0].replace(/\.$/, '').toLowerCase()}.`;
-      await call('POST', '/v1/gameCenterAchievementLocalizations', { data: { type: 'gameCenterAchievementLocalizations', attributes: { locale, name: A.name[i], beforeEarnedDescription: A.how[i], afterEarnedDescription: klar }, relationships: { gameCenterAchievement: rel('gameCenterAchievements', a.id) } } });
-      console.log(`  + ${locale}: ${A.name[i]}`);
+      const i = SPRAK[locale];
+      const [name, fore, klar] = i !== undefined
+        ? [A.name[i], A.how[i], i ? `Klart: ${A.how[1].replace(/\.$/, '').toLowerCase()}.` : `Done: ${A.how[0].replace(/\.$/, '').toLowerCase()}.`]
+        : OVR[locale].ach[A.id];
+      await call('POST', '/v1/gameCenterAchievementLocalizations', { data: { type: 'gameCenterAchievementLocalizations', attributes: { locale, name, beforeEarnedDescription: fore, afterEarnedDescription: klar }, relationships: { gameCenterAchievement: rel('gameCenterAchievements', a.id) } } });
+      console.log(`  + ${locale}: ${name}`);
     }
   }
   console.log(`poäng totalt: ${POANG}/1000`);

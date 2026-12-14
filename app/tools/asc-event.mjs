@@ -30,7 +30,7 @@ async function alla(p) { const out = []; let next = p; while (next) { const j = 
 const steg = async (namn, fn) => { try { const r = await fn(); console.log(`✓ ${namn}${r ? ' – ' + r : ''}`); } catch (e) { console.log(`✗ ${namn}\n  ${e.message}`); process.exitCode = 1; } };
 
 // appens språk i App Store Connect
-const LOC = { sv: 'sv', en: 'en-US' };
+const LOC = { sv: 'sv', en: 'en-US', de: 'de-DE', fr: 'fr-FR', es: 'es-ES', it: 'it', pt: 'pt-BR', nl: 'nl-NL', nb: 'no', da: 'da', fi: 'fi', pl: 'pl', tr: 'tr', id: 'id', cs: 'cs' };
 const argv = process.argv.slice(2), opt = (k) => { const i = argv.indexOf('--' + k); return i >= 0 ? argv[i + 1] : null; };
 const START = opt('start');
 const plus = (iso, d) => new Date(new Date(iso).getTime() + d * 864e5).toISOString().replace('.000', '');
@@ -45,6 +45,11 @@ export const EVENTS = {
     },
   },
 };
+// de 13 övriga språken ur app/store/sprak/<id>.json (event: [namn, kort, lång])
+for (const id of Object.keys(LOC).filter((l) => l !== 'sv' && l !== 'en')) {
+  const f = path.join(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..', 'store', 'sprak', id + '.json');
+  if (fs.existsSync(f)) { const S = JSON.parse(fs.readFileSync(f, 'utf8')); if (S.event) EVENTS.lyktloftet.text[id] = S.event; }
+}
 for (const [id, E] of Object.entries(EVENTS)) for (const [l, [a, b, c]] of Object.entries(E.text)) {
   if ([...a].length > 30 || [...b].length > 50 || [...c].length > 120) throw new Error(`${id} ${l}: för lång text (${[...a].length}/${[...b].length}/${[...c].length})`);
 }
