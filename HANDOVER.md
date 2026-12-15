@@ -1,0 +1,55 @@
+# Kitebell Tower – överlämning (2026-12-15 03:50)
+
+## Läget
+- **1.0** är ute i App Store (READY_FOR_SALE sedan 14 dec).
+- **1.1 «Lyktloftet», bygge 3**, är inskickad till App Review 15 dec 03:40. Inskicket heter fc4ed468 och släpps av sig självt när Apple godkänt (AFTER_APPROVAL).
+  - Med i inskicket: alla 5 köp (norrsken och startpaket är nya), Game Center, 15 språk och butiksbilder för alla språk.
+  - TestFlight: bygge 3 står som IN_BETA_TESTING och Carl som INSTALLED.
+- Allt är committat och pushat (`main` = `origin/main`). Pusha med `bash tools/push.sh` (vanlig git push ger 403).
+- Besluten står i `BESLUT.md`. Minnet ligger i `~/.claude/projects/d--GamesProjects-kitebell-tower/memory/`.
+
+## Vad 1.1 innehåller
+Det här behöver nästa session veta:
+- Grafiken i Drömgården-stilen.
+- Typsnitt med accenter och språkväljare för 15 språk (`js/i18n/<id>.js`).
+- Game Center (`js/gamecenter.js` och `app/ios/App/App/GameCenterPlugin.swift`).
+- Delningen går genom `flerspel8.dela` och ger alltid `https://apps.apple.com/app/id6846888788`. Inbjudan har klätterkoden i texten.
+- «Fler spel» hämtar listan från appar.8bitcat.io med `flerspel8.hamta`. Utan nät används listan `MORE` i `js/data.js`.
+- `@capacitor/share` är inbyggd i binären.
+- Prov som ska ge inga fel:
+  - `node tools/prov.mjs <språk>`
+  - `node tools/prov-dela.mjs` (10 ✓)
+  - `node tools/i18n-koll.mjs` (0 fel)
+
+## Att göra när 1.1 är godkänd
+Kolla läget med `node app/tools/asc-app.mjs inskick` eller `koll`.
+
+### 1. In-App Event «Lyktloftet»
+1. Gör eventbilderna i den nya stilen och lägg dem i `app/store/event/lyktloftet/`:
+   - `kort.jpg`, 1920×1080
+   - `sida.jpg`, 1080×1920
+   - De finns inte än. Rita dem med spelets egen grafik (gfx.js/sprites), som `tools/storebilder.mjs` gör. Använd inga bildmodeller.
+2. Skapa eventet: `node app/tools/asc-event.mjs skapa lyktloftet --start <ISO, t.ex. nästa dag 10:00 svensk tid>`. Det varar i 14 dagar och har typen MAJOR_UPDATE. Texterna på 15 språk kommer ur `app/store/sprak/*.json` under `event`.
+3. Ladda upp bilderna: `node app/tools/asc-event.mjs bilder lyktloftet app/store/event/lyktloftet`.
+4. Skicka in: `node app/tools/asc-event.mjs skicka`. Kolla med `node app/tools/asc-event.mjs lage`.
+
+### 2. AI-ljudet som självuppdatering
+**Läget:** jobbet `job-000037` (gpu:31, ~55 min) står i grafikkortets kö. Förut kördes det från den här sessionen. **När fönstret stängs har jobbet ingen som kör det.**
+
+1. Starta det igen från en ny session, i bakgrunden, med exakt det här:
+   ```
+   cd /d/GamesProjects/kontrolltorn/app/jobb && node jobb.mjs kor job-000037 --utan-heavy -- bash /d/GamesProjects/ai-ljud/kb_kedja.sh > /d/GamesProjects/ai-ljud/ut-kb-kedja.log 2>&1; cd /d/GamesProjects/ai-ljud && venv-ace/Scripts/python.exe kb_valj.py auto > ut-kb-valj.log 2>&1
+   ```
+   - Sätt en vakt var 5:e minut, som reglerna kräver. Det kan också vara `vakt()` från saturn-incident.
+   - Kolla att loggen rör sig och att `curl -sf http://127.0.0.1:<port>/system_stats` svarar.
+2. Kontrollera ljudet med `venv-ace/Scripts/python.exe kb_valj.py kontroll`. Ingen fil får vara tyst och längderna ska vara rätt. Filerna hamnar i `kitebell-tower/audio/{sfx,music}/*.m4a`.
+3. Koppla in ljudet i `js/sound.js`, om filnamnen inte redan används där. Provkör sedan `node tools/prov.mjs sv`.
+4. Släpp **först när 1.1 står READY_FOR_SALE**: `node tools/slapp.mjs 1.1.1 "Nytt ljud och ny musik"`. Det byter VERSION, gör paketet och version.json, committar, taggar och pushar till Pages.
+5. Varför man ska vänta: version.json läses av både 1.0- och 1.1-binärerna. 1.1-koden klarar sig utan GameCenter- och Share-tilläggen, eftersom den faller tillbaka tyst och via navigator.share. Men 1.0-användare ska få 1.1 via App Store och inte som självuppdatering före godkännandet.
+
+## Bra att veta
+- **ASC-kvoten delas mellan alla appar.** Respektera `D:\GamesProjects\_lock\asc-paus.json` (fältet `till` är en tid i ms).
+  - `asc-app.mjs` väntar själv 60 s vid 429.
+  - `asc-app.mjs bilder` gör om set som inte är fullständiga.
+- **Bygge hemma:** `jobb.mjs ny --ko bygg …`, sedan `jobb.mjs kor <job> -- wsl.exe -d Ubuntu -- bash /mnt/d/GamesProjects/kitebell-tower/ios-linux/bygg.sh kitebell <version>`. Skriptfilerna måste ha LF (`.gitattributes`).
+- **Ändra inte** prissatta köp som redan är ute utan Carl. Kina är avstängt.
