@@ -34,9 +34,9 @@ Kolla läget med `node app/tools/asc-app.mjs inskick` eller `koll`.
 4. Skicka in: `node app/tools/asc-event.mjs skicka`. Kolla med `node app/tools/asc-event.mjs lage`.
 
 ### 2. AI-ljudet som självuppdatering
-**Läget:** jobbet `job-000037` (gpu:31, ~55 min) står i grafikkortets kö. Förut kördes det från den här sessionen. **När fönstret stängs har jobbet ingen som kör det.**
+**Läget:** `job-000037` (gpu:31, ~55 min) körs från **appstore-oversikt-4e** sedan 03:4x den 15 dec, med kommandot nedan och en vakt var 5:e minut. Starta det inte en gång till. Kolla först med `node jobb.mjs lista` och `ut-kb-kedja.log`.
 
-1. Starta det igen från en ny session, i bakgrunden, med exakt det här:
+1. Om jobbet ändå blir föräldralöst (QUEUED och ingen session kör det): starta det i bakgrunden med exakt det här:
    ```
    cd /d/GamesProjects/kontrolltorn/app/jobb && node jobb.mjs kor job-000037 --utan-heavy -- bash /d/GamesProjects/ai-ljud/kb_kedja.sh > /d/GamesProjects/ai-ljud/ut-kb-kedja.log 2>&1; cd /d/GamesProjects/ai-ljud && venv-ace/Scripts/python.exe kb_valj.py auto > ut-kb-valj.log 2>&1
    ```
