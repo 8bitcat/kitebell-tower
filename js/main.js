@@ -25,7 +25,7 @@ startaAppuppdatering();
 const visaInfo = () => appinfo().then((i) => { G.appinfo = [i.app && `app ${i.app}`, i.vantar && `→ ${i.vantar}`].filter(Boolean).join(' '); }).catch(() => {});
 visaInfo(); vidAppinfo(visaInfo);
 
-G.invite = () => { const k = vanner.kod(); if (!k) { say1(L(['No connection to the server right now.', 'Ingen kontakt med servern just nu.']), 'bad'); return; } shareInvite(vanner.delaLank(), k); G.st8('bjud_in'); };
+G.invite = () => { const k = vanner.kod(); if (!k) { say1(L(['No connection to the server right now.', 'Ingen kontakt med servern just nu.']), 'bad'); return; } shareInvite(k); G.st8('bjud_in'); };
 const MILES = new Set([1, 2, 3, 5, 10, 15, 20, 30, 40, 50, 75, 100]);
 // prestationer (1.1): nya visas som en kort rad och skickas till Game Center
 const ach = () => { for (const a of newAchievements()) { gcPrestation(a.id); play('del_ny', 0.7); say1(L(['Achievement: {0}', 'Prestation: {0}'], L(a.name))); G.st8('prest_' + a.id); } };

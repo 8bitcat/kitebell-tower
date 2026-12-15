@@ -40,7 +40,7 @@ tr -d '\r' < "$IOS/SceneDelegate.swift" > "$UT/Sources/$APPNAMN/SceneDelegate.sw
 for f in "$IOS"/*Plugin.swift; do [ -f "$f" ] && tr -d '\r' < "$f" > "$UT/Sources/$APPNAMN/$(basename "$f")"; done
 
 mkdir -p "$UT/plugins"
-for p in @capacitor-community/in-app-review @capacitor/app @capacitor/local-notifications @capacitor/push-notifications \
+for p in @capacitor-community/in-app-review @capacitor/app @capacitor/local-notifications @capacitor/push-notifications @capacitor/share \
          @capgo/capacitor-updater @capgo/native-purchases; do
   n=${p#*/}
   rsync -a --exclude android --exclude node_modules "$APP/node_modules/$p/" "$UT/plugins/$n/"

@@ -559,31 +559,47 @@ M.guide = (c) => {
 
 // ---------- fler spel ----------
 const moreIcons = {};
-function moreIcon(id) { if (!(id in moreIcons)) { const i = new Image(); moreIcons[id] = null; i.onload = () => { moreIcons[id] = i; }; i.src = `img/more/${id}.jpg`; } return moreIcons[id]; }
-// språklistan: 15 språk i två kolumner, det valda är grönt
-M.lang = (c) => {
-  const r = modal(c, 232, 252, L(['Language', 'Språk']), () => { G.modal = 'settings'; });
-  const w = Math.floor((r.w - 4) / 2);
-  LANGS.forEach(([id, namn], i) => {
-    const x = r.x + (i % 2) * (w + 4), y = r.y + 2 + Math.floor(i / 2) * 27;
-    button(c, x, y, w, 22, namn, async () => { await setLang(id); G.modal = 'settings'; }, { kind: id === LANG ? 'green' : 'cream', noDeco: true });
-  });
-};
+// ikonen: Apples (mzstatic) när listan kom från appar.8bitcat.io, annars spelets egen img/more/<id>.jpg
+function moreIcon(g) {
+  const k = g.ikon || g.id;
+  if (!(k in moreIcons)) {
+    const i = new Image(); moreIcons[k] = null;
+    i.onload = () => { moreIcons[k] = i; };
+    i.onerror = () => { if (g.ikon) { delete moreIcons[k]; g.ikon = ''; } };
+    i.src = g.ikon || `img/more/${g.id}.jpg`;
+  }
+  return moreIcons[k];
+}
+// «Fler spel från 8bitcat»: listan från appar.8bitcat.io via flerspel8 (sparad 12 h); utan nät MORE i data.js
+const BUNDLE = 'io.eightbitcat.kitebelltower';
+const reservMore = () => MORE.filter((g) => g.id !== APP_STORE_ID && (!g.bara || g.bara === LANG))
+  .map((g) => ({ id: g.id, bundle: '', namn: g[LANG] || g.en || g.sv, ikon: '', url: `https://apps.apple.com/app/id${g.id}?pt=129555837&ct=kitebell-flerspel&mt=8` }));
+const fler = { list: null, lang: null, busy: false };
+function flerLista() {
+  if ((!fler.list || fler.lang !== LANG) && !fler.busy) {
+    fler.busy = true; fler.lang = LANG;
+    const reserv = reservMore();
+    const p = window.flerspel8?.hamta ? window.flerspel8.hamta({ app: 'kitebelltower', bundle: BUNDLE, reserv }) : Promise.resolve(reserv);
+    p.then((l) => { fler.list = (l || []).filter((g) => g && g.id !== APP_STORE_ID && g.bundle !== BUNDLE); }, () => { fler.list = reserv; })
+      .finally(() => { fler.busy = false; if (!fler.list?.length) fler.list = reserv; });
+  }
+  return fler.list || reservMore();
+}
 M.more = (c) => {
   const r = modal(c, 236, 340, L(['More games', 'Fler spel']), G.close);
-  const list = MORE.filter((g) => g.id !== APP_STORE_ID && (!g.bara || g.bara === LANG));
+  const list = flerLista();
   const y0 = r.y + para(c, L(['Other games and apps from 8bitcat. A tap opens the App Store.', 'Andra spel och appar från 8bitcat. Ett tryck öppnar App Store.']), r.x + 2, r.y, r.w - 4, { color: PAL.ink3 }) * LINE + 4;
   const rowH = 38, off = scroll(c, 'more', r.x, y0, r.w, r.y + r.h - y0, list.length * rowH);
   list.forEach((g, i) => {
     const yy = y0 + i * rowH - off;
     if (yy < y0 - rowH || yy > r.y + r.h) return;
     panel(c, r.x, yy, r.w - 4, rowH - 4, 'cream', false);
-    const im = moreIcon(g.id);
+    const im = moreIcon(g);
     rect(c, r.x + 3, yy + 2, 30, 30, PAL.ink0);
     if (im) { c.save(); c.imageSmoothingEnabled = true; c.drawImage(im, r.x + 4, yy + 3, 28, 28); c.restore(); }
-    para(c, g[LANG] || g.en || g.sv, r.x + 38, yy + 6, r.w - 64, { color: PAL.ink1 });
+    para(c, g.namn, r.x + 38, yy + 6, r.w - 64, { color: PAL.ink1 });
     icon(c, 'play', r.x + r.w - 24, yy + 9);
-    hit(r.x, yy, r.w - 4, rowH - 4, () => { G.st8('fler_spel_tryck'); openUrl(`https://apps.apple.com/app/id${g.id}?pt=129555837&ct=kitebell-flerspel&mt=8`); });
+    hit(r.x, yy, r.w - 4, rowH - 4, () => { G.st8('fler_spel_tryck'); openUrl(g.url || `https://apps.apple.com/app/id${g.id}`); });
   });
   endScroll(c);
 };

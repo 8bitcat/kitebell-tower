@@ -1,15 +1,18 @@
 // Delningsbilden för dagens torn: tornet med höjden och stjärnorna, utan att visa banan.
-// I appen delas bilden med iOS delningsruta (Filesystem + Share) om de finns, annars med webbvyns navigator.share.
+// I appen delas bilden med iOS delningsruta (Filesystem + Share) om de finns, annars texten via flerspel8.dela.
 import { PAL, rect, spr, sky, selout, lighten, darken, shadow } from './gfx.js';
 import { text } from './font.js';
 import { L } from './i18n.js';
 import { streakNow, lookOf } from './state.js';
 import { APP_STORE_ID } from './config.js';
 
+// Allt som delas bär spelets RIKTIGA App Store-länk (aldrig vår webbplats): flerspel8.dela bygger den av APP_STORE_ID.
+export const APP_LINK = `https://apps.apple.com/app/id${APP_STORE_ID}`;
 export function shareText(r) {
   const st = '★'.repeat(r.stars || 0) + '☆'.repeat(3 - (r.stars || 0));
-  return L(["Kitebell Tower – today's tower #{0}\n{1}  {2} m\nCan you climb higher?", 'Kitebell Tower – dagens torn #{0}\n{1}  {2} m\nKlättrar du högre?'], r.n, st, r.m) + `\nhttps://apps.apple.com/app/id${APP_STORE_ID}`;
+  return L(["Kitebell Tower – today's tower #{0}\n{1}  {2} m\nCan you climb higher?", 'Kitebell Tower – dagens torn #{0}\n{1}  {2} m\nKlättrar du högre?'], r.n, st, r.m);
 }
+const dela = (text) => window.flerspel8?.dela({ id: APP_STORE_ID, text, titel: 'Kitebell Tower' });
 export function shareCanvas(r) {
   const W = 216, H = 216, k = document.createElement('canvas'); k.width = W; k.height = H;
   const c = k.getContext('2d'); c.imageSmoothingEnabled = false;
@@ -37,26 +40,23 @@ export function shareCanvas(r) {
   return big;
 }
 export async function shareResult(r) {
-  const cv = shareCanvas(r), msg = shareText(r);
+  const msg = shareText(r);
   try { window.stats8?.h('dela'); } catch { /* ok */ }
   const P = window.Capacitor?.isNativePlatform?.() ? window.Capacitor.Plugins : null;
   try {
+    // i appen: bilden på tornet + texten + App Store-länken i iOS delningsruta
     if (P?.Filesystem && P?.Share) {
-      const data = cv.toDataURL('image/png').split(',')[1];
+      const data = shareCanvas(r).toDataURL('image/png').split(',')[1];
       const f = await P.Filesystem.writeFile({ path: 'kitebell-torn.png', data, directory: 'CACHE' });
-      await P.Share.share({ text: msg, files: [f.uri] });
+      await P.Share.share({ title: 'Kitebell Tower', text: msg, url: APP_LINK, files: [f.uri], dialogTitle: 'Kitebell Tower' });
       return true;
     }
-    const blob = await new Promise((res) => cv.toBlob(res, 'image/png'));
-    const file = new File([blob], 'kitebell-torn.png', { type: 'image/png' });
-    if (navigator.canShare?.({ files: [file] })) { await navigator.share({ text: msg, files: [file] }); return true; }
-    if (navigator.share) { await navigator.share({ text: msg }); return true; }
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'kitebell-torn.png'; a.click();
-    return true;
-  } catch { return false; }
+  } catch (e) { if (/cancel|abort/i.test(String(e?.message || e?.name || e))) return false; }
+  // annars (och om bilden inte gick): texten + länken via flerspel8 (delningsruta eller kopierad länk)
+  try { return (await dela(msg)) !== 'avbruten'; } catch { return false; }
 }
-export async function shareInvite(link, code) {
+// «Bjud in en vän»: koden i texten, App Store-länken som länk (vännen skriver in koden under Kompisar)
+export async function shareInvite(code) {
   const msg = L(['Climb with me in Kitebell Tower! My climber code: {0}', 'Klättra med mig i Kitebell Tower! Min klätterkod: {0}'], code);
-  const P = window.Capacitor?.isNativePlatform?.() ? window.Capacitor.Plugins : null;
-  try { if (P?.Share) await P.Share.share({ text: msg, url: link }); else if (navigator.share) await navigator.share({ text: msg, url: link }); else await navigator.clipboard?.writeText(msg + ' ' + link); return true; } catch { return false; }
+  try { return (await dela(msg)) !== 'avbruten'; } catch { return false; }
 }
