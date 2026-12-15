@@ -47,6 +47,26 @@ Kolla läget med `node app/tools/asc-app.mjs inskick` eller `koll`.
 4. Släpp **först när 1.1 står READY_FOR_SALE**: `node tools/slapp.mjs 1.1.1 "Nytt ljud och ny musik"`. Det byter VERSION, gör paketet och version.json, committar, taggar och pushar till Pages.
 5. Varför man ska vänta: version.json läses av både 1.0- och 1.1-binärerna. 1.1-koden klarar sig utan GameCenter- och Share-tilläggen, eftersom den faller tillbaka tyst och via navigator.share. Men 1.0-användare ska få 1.1 via App Store och inte som självuppdatering före godkännandet.
 
+## Väntar på
+- **Apple:** granskningen av 1.1 (3). Inskicket heter fc4ed468.
+- **Grafikkortet:** job-000037 (AI-ljudet). Det körs från appstore-oversikt-4e.
+- **Byggkön:** ingenting.
+
+## Öppna frågor
+- Inga till Carl.
+- Det enda öppna valet är tornbilden i delningen. Den kräver `@capacitor/filesystem` och ett nytt bygge, och den lämnades bort med flit (BESLUT.md 15 dec).
+
+## Bevis
+- Byggloggen: `shots/bygg-1.1-3.log`. Där står «KLART: 1.1 (3) är VALID», job-000102 klart.
+- Delningen och Fler spel:
+  - `tools/prov-dela.mjs` ger 10 ✓
+  - `shots/prov-fler-online.png`
+  - `shots/prov-fler-offline.png`
+- Butiksbilderna: `shots/asc-bilder*.log` (alla 15 språk, 6 per storlek).
+- Inskicket:
+  - utskriften av `asc-app.mjs skicka` står i BESLUT.md 15 dec 03:40
+  - `node app/tools/asc-app.mjs inskick` visar läget
+
 ## Bra att veta
 - **ASC-kvoten delas mellan alla appar.** Respektera `D:\GamesProjects\_lock\asc-paus.json` (fältet `till` är en tid i ms).
   - `asc-app.mjs` väntar själv 60 s vid 429.
