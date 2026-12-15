@@ -75,3 +75,12 @@ Kolla läget med `node app/tools/asc-app.mjs inskick` eller `koll`.
   - `asc-app.mjs bilder` gör om set som inte är fullständiga.
 - **Bygge hemma:** `jobb.mjs ny --ko bygg …`, sedan `jobb.mjs kor <job> -- wsl.exe -d Ubuntu -- bash /mnt/d/GamesProjects/kitebell-tower/ios-linux/bygg.sh kitebell <version>`. Skriptfilerna måste ha LF (`.gitattributes`).
 - **Ändra inte** prissatta köp som redan är ute utan Carl. Kina är avstängt.
+
+## Grafiksessionen kitebell-tower-69 (avslutad 15 dec)
+- **Klart:** all grafik i 1.1 är omritad i Drömgården-stilen (commit `5e984e6`, med i bygge 3). Besluten står i BESLUT.md under «15 dec: grafiken i Drömgården-stilen».
+- **Pågår inte:** ingenting. Sessionen har inga jobb i kön och inga vakter.
+- **Om grafiken ska ändras igen:**
+  - Följ `D:\GamesProjects\grafikstilar\dromgarden\README.md`.
+  - Konturen (sel-out) och ljuset uppe till vänster läggs på automatiskt i `js/gfx.js` (`build()`). Rita konturen som 'k' i `js/sprites.js`.
+  - Exempelbild: `node tools/arket.mjs` → `shots/arket.png`.
+- **Eventbilderna** till In-App Event «Lyktloftet» (avsnitt 1 ovan) ska ritas i samma stil med `PAL`, `selout()` och `shadow()` ur gfx.js.
