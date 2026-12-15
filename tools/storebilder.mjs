@@ -64,11 +64,12 @@ for (const lang of SPRAK) for (const enh of ENHETER) {
   await tap(); await pg.waitForTimeout(700); await tap(); await pg.waitForTimeout(700);
   await pg.mouse.move(cx, cy); await pg.mouse.down(); await pg.waitForTimeout(650);
   await bild(0); await pg.mouse.up();
-  // 2. Molnträdgården: uppvindar och fjädrar, mitt i ett hopp
-  await ev(() => window.__kb.startClimb(11));
+  // 2. Lyktloftet (1.1): lyktavsatser, fladdermöss och Sparven som följer med, mitt i ett hopp
+  await ev(() => { const S = window.__kb.S; S.rung = 44; S.pets = { sparv: 1 }; S.pet = 'sparv'; S.lyktor = { 0: 1, 1: 1, 2: 1 }; window.__kb.startClimb(41); });
   await pg.waitForTimeout(900);
   await tap(); await pg.waitForTimeout(800); await tap(); await pg.waitForTimeout(260);
   await bild(0);
+  await ev(() => { const S = window.__kb.S; S.rung = 23; S.pet = ''; S.pets = {}; S.lyktor = {}; });
   // 3. startskärmen med de väckta våningarna
   await ev(() => { window.__kb.goHome(); window.__kb.G.modal = null; window.__kb.G.queue = []; });
   await bild(900);
