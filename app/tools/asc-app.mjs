@@ -221,7 +221,8 @@ async function bilderFor(sv, mapp) {
     let set = sets.find((s) => s.attributes.screenshotDisplayType === B.typ);
     if (!set) set = (await call('POST', '/v1/appScreenshotSets', { data: { type: 'appScreenshotSets', attributes: { screenshotDisplayType: B.typ }, relationships: { appStoreVersionLocalization: rel('appStoreVersionLocalizations', sv.id) } } })).data;
     const gamla = await alla(`/v1/appScreenshotSets/${set.id}/appScreenshots`);
-    if (gamla.length && !args.includes('--om')) { console.log(`- ${B.typ}: ${gamla.length} bilder finns redan (--om byter ut dem)`); continue; }
+    // ett avbrutet varv lämnar halva set (3 av 6) eller dubbletter (7): bara ett komplett set hoppas över
+    if (gamla.length === filer.length && !args.includes('--om')) { console.log(`- ${B.typ}: ${gamla.length} bilder finns redan (--om byter ut dem)`); continue; }
     for (const g of gamla) await call('DELETE', `/v1/appScreenshots/${g.id}`);
     for (const f of filer) console.log(`  ${B.typ} ${f}: ${await laddaUppBild(set.id, path.join(mapp, f))}`);
     console.log(`✓ ${B.typ}: ${filer.length} bilder`);
