@@ -1,5 +1,6 @@
 export default {
   t: {
+    "Language": "Langue",
     "Lantern {0}/{1}": "Lanterne {0}/{1}",
     "Back at bell {0}": "Retour à la cloche {0}",
     "TODAY'S TOWER #{0}": "TOUR DU JOUR #{0}",
@@ -8,7 +9,7 @@ export default {
     "HOLD while falling to glide with the kite": "MAINTIENS en tombant pour planer avec le cerf-volant",
     "Feathers buy kite parts in the workshop": "Avec les plumes, achète des pièces à l'atelier",
     "Ring the bell at the top of the floor!": "Fais sonner la cloche en haut de l'étage!",
-    "Skip guide": "Passer le guide",
+    "Skip guide": "Passer",
     "TAP = jump   HOLD = glide": "TAPE = sauter   MAINTIENS = planer",
     "Ivy Halls": "Salles de lierre",
     "Sleepy stone halls wrapped in ivy. The sun is just rising.": "Des salles de pierre endormies, couvertes de lierre. Le soleil se lève à peine.",
@@ -111,7 +112,7 @@ export default {
     "The bells in {0} are still asleep. Wren's kite is ready.": "{0}: les cloches dorment encore. Le cerf-volant de Wren est prêt.",
     "A new world is open! The Lantern Loft glows at the top of the tower, with ten lanterns to find.": "Un nouveau monde est ouvert! Le Grenier aux lanternes brille au sommet de la tour, avec dix lanternes à trouver.",
     "The wind has been waiting for you all week. The tower is quiet without its bell ringer.": "Le vent t'attend depuis une semaine. La tour est bien silencieuse sans sa sonneuse de cloches.",
-    "NEW": "NOUVEAU",
+    "NEW": "NOUV.",
     "Best {0} m": "Record {0} m",
     "{0} · floor {1}": "{0} · étage {1}",
     "CLIMB": "GRIMPER",

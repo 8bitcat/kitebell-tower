@@ -1,5 +1,6 @@
 export default {
   t: {
+    "Language": "Språk",
     "Lantern {0}/{1}": "Lykt {0}/{1}",
     "Back at bell {0}": "Tilbake ved klokke {0}",
     "TODAY'S TOWER #{0}": "DAGENS TÅRN #{0}",

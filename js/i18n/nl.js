@@ -1,5 +1,6 @@
 export default {
   t: {
+    "Language": "Taal",
     "Lantern {0}/{1}": "Lantaarn {0}/{1}",
     "Back at bell {0}": "Terug bij klok {0}",
     "TODAY'S TOWER #{0}": "TOREN VAN VANDAAG #{0}",
@@ -8,7 +9,7 @@ export default {
     "HOLD while falling to glide with the kite": "HOUD VAST tijdens het vallen om met de vlieger te zweven",
     "Feathers buy kite parts in the workshop": "Met veren koop je vliegeronderdelen in de werkplaats",
     "Ring the bell at the top of the floor!": "Luid de klok bovenaan de verdieping!",
-    "Skip guide": "Uitleg overslaan",
+    "Skip guide": "Overslaan",
     "TAP = jump   HOLD = glide": "TIK = spring   HOUD = zweef",
     "Ivy Halls": "Klimophallen",
     "Sleepy stone halls wrapped in ivy. The sun is just rising.": "Slaperige stenen hallen vol klimop. De zon komt net op.",

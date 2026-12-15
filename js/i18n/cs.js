@@ -1,5 +1,6 @@
 export default {
   t: {
+    "Language": "Jazyk",
     "Lantern {0}/{1}": "Lampion {0}/{1}",
     "Back at bell {0}": "Zpět u zvonu {0}",
     "TODAY'S TOWER #{0}": "DNEŠNÍ VĚŽ #{0}",

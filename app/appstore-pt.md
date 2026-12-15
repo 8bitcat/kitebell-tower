@@ -53,7 +53,7 @@ plataforma,pular,planar,torre,sino,pixel,retrô,arcade,casual,offline,relaxante,
 Um mundo novo: o Sótão das Lanternas (andares 40–49). Beiradas estreitas com lamparinas balançam no escuro e morcegos voam pelos andares.
 
 • Encontre as dez lanternas para ganhar a Pipa Lanterna e uma mariposinha como companheira
-• Companheiros: o Pardal, a Mariposinha e a Corujinha seguem você na escalada
+• Companheiros: o Pardal, a Mariposa e a Corujinha seguem você na escalada
 • Novas pipas na Oficina, na nova aba Visual
 • Onze conquistas e placares do Game Center
 • Três novas tarefas do dia

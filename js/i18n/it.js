@@ -1,5 +1,6 @@
 export default {
   t: {
+    "Language": "Lingua",
     "Lantern {0}/{1}": "Lanterna {0}/{1}",
     "Back at bell {0}": "Torni alla campana {0}",
     "TODAY'S TOWER #{0}": "TORRE DEL GIORNO #{0}",
@@ -62,7 +63,7 @@ export default {
     "Glide for {0} seconds": "Plana per {0} secondi",
     "Ride {0} updrafts": "Cavalca {0} correnti",
     "Climb today's tower": "Sali sulla torre del giorno",
-    "Reach {0} m in today's tower": "Arriva a {0} m nella torre del giorno",
+    "Reach {0} m in today's tower": "Arriva a {0} m nella torre di oggi",
     "First bell": "Prima campana",
     "Ring your first bell.": "Suona la tua prima campana.",
     "Ivy Halls awake": "Sale d'Edera sveglie",

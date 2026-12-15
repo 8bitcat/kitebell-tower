@@ -1,5 +1,6 @@
 export default {
   t: {
+    "Language": "Bahasa",
     "Lantern {0}/{1}": "Lentera {0}/{1}",
     "Back at bell {0}": "Kembali ke lonceng {0}",
     "TODAY'S TOWER #{0}": "MENARA HARI INI #{0}",
@@ -8,7 +9,7 @@ export default {
     "HOLD while falling to glide with the kite": "TAHAN saat jatuh untuk melayang dengan layangan",
     "Feathers buy kite parts in the workshop": "Tukar bulu dengan bagian layangan di bengkel",
     "Ring the bell at the top of the floor!": "Bunyikan lonceng di puncak lantai!",
-    "Skip guide": "Lewati panduan",
+    "Skip guide": "Lewati",
     "TAP = jump   HOLD = glide": "KETUK = lompat   TAHAN = melayang",
     "Ivy Halls": "Aula Sulur",
     "Sleepy stone halls wrapped in ivy. The sun is just rising.": "Aula batu yang mengantuk, dibalut tanaman sulur. Matahari baru saja terbit.",

@@ -26,6 +26,17 @@ OK.add('ğ'); OK.add('Ğ');
 const saknade = (s) => [...new Set([...String(s)].filter((ch) => !OK.has(ch)))];
 const ph = (s) => (String(s).match(/\{\d\}/g) || []).sort().join('') + '|' + (String(s).match(/\n/g) || []).length;
 
+// bredder (px, spelets typsnitt) för texter som ritas på en enda rad i en smal ruta (js/screens.js)
+globalThis.document ??= { createElement: () => ({ getContext: () => ({ fillRect() {} }) }) };
+const { textW } = await import(pathToFileURL(path.join(ROOT, 'js/font.js')).href);
+const D = await import(pathToFileURL(path.join(ROOT, 'js/data.js')).href);
+const BREDD = { NEW: 26, 'Skip guide': 60, Mystery: 47, Workshop: 46, Map: 46, Daily: 46, Shop: 46, Companions: 200, None: 44 };
+for (const q of D.QUESTS) BREDD[q.t[0]] = 150;                         // uppdragen: texten med siffran, plumen till höger
+for (const l of Object.values(D.LOOKS)) BREDD[l.short[0]] = 64;        // drakrutorna i ateljén (3 per rad)
+for (const a of D.ACH) BREDD[a.name[0]] = 170;                          // prestationens namn (beskrivningen radbryts)
+for (const k of ['Best today: {0} m', 'Not climbed yet today']) BREDD[k] = 160;
+const PETORD = Object.values(D.PETS).map((p) => p.name[0]);            // följeslagarna: sista ordet i rutan (4 per rad)
+const MATT = (s) => textW(String(s).replace(/\{\d\}/g, '888'));
 const ids = process.argv.slice(2).length ? process.argv.slice(2) : ALLA;
 let fel = 0, varn = 0;
 const F = (id, s) => { fel++; console.log(`  FEL ${id}: ${s}`); };
@@ -45,6 +56,8 @@ for (const id of ids) {
       if (en.length <= 24 && s.length > Math.max(en.length * 1.5, en.length + 6)) V(id, `lång (${s.length} mot ${en.length}): ${JSON.stringify(en)} → ${JSON.stringify(s)}`);
     }
     for (const k of Object.keys(T)) if (!(k in NYCKLAR)) V(id, `okänd nyckel ${JSON.stringify(k)}`);
+    for (const [en, max] of Object.entries(BREDD)) if (T[en] && MATT(T[en]) > max) F(id, `för bred (${MATT(T[en])}/${max} px): ${JSON.stringify(en)} → ${JSON.stringify(T[en])}`);
+    for (const en of PETORD) { const ord = String(T[en] || '').split(' ').pop(); if (textW(ord) > 46) F(id, `följeslagarens sista ord för brett (${textW(ord)}/46 px): ${JSON.stringify(T[en])}`); }
   }
   // 2. App Store-sidan
   const mf = path.join(ROOT, 'app', `appstore-${id}.md`);

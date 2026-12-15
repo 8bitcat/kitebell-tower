@@ -1,5 +1,6 @@
 export default {
   t: {
+    "Language": "Kieli",
     "Lantern {0}/{1}": "Lyhty {0}/{1}",
     "Back at bell {0}": "Takaisin kellolla {0}",
     "TODAY'S TOWER #{0}": "PÄIVÄN TORNI #{0}",

@@ -2,10 +2,10 @@
 // dagens gåva, sviten, dagens torn med uppdragen, resultatet, butiken, kompisar, inställningar, guiden,
 // fler spel, notisfrågan och belöningar. Allt nås inom två tryck från startskärmen.
 import { V, PAL, rect, panel, spr, disc, glow, sky, wind, rnd, icon, mix, shadow, selout, lighten, darken, SHADE, line } from './gfx.js';
-import { text, para, textW, LINE } from './font.js';
+import { text, para, textW, wrap, LINE } from './font.js';
 import { hit, button, iconButton, modal, scroll, endScroll, dot } from './ui.js';
 import { G, say1 } from './app.js';
-import { L, LANG, setLang } from './i18n.js';
+import { L, LANG, LANGS, setLang, langName } from './i18n.js';
 import { play, music, ambience, musicOn, soundOn, setMusic, setSfx } from './sound.js';
 import { WORLDS, FOLK, PARTS, LOOKS, GIFTS, MORE, FLOOR_H, worldOf, worldIdx, PETS, ACH, NY, LANTERNS } from './data.js';
 import {
@@ -188,16 +188,21 @@ M.ach = (c) => {
   const r = modal(c, 236, 380, L(['Achievements', 'Prestationer']), G.close);
   const klara = ACH.filter((a) => S.ach[a.id]).length;
   text(c, L(['{0} of {1} done', '{0} av {1} klara'], klara, ACH.length), r.x + r.w / 2, r.y, { align: 'c', color: PAL.ink3 });
-  const y0 = r.y + 12, rowH = 28, bot = r.y + r.h - (gcFinns() ? 26 : 0);
-  const off = scroll(c, 'ach', r.x, y0, r.w, bot - y0, ACH.length * rowH);
+  // raderna är så höga som texten (beskrivningen radbryts; på tyska, franska … blir den ofta två rader)
+  const y0 = r.y + 12, bot = r.y + r.h - (gcFinns() ? 26 : 0), tw = r.w - 48;
+  const rader = ACH.map((a) => wrap(L(a.how), tw)), hojd = rader.map((ln) => 19 + ln.length * 9);
+  const off = scroll(c, 'ach', r.x, y0, r.w, bot - y0, hojd.reduce((s2, h) => s2 + h, 0));
+  let yy = y0 - off;
   ACH.forEach((a, i) => {
-    const yy = y0 + i * rowH - off, have = !!S.ach[a.id];
-    if (yy < y0 - rowH || yy > bot) return;
-    panel(c, r.x, yy, r.w - 4, rowH - 3, have ? 'cream' : 'muted', false);
-    icon(c, a.icon, r.x + 3, yy + 4, { alpha: have ? 1 : 0.5 });
-    text(c, L(a.name), r.x + 22, yy + 3, { color: have ? PAL.red2 : PAL.st4 });
-    text(c, L(a.how), r.x + 22, yy + 13, { color: have ? PAL.ink3 : PAL.st3 });
-    if (have) icon(c, 'check', r.x + r.w - 22, yy + 4); else icon(c, 'lock', r.x + r.w - 22, yy + 4, { alpha: 0.6 });
+    const have = !!S.ach[a.id], rowH = hojd[i];
+    if (yy >= y0 - rowH && yy <= bot) {
+      panel(c, r.x, yy, r.w - 4, rowH - 3, have ? 'cream' : 'muted', false);
+      icon(c, a.icon, r.x + 3, yy + 4, { alpha: have ? 1 : 0.5 });
+      text(c, L(a.name), r.x + 22, yy + 3, { color: have ? PAL.red2 : PAL.st4 });
+      rader[i].forEach((ln, j) => text(c, ln, r.x + 22, yy + 13 + j * 9, { color: have ? PAL.ink3 : PAL.st3 }));
+      if (have) icon(c, 'check', r.x + r.w - 22, yy + 4); else icon(c, 'lock', r.x + r.w - 22, yy + 4, { alpha: 0.6 });
+    }
+    yy += rowH;
   });
   endScroll(c);
   if (gcFinns()) button(c, r.x, r.y + r.h - 22, r.w, 20, 'Game Center', () => gcVisa(), { kind: 'sky', icon: 'trophy' });
@@ -508,7 +513,9 @@ M.settings = (c) => {
   toggle(c, r.x + 2, y, r.w - 4, L(['Music', 'Musik']), musicOn(), () => setMusic(!musicOn()), musicOn() ? 'music' : 'music_off'); y += 23;
   toggle(c, r.x + 2, y, r.w - 4, L(['Sound', 'Ljud']), soundOn(), () => setSfx(!soundOn()), soundOn() ? 'sound' : 'sound_off'); y += 23;
   toggle(c, r.x + 2, y, r.w - 4, L(['Reminders', 'Påminnelser']), notisOn(), () => setNotis(!notisOn()), notisOn() ? 'bell' : 'bell_off'); y += 23;
-  toggle(c, r.x + 2, y, r.w - 4, 'Svenska', LANG === 'sv', () => setLang(LANG === 'sv' ? 'en' : 'sv'), 'language'); y += 28;
+  // språket (15 språk, 1.1): ikon, «Språk» och en knapp med det valda språket som öppnar listan
+  icon(c, 'language', r.x + 2, y + 2); text(c, L(['Language', 'Språk']), r.x + 22, y + 6, { color: PAL.ink1 });
+  button(c, r.x + r.w - 100, y + 1, 98, 19, langName(), () => { G.modal = 'lang'; }, { kind: 'cream', noDeco: true }); y += 28;
   const b = (label, ic, fn, kind = 'cream') => { button(c, r.x, y, r.w, 22, label, fn, { kind, icon: ic }); y += 27; };
   b(L(['More games from 8bitcat', 'Fler spel från 8bitcat']), 'more', () => { G.modal = 'more'; G.st8('fler_spel'); }, 'green');
   b(L(['How to play', 'Så spelar du']), 'info', () => { G.modal = 'guide'; G.guideStep = 0; }, 'sky');
@@ -553,6 +560,15 @@ M.guide = (c) => {
 // ---------- fler spel ----------
 const moreIcons = {};
 function moreIcon(id) { if (!(id in moreIcons)) { const i = new Image(); moreIcons[id] = null; i.onload = () => { moreIcons[id] = i; }; i.src = `img/more/${id}.jpg`; } return moreIcons[id]; }
+// språklistan: 15 språk i två kolumner, det valda är grönt
+M.lang = (c) => {
+  const r = modal(c, 232, 252, L(['Language', 'Språk']), () => { G.modal = 'settings'; });
+  const w = Math.floor((r.w - 4) / 2);
+  LANGS.forEach(([id, namn], i) => {
+    const x = r.x + (i % 2) * (w + 4), y = r.y + 2 + Math.floor(i / 2) * 27;
+    button(c, x, y, w, 22, namn, async () => { await setLang(id); G.modal = 'settings'; }, { kind: id === LANG ? 'green' : 'cream', noDeco: true });
+  });
+};
 M.more = (c) => {
   const r = modal(c, 236, 340, L(['More games', 'Fler spel']), G.close);
   const list = MORE.filter((g) => g.id !== APP_STORE_ID && (!g.bara || g.bara === LANG));

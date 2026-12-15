@@ -1,5 +1,6 @@
 export default {
   t: {
+    "Language": "Idioma",
     "Lantern {0}/{1}": "Lanterna {0}/{1}",
     "Back at bell {0}": "De volta ao sino {0}",
     "TODAY'S TOWER #{0}": "TORRE DO DIA #{0}",
@@ -53,7 +54,7 @@ export default {
     "Aurora": "Aurora",
     "Sparrow": "Pardal",
     "Wake the Lantern Loft (floor 40).": "Acorde o Sótão das Lanternas (andar 40).",
-    "Little moth": "Mariposinha",
+    "Little moth": "Mariposa",
     "Find all ten lanterns.": "Encontre as dez lanternas.",
     "Owlet": "Corujinha",
     "In the Aurora Pack.": "No Pacote Aurora.",
@@ -93,7 +94,7 @@ export default {
     "A new companion flies with you! Change it under Looks in the Workshop.": "Um novo companheiro voa com você! Troque em Visual, na Oficina.",
     "The night sky is yours: the Aurora kite and the Owlet companion.": "O céu da noite é seu: a Pipa Aurora e a companheira Corujinha.",
     "All ten lanterns!": "As dez lanternas!",
-    "The Lantern kite, the Little moth and 300 feathers are yours.": "A Pipa Lanterna, a Mariposinha e 300 penas são suas.",
+    "The Lantern kite, the Little moth and 300 feathers are yours.": "A Pipa Lanterna, a Mariposa e 300 penas são suas.",
     "A tricky floor! The Silk Kite glides 30 % longer.": "Um andar difícil! A Pipa de Seda plana 30 % mais.",
     "Thank you! Your purchase is ready.": "Obrigado! Sua compra está pronta.",
     "New: the Lantern Loft": "Novo: Sótão das Lanternas",

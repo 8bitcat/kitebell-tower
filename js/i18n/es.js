@@ -1,5 +1,6 @@
 export default {
   t: {
+    "Language": "Idioma",
     "Lantern {0}/{1}": "Farol {0}/{1}",
     "Back at bell {0}": "Vuelves a la campana {0}",
     "TODAY'S TOWER #{0}": "TORRE DEL DÍA #{0}",

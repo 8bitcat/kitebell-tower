@@ -1,5 +1,6 @@
 export default {
   t: {
+    "Language": "Sprache",
     "Lantern {0}/{1}": "Laterne {0}/{1}",
     "Back at bell {0}": "Zurück an Glocke {0}",
     "TODAY'S TOWER #{0}": "TURM DES TAGES #{0}",
@@ -157,7 +158,7 @@ export default {
     "One gift for every day you visit. Missing a day never takes anything away.": "Ein Geschenk für jeden Tag, an dem du kommst. Ein verpasster Tag nimmt dir nie etwas weg.",
     "Day {0}": "Tag {0}",
     "Kite part": "Drachenteil",
-    "Mystery": "Überraschung",
+    "Mystery": "Truhe",
     "TAKE IT": "ABHOLEN",
     "{0} feathers": "{0} Federn",
     "{0} +1 level": "{0} +1 Stufe",

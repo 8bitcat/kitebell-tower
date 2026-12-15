@@ -30,7 +30,7 @@ await shot('03-glid');
 const st = await pg.evaluate(() => { const R = window.__kb.current(); return { y: Math.round(R.W.y), tut: R.tut, f: R.feathers, dead: R.deadT }; });
 console.log('läge', JSON.stringify(st));
 // startskärmen och rutorna
-const modals = ['pause', 'map', 'atelier', 'gift', 'streak', 'dagens', 'shop', 'friends', 'settings', 'guide', 'more', 'notis'];
+const modals = ['pause', 'map', 'atelier', 'gift', 'streak', 'dagens', 'shop', 'friends', 'settings', 'lang', 'guide', 'more', 'notis'];
 await pg.evaluate(() => { window.__kb.S.feathers = 420; window.__kb.S.rung = 12; window.__kb.goHome(); });
 await pg.waitForTimeout(400);
 await shot('10-hem');

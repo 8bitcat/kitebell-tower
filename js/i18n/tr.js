@@ -1,5 +1,6 @@
 export default {
   t: {
+    "Language": "Dil",
     "Lantern {0}/{1}": "Fener {0}/{1}",
     "Back at bell {0}": "Geri dönüş: çan {0}",
     "TODAY'S TOWER #{0}": "GÜNÜN KULESİ #{0}",
