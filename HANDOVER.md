@@ -34,7 +34,9 @@ Kolla läget med `node app/tools/asc-app.mjs inskick` eller `koll`.
 4. Skicka in: `node app/tools/asc-event.mjs skicka`. Kolla med `node app/tools/asc-event.mjs lage`.
 
 ### 2. AI-ljudet som självuppdatering
-**Läget:** `job-000037` (gpu:31, ~55 min) körs från **appstore-oversikt-4e** sedan 03:4x den 15 dec, med kommandot nedan och en vakt var 5:e minut. Starta det inte en gång till. Kolla först med `node jobb.mjs lista` och `ut-kb-kedja.log`.
+**Läget (15 dec 06:00):** `job-000037` är **klart** (COMPLETED 05:59, exit 0), och `kb_valj.py auto` är också klart (exit 0). Kör inte jobbet igen.
+- **Ett ljud saknas:** `lykta` (`SAKNAS: lykta`, inga varningar). Generera bara det ljudet igen, eller låt `js/sound.js` använda ett av de andra ljuden för lyktan.
+- Fortsätt från steg 2 nedan. Utskriften ligger i `ai-ljud/ut-kb-kedja.log` och `ut-kb-valj.log`.
 
 1. Om jobbet ändå blir föräldralöst (QUEUED och ingen session kör det): starta det i bakgrunden med exakt det här:
    ```
@@ -49,7 +51,7 @@ Kolla läget med `node app/tools/asc-app.mjs inskick` eller `koll`.
 
 ## Väntar på
 - **Apple:** granskningen av 1.1 (3). Inskicket heter fc4ed468.
-- **Grafikkortet:** job-000037 (AI-ljudet). Det körs från appstore-oversikt-4e.
+- **Grafikkortet:** inget. job-000037 är klart (15 dec 05:59).
 - **Byggkön:** ingenting.
 
 ## Öppna frågor
