@@ -37,7 +37,8 @@ function newRun(mode, T, floor) {
   if (mode === 'main' && !S.seen.tut && floor === 0) run.tut = 'hopp';
   return run;
 }
-function setMusicFor(run, floor) { const id = worldOf(floor + 1).id; music(id === 'lantern' ? 'lykta' : id === 'clock' || id === 'storm' ? 'urverk' : 'klattra'); }
+// Lyktloftet spelar urverk-musiken: AI-spåret lykta saknas (job-000037), och syntslingan lät fel bredvid de andra AI-spåren.
+function setMusicFor(run, floor) { const id = worldOf(floor + 1).id; music(id === 'clock' || id === 'storm' || id === 'lantern' ? 'urverk' : 'klattra'); }
 
 // ---------- input: ett tryck var som helst (utom på knappar) = hopp; hålla inne = glid ----------
 let holding = false;
