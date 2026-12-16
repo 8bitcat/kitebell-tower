@@ -1,6 +1,7 @@
 # Kitebell Tower – överlämning (2026-12-15 03:50)
 
 ## Läget
+- **16 dec 02:50:** 1.1 är godkänd och ute. Självuppdateringen **1.1.1** är släppt, med ljudrättningen för iPhone (status 0) och AI-ljudet från job-000037 (29 filer). Lyktloftet spelar urverk-musiken eftersom AI-spåret lykta saknas. Avsnitt 2 nedan är därmed klart. Kvar: In-App Event «Lyktloftet» (avsnitt 1) och att Carl lyssnar på telefonen.
 - **1.0** är ute i App Store (READY_FOR_SALE sedan 14 dec).
 - **1.1 «Lyktloftet», bygge 3**, är inskickad till App Review 15 dec 03:40. Inskicket heter fc4ed468 och släpps av sig självt när Apple godkänt (AFTER_APPROVAL).
   - Med i inskicket: alla 5 köp (norrsken och startpaket är nya), Game Center, 15 språk och butiksbilder för alla språk.
