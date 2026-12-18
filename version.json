@@ -1,6 +1,6 @@
 {
-  "version": "1.1.1",
-  "title": "Ljudet spelas nu på iPhone, ny musik och nya ljud",
-  "zip": "app-paket/kitebell-1.1.1.zip",
-  "sha256": "a650378897e993ee92ea0d52c532d207ad2969dbf9790f8561c6c2f1d543f2c8"
+  "version": "1.1.2",
+  "title": "Språkvalet fungerar igen",
+  "zip": "app-paket/kitebell-1.1.2.zip",
+  "sha256": "0ac289742b284485a919b395c5b9166c58ac42925481c55bc612238fefd7d7e6"
 }
