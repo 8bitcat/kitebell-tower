@@ -147,7 +147,7 @@ function frame(now) {
   begin();
   if (G.screen === 'climb') { updateClimb(dt); drawClimb(ctx); } else drawHome(ctx);
   if (G.modal) drawModal(ctx); else noModal();
-  drawToast(ctx);
+  if (!window.__utanHud) drawToast(ctx);
   end();
   requestAnimationFrame(frame);
 }

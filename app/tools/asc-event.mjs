@@ -91,6 +91,8 @@ if (cmd === 'skapa') {
   for (const [id, E] of Object.entries(EVENTS).filter(([id]) => !a1 || id === a1)) {
     let ev = har.find((x) => x.attributes.referenceName === E.ref);
     const attrs = { referenceName: E.ref, badge: E.badge, primaryLocale: 'en-US', priority: E.priority, purpose: E.purpose, purchaseRequirement: 'NO_COST_ASSOCIATED',
+      // Apple kräver en djuplänk (18 dec: ENTITY_ERROR.ATTRIBUTE.REQUIRED deepLink); schemat kitebell finns i alla binärer
+      deepLink: 'kitebell://lyktloftet',
       territorySchedules: [{ territories: terr, publishStart: E.publish, eventStart: E.start, eventEnd: E.slut }] };
     await steg(`händelse ${id}`, async () => {
       if (ev) { await call('PATCH', `/v1/appEvents/${ev.id}`, { data: { type: 'appEvents', id: ev.id, attributes: attrs } }); return `uppdaterad ${ev.id}`; }
@@ -139,7 +141,9 @@ if (cmd === 'skicka') {
   const ev = (await finns()).find((x) => x.attributes.referenceName === E?.ref);
   if (!ev) throw new Error('händelsen finns inte');
   await steg(`${a1} → App Review`, async () => {
-    const sub = await call('POST', '/v1/reviewSubmissions', { data: { type: 'reviewSubmissions', attributes: { platform: 'IOS' }, relationships: { app: { data: { type: 'apps', id: APP } } } } });
+    // ett osänt utkast (t.ex. efter ett misslyckat försök) återanvänds, så att inga tomma utkast blir kvar
+    const utkast = (await alla(`/v1/reviewSubmissions?filter[app]=${APP}&filter[platform]=IOS&filter[state]=READY_FOR_REVIEW&limit=10`))[0];
+    const sub = utkast ? { data: utkast } : await call('POST', '/v1/reviewSubmissions', { data: { type: 'reviewSubmissions', attributes: { platform: 'IOS' }, relationships: { app: { data: { type: 'apps', id: APP } } } } });
     await call('POST', '/v1/reviewSubmissionItems', { data: { type: 'reviewSubmissionItems', relationships: { reviewSubmission: { data: { type: 'reviewSubmissions', id: sub.data.id } }, appEvent: { data: { type: 'appEvents', id: ev.id } } } } });
     await call('PATCH', `/v1/reviewSubmissions/${sub.data.id}`, { data: { type: 'reviewSubmissions', id: sub.data.id, attributes: { submitted: true } } });
     return `inskickad (${sub.data.id})`;

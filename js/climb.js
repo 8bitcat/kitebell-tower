@@ -258,13 +258,13 @@ export function drawClimb(c) {
     else if (p.kind === 'dust') { const sz = a > 0.5 ? 2 : 1; rect(c, px, py - sz, sz, sz, a > 0.5 ? PAL.cream0 : PAL.cream2); }
     else if (p.kind === 'petal') rect(c, px, py, 2, 2, p.col);
     else if (p.kind === 'plus') text(c, p.txt, px, py, { align: 'c', color: PAL.gold1, outline: PAL.ink0 });
-    else if (p.kind === 'text') { c.save(); c.globalAlpha = Math.min(1, a * 2); const sc = p.scale && p.t < 0.12 ? p.scale + 1 : p.scale || 1; text(c, p.txt, Math.max(V.cx + 30, Math.min(V.cx + V.cw - 30, px)), py, { align: 'c', color: p.scale ? PAL.red0 : PAL.cream0, outline: PAL.ink0, scale: sc }); c.restore(); }
+    else if (p.kind === 'text' && !window.__utanHud) { c.save(); c.globalAlpha = Math.min(1, a * 2); const sc = p.scale && p.t < 0.12 ? p.scale + 1 : p.scale || 1; text(c, p.txt, Math.max(V.cx + 30, Math.min(V.cx + V.cw - 30, px)), py, { align: 'c', color: p.scale ? PAL.red0 : PAL.cream0, outline: PAL.ink0, scale: sc }); c.restore(); }
   }
   c.restore();
   if (R.flash > 0.6) rect(c, 0, 0, V.W, V.H, `rgba(255,248,236,${(R.flash - 0.6) * 1.2})`);
   if (R.bubbleFloor != null) { const F = R.T.floor(R.bubbleFloor); if (F) moveBubble(X + folkX(F), sy0(F.top) - 14); }
   drawBubble(c);
-  drawHud(c);
+  if (!window.__utanHud) drawHud(c);   // eventbilderna (tools/eventbilder.mjs) visar spelet utan text
 }
 
 // gräset vid tornets fot: mellangrön yta, glesa tuvor i ljusare och mörkare grönt, några gula och vita blomprickar
