@@ -99,6 +99,8 @@ export function step(W, inp, dt) {
     if (L && !W.got.has(key) && (L.x - cx) ** 2 + (L.y - cy) ** 2 < 12 * 12) { W.got.add(key); ev.push({ t: 'lykta', i: L.i, x: L.x, y: L.y }); }
     const I = F.item, ik = 'I' + F.f;
     if (I && !W.got.has(ik) && (I.x - cx) ** 2 + (I.y - cy) ** 2 < 12 * 12) { W.got.add(ik); ev.push({ t: 'samla', w: I.w, i: I.i, x: I.x, y: I.y }); }
+    const Fr = F.frost, fk = 'R' + F.f;   // frostklockan (s1)
+    if (Fr && !W.got.has(fk) && (Fr.x - cx) ** 2 + (Fr.y - cy) ** 2 < 12 * 12) { W.got.add(fk); ev.push({ t: 'frost', i: Fr.i, x: Fr.x, y: Fr.y }); }
   }
   // fjädrar (magneten gör räckvidden större)
   const R = 9 + magnetR(W.kite);

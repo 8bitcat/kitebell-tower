@@ -12,10 +12,10 @@ const fresh = () => ({
   // 1.1.3: erbjudanden som väntar på startskärmen (u4) i stället för att avbryta klättringen
   offers: [],
   // 1.1.4: samlingarna (s7, världens id → index → 1) och stjärnorna per våning (s2: våningsindex → stjärnor / bästa tid)
-  saml: {}, fstars: {}, ftime: {},
+  saml: {}, fstars: {}, ftime: {}, frost: {},
 });
 function read() {
-  try { const f = fresh(), s = { ...f, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; s.parts = { ...f.parts, ...s.parts }; s.tot = { ...f.tot, ...s.tot }; for (const k of ['lyktor', 'pets', 'ach', 'seen', 'looks', 'saml', 'fstars', 'ftime']) s[k] = s[k] || {}; if (!Array.isArray(s.offers)) s.offers = []; return s; } catch { return fresh(); }
+  try { const f = fresh(), s = { ...f, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; s.parts = { ...f.parts, ...s.parts }; s.tot = { ...f.tot, ...s.tot }; for (const k of ['lyktor', 'pets', 'ach', 'seen', 'looks', 'saml', 'fstars', 'ftime', 'frost']) s[k] = s[k] || {}; if (!Array.isArray(s.offers)) s.offers = []; return s; } catch { return fresh(); }
 }
 export const S = read();
 export const isNew = !localStorage.getItem(KEY);
@@ -54,6 +54,9 @@ export const lanternCount = () => Object.keys(S.lyktor).length;
 export function takeLantern(i) { if (S.lyktor[i]) return 0; S.lyktor[i] = 1; persist(); return lanternCount() >= LANTERNS ? 2 : 1; }
 export const lookOf = () => LOOKS[hasLook(S.look) ? S.look : 'lapp'];
 // samlingarna (s7). → 0 redan tagen, 1 ny, 2 samlingen är komplett
+// Vinterklockorna (s1): 2 = alla tolv
+export const frostCount = () => Object.keys(S.frost || {}).length;
+export function takeFrost(i) { S.frost = S.frost || {}; if (S.frost[i]) return 0; S.frost[i] = 1; persist(); return frostCount() >= 12 ? 2 : 1; }
 export const itemCount = (w) => Object.keys(S.saml[w] || {}).length;
 export function takeItem(w, i) { const s = (S.saml[w] = S.saml[w] || {}); if (s[i]) return 0; s[i] = 1; persist(); return Object.keys(s).length >= 10 ? 2 : 1; }
 // stjärnor per våning (s2): tre stjärnor under t3 sekunder, två under t3 + 8, en för att ringa klockan

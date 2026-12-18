@@ -298,5 +298,12 @@ export default {
     "With the Bell Ringer's Key you climb on from here instead.": "Z Kluczem dzwonnika wspinasz się dalej stąd.",
     "Paste": "Wklej",
     "Vibration": "Wibracje",
+    "Winter kite": "Zimowy Latawiec",
+    "Winter": "Zima",
+    "Frost bells": "Szronowe dzwonki",
+    "Find the twelve frost bells on floors 2, 6, 10 … 46 in December and January.": "Znajdź dwanaście szronowych dzwonków na piętrach 2, 6, 10 … 46 w grudniu i styczniu.",
+    "The {0} and 300 feathers are yours. Pick it under Looks in the Workshop.": "{0} i 300 piór są twoje. Wybierz go w Wyglądzie w Warsztacie.",
+    "Winter Bells": "Zimowe dzwonki",
+    "Snow has reached the tower! Find the twelve frost bells on floors 2, 6, 10 … 46 before February to earn the Winter kite.": "Śnieg dotarł do wieży! Znajdź przed lutym dwanaście szronowych dzwonków na piętrach 2, 6, 10 … 46 i zdobądź Zimowy Latawiec.",
   },
 };

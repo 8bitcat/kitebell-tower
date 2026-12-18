@@ -298,5 +298,12 @@ export default {
     "With the Bell Ringer's Key you climb on from here instead.": "Com a Chave do Sineiro você continua daqui.",
     "Paste": "Colar",
     "Vibration": "Vibração",
+    "Winter kite": "Pipa de Inverno",
+    "Winter": "Inverno",
+    "Frost bells": "Sinos de geada",
+    "Find the twelve frost bells on floors 2, 6, 10 … 46 in December and January.": "Encontre os doze sinos de geada nos andares 2, 6, 10 … 46 em dezembro e janeiro.",
+    "The {0} and 300 feathers are yours. Pick it under Looks in the Workshop.": "{0} e 300 penas são seus. Escolha em Visual, na Oficina.",
+    "Winter Bells": "Sinos de inverno",
+    "Snow has reached the tower! Find the twelve frost bells on floors 2, 6, 10 … 46 before February to earn the Winter kite.": "A neve chegou à torre! Encontre os doze sinos de geada nos andares 2, 6, 10 … 46 antes de fevereiro e ganhe a Pipa de Inverno.",
   },
 };

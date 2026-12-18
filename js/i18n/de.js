@@ -298,5 +298,12 @@ export default {
     "With the Bell Ringer's Key you climb on from here instead.": "Mit dem Schlüssel des Glöckners kletterst du stattdessen von hier weiter.",
     "Paste": "Einfügen",
     "Vibration": "Vibration",
+    "Winter kite": "Winterdrachen",
+    "Winter": "Winter",
+    "Frost bells": "Frostglocken",
+    "Find the twelve frost bells on floors 2, 6, 10 … 46 in December and January.": "Finde im Dezember und Januar die zwölf Frostglocken auf den Etagen 2, 6, 10 … 46.",
+    "The {0} and 300 feathers are yours. Pick it under Looks in the Workshop.": "{0} und 300 Federn gehören dir. Wähle ihn unter Aussehen in der Werkstatt.",
+    "Winter Bells": "Winterglocken",
+    "Snow has reached the tower! Find the twelve frost bells on floors 2, 6, 10 … 46 before February to earn the Winter kite.": "Der Schnee hat den Turm erreicht! Finde vor Februar die zwölf Frostglocken auf den Etagen 2, 6, 10 … 46 und hol dir den Winterdrachen.",
   },
 };

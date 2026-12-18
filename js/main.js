@@ -5,7 +5,7 @@ import { initInput, begin, end } from './ui.js';
 import { G, drawToast, say1 } from './app.js';
 import { L } from './i18n.js';
 import { S, isNew, persist, markDay, bumpStreak, owns, today, streakNow, questAdd, floorsWoken, newAchievements, givePet, queueOffer } from './state.js';
-import { WORLDS, worldIdx, PETS, SAML, LOOKS } from './data.js';
+import { WORLDS, worldIdx, PETS, SAML, LOOKS, FROST, vinter, vinterNyckel } from './data.js';
 import { gcStart, gcPoang, gcPrestation } from './gamecenter.js';
 import { drawHome, drawModal, noModal, goHome, productName, initPaste } from './screens.js';
 import { startClimb, startDaily, startFloor, initClimbInput, updateClimb, drawClimb, current, MAIN } from './climb.js';
@@ -83,6 +83,13 @@ G.onCollection = (w) => {
   G.show('reward', { icon: 'kite', title: L(sm.name) + ' 10/10!', body: L(['The {0} and 200 feathers are yours. Pick it under Looks in the Workshop.', '{0} och 200 fjädrar är dina. Välj den under Utseende i Ateljén.'], L(LOOKS[sm.look].name)) });
   G.st8('samling_' + w); happyMoment('samling', S.days.length); ach();
 };
+// Vinterklockorna (s1): alla tolv frostklockor
+G.onFrost = () => {
+  S.looks[FROST.look] = 1; S.feathers += 300; persist();
+  play('samling');
+  G.show('reward', { icon: 'kite', title: L(FROST.name) + ' 12/12!', body: L(['The {0} and 300 feathers are yours. Pick it under Looks in the Workshop.', '{0} och 300 fjädrar är dina. Välj den under Utseende i Ateljén.'], L(LOOKS[FROST.look].name)) });
+  G.st8('frost_klar'); happyMoment('frost', S.days.length); ach();
+};
 // stjärnloppet klart (s2): tillbaka till tornet och resultatrutan
 G.onFloorDone = (o) => {
   markDay(); bumpStreak(); questDone(questAdd('klockor', 1));
@@ -128,6 +135,9 @@ function boot() {
   gcStart().then(ach).catch(() => {});
   // 1.1: berätta om det nya för den som spelat förut (en gång). Nya spelare hittar det själva
   if (!S.seen.ny11) { S.seen.ny11 = 1; persist(); if (!isNew && S.sessions > 1) { G.show('reward', { icon: 'lantern', title: L(['New: the Lantern Loft', 'Nytt: Lyktloftet']), body: L(['A fifth world at the top of the tower, ten lanterns to find, companions, new kites and achievements.', 'En femte värld högst upp i tornet, tio lyktor att hitta, följeslagare, nya drakar och prestationer.']) }); G.st8('nytt_11'); } }
+  // Vinterklockorna (s1): en gång per vinter, inte vid allra första starten (då går spelet rakt in i guiden)
+  const vk = vinterNyckel();
+  if (vinter() && !S.seen[vk] && !isNew) { S.seen[vk] = 1; persist(); G.show('reward', { icon: 'bell', title: L(['Winter Bells', 'Vinterklockorna']), body: L(['Snow has reached the tower! Find the twelve frost bells on floors 2, 6, 10 … 46 before February to earn the Winter kite.', 'Snön har nått tornet! Hitta de tolv frostklockorna på våning 2, 6, 10 … 46 före februari och få Vinterdraken.']) }); G.st8('vinter_start'); }
   // första starten går rakt in på våning 1 med guiden (ingen inloggning, inga frågor)
   if (isNew && !S.seen.first) { S.seen.first = 1; persist(); G.st8('intro_start'); startClimb(0); }
   // djuplänk kitebell://v/<kod> lägger till en kompis

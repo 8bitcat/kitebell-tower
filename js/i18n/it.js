@@ -298,5 +298,12 @@ export default {
     "With the Bell Ringer's Key you climb on from here instead.": "Con la Chiave del campanaro continui invece da qui.",
     "Paste": "Incolla",
     "Vibration": "Vibrazione",
+    "Winter kite": "Aquilone d'Inverno",
+    "Winter": "Inverno",
+    "Frost bells": "Campane di brina",
+    "Find the twelve frost bells on floors 2, 6, 10 … 46 in December and January.": "Trova le dodici campane di brina ai piani 2, 6, 10 … 46 a dicembre e gennaio.",
+    "The {0} and 300 feathers are yours. Pick it under Looks in the Workshop.": "{0} e 300 piume sono tuoi. Sceglilo in Aspetto nella Bottega.",
+    "Winter Bells": "Campane d'inverno",
+    "Snow has reached the tower! Find the twelve frost bells on floors 2, 6, 10 … 46 before February to earn the Winter kite.": "La neve è arrivata alla torre! Trova le dodici campane di brina ai piani 2, 6, 10 … 46 entro febbraio e vinci l'Aquilone d'Inverno.",
   },
 };

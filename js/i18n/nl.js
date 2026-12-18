@@ -298,5 +298,12 @@ export default {
     "With the Bell Ringer's Key you climb on from here instead.": "Met de Sleutel van de klokkenluider klim je hier vandaan verder.",
     "Paste": "Plakken",
     "Vibration": "Trillen",
+    "Winter kite": "Wintervlieger",
+    "Winter": "Winter",
+    "Frost bells": "Rijpklokjes",
+    "Find the twelve frost bells on floors 2, 6, 10 … 46 in December and January.": "Vind in december en januari de twaalf rijpklokjes op verdieping 2, 6, 10 … 46.",
+    "The {0} and 300 feathers are yours. Pick it under Looks in the Workshop.": "{0} en 300 veren zijn van jou. Kies hem bij Uiterlijk in de Werkplaats.",
+    "Winter Bells": "Winterklokken",
+    "Snow has reached the tower! Find the twelve frost bells on floors 2, 6, 10 … 46 before February to earn the Winter kite.": "De sneeuw heeft de toren bereikt! Vind vóór februari de twaalf rijpklokjes op verdieping 2, 6, 10 … 46 en verdien de Wintervlieger.",
   },
 };

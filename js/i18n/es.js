@@ -298,5 +298,12 @@ export default {
     "With the Bell Ringer's Key you climb on from here instead.": "Con la Llave del campanero sigues escalando desde aquí.",
     "Paste": "Pegar",
     "Vibration": "Vibración",
+    "Winter kite": "Cometa de invierno",
+    "Winter": "Invierno",
+    "Frost bells": "Campanas de escarcha",
+    "Find the twelve frost bells on floors 2, 6, 10 … 46 in December and January.": "Encuentra las doce campanas de escarcha en los pisos 2, 6, 10 … 46 en diciembre y enero.",
+    "The {0} and 300 feathers are yours. Pick it under Looks in the Workshop.": "{0} y 300 plumas son tuyas. Elígela en Estilo, en el Taller.",
+    "Winter Bells": "Campanas de invierno",
+    "Snow has reached the tower! Find the twelve frost bells on floors 2, 6, 10 … 46 before February to earn the Winter kite.": "¡La nieve ha llegado a la torre! Encuentra las doce campanas de escarcha en los pisos 2, 6, 10 … 46 antes de febrero y gana la cometa de invierno.",
   },
 };

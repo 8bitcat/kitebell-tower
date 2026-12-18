@@ -298,5 +298,12 @@ export default {
     "With the Bell Ringer's Key you climb on from here instead.": "Zilci'nin Anahtarı ile buradan tırmanmaya devam edersin.",
     "Paste": "Yapıştır",
     "Vibration": "Titreşim",
+    "Winter kite": "Kış uçurtması",
+    "Winter": "Kış",
+    "Frost bells": "Kırağı çanları",
+    "Find the twelve frost bells on floors 2, 6, 10 … 46 in December and January.": "Aralık ve ocakta 2, 6, 10 … 46. katlardaki on iki kırağı çanını bul.",
+    "The {0} and 300 feathers are yours. Pick it under Looks in the Workshop.": "{0} ve 300 tüy senin. Atölyede Görünüm altından seç.",
+    "Winter Bells": "Kış Çanları",
+    "Snow has reached the tower! Find the twelve frost bells on floors 2, 6, 10 … 46 before February to earn the Winter kite.": "Kar kuleye ulaştı! Şubattan önce 2, 6, 10 … 46. katlardaki on iki kırağı çanını bul ve Kış uçurtmasını kazan.",
   },
 };

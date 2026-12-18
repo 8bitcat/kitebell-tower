@@ -4,11 +4,11 @@
 import { V, PAL, rect, panel, spr, disc, glow, sky, wind, rnd, icon, mix, shadow, selout, lighten, darken, SHADE, line, pennant, VEIL } from './gfx.js';
 import { text, para, textW, wrap, LINE } from './font.js';
 import { hit, button, iconButton, modal, scroll, endScroll, dot, modalLift, block } from './ui.js';
-import { drawItem } from './items.js';
+import { drawItem, snow } from './items.js';
 import { G, say1 } from './app.js';
 import { L, LANG, LANGS, setLang, langName } from './i18n.js';
 import { play, music, ambience, musicOn, soundOn, setMusic, setSfx } from './sound.js';
-import { WORLDS, FOLK, PARTS, LOOKS, GIFTS, MORE, FLOOR_H, worldOf, worldIdx, PETS, ACH, NY, LANTERNS, SAML } from './data.js';
+import { WORLDS, FOLK, PARTS, LOOKS, GIFTS, MORE, FLOOR_H, worldOf, worldIdx, PETS, ACH, NY, LANTERNS, SAML, FROST, vinter } from './data.js';
 import {
   S, persist, today, checkpoint, floorsWoken, bestM, partCost, buyPart, hasLook, lookOf, streakNow, giftReady, takeGift,
   quests, takeQuest, questReady, nick, rollNick, owns, ORDER, PRODUCTS, meters, buyLook, hasPet, petOf, lanternCount,
@@ -97,6 +97,7 @@ export function drawHome(c) {
   if (pet) spr(c, pet, V.W / 2 - 2, wy - 16 + Math.round(Math.sin(t * 4) * 2), { f: Math.floor(t * 6) % 2 });
 
   // ---- toppen: loggan och de runda knapparna ----
+  if (vinter()) snow(c, 0, V.W, V.H, t);   // Vinterklockorna (s1)
   const ty = V.top + 6;
   panel(c, V.cx + 4, ty, V.cw - 8, 46, 'stone');
   text(c, 'KITEBELL', V.W / 2, ty + 7, { align: 'c', color: PAL.cream0, outline: PAL.tra4, scale: 2 });
@@ -367,7 +368,7 @@ function atelierLooks(c, r) {
       if (k === 'regnbage') { G.modal = 'shop'; G.mdata = { mark: 'silke' }; return; }
       if (k === 'norrsken') { G.modal = 'shop'; G.mdata = { mark: 'norrsken' }; return; }
       if (Lk.cost) { if (buyLook(k)) { play('del_ny'); G.st8('drake_' + k); say1(L(['The {0} is yours!', '{0} är din!'], L(Lk.name))); } else say1(L(['{0} feathers needed.', '{0} fjädrar behövs.'], Lk.cost)); return; }
-      say1(Lk.saml ? L(SAML[Lk.saml].how) : k === 'lykta' ? L(['Find all ten lanterns in the Lantern Loft.', 'Hitta alla tio lyktor i Lyktloftet.']) : L(['Day 7 of the daily gift gives this kite.', 'Dag 7 i dagens gåva ger den här draken.']));
+      say1(Lk.frost ? L(FROST.how) : Lk.saml ? L(SAML[Lk.saml].how) : k === 'lykta' ? L(['Find all ten lanterns in the Lantern Loft.', 'Hitta alla tio lyktor i Lyktloftet.']) : L(['Day 7 of the daily gift gives this kite.', 'Dag 7 i dagens gåva ger den här draken.']));
     });
   });
   y += Math.ceil(ks.length / per) * 48 + 2;

@@ -298,5 +298,12 @@ export default {
     "With the Bell Ringer's Key you climb on from here instead.": "S Klíčem zvoníka místo toho lezeš dál odsud.",
     "Paste": "Vložit",
     "Vibration": "Vibrace",
+    "Winter kite": "Zimní drak",
+    "Winter": "Zima",
+    "Frost bells": "Ojíněné zvonky",
+    "Find the twelve frost bells on floors 2, 6, 10 … 46 in December and January.": "Najdi v prosinci a lednu dvanáct ojíněných zvonků v patrech 2, 6, 10 … 46.",
+    "The {0} and 300 feathers are yours. Pick it under Looks in the Workshop.": "{0} a 300 pírek jsou tvoje. Vyber ho ve Vzhledu v Dílně.",
+    "Winter Bells": "Zimní zvonky",
+    "Snow has reached the tower! Find the twelve frost bells on floors 2, 6, 10 … 46 before February to earn the Winter kite.": "Sníh dorazil do věže! Najdi do února dvanáct ojíněných zvonků v patrech 2, 6, 10 … 46 a získej Zimního draka.",
   },
 };

@@ -52,6 +52,8 @@ export const LOOKS = {
   molntuss: { name: ['Cloud kite', 'Molndraken'], short: ['Cloud', 'Moln'], a: '#6cc4e4', b: '#fff8ec', tail: ['#fff8ec', '#a8e4f0', '#6cc4e4'], saml: 'cloud' },
   massing: { name: ['Brass kite', 'Mässingsdraken'], short: ['Brass', 'Mässing'], a: '#d8a030', b: '#c8503e', tail: ['#f6d050', '#d8a030', '#c8503e'], saml: 'clock' },
   skiffer: { name: ['Slate kite', 'Skifferdraken'], short: ['Slate', 'Skiffer'], a: '#4e6e86', b: '#8cb0c0', tail: ['#364e68', '#6a8ea4', '#8cb0c0'], saml: 'storm' },
+  // Vinterklockorna (s1): alla tolv frostklockor
+  vinter: { name: ['Winter kite', 'Vinterdraken'], short: ['Winter', 'Vinter'], a: '#b8d8ff', b: '#fff8ec', tail: ['#fff8ec', '#b8d8ff', '#5a90dc'], frost: 1 },
 };
 // samlingarna (s7): tio saker per värld, som lyktorna i Lyktloftet. Alla tio = en drake och 200 fjädrar
 export const SAML = {
@@ -60,6 +62,14 @@ export const SAML = {
   clock: { name: ['Brass cogs', 'Kugghjul'], look: 'massing', how: ['Find all ten brass cogs in the Clockwork (floors 20–29).', 'Hitta alla tio kugghjul i Urverket (våning 20–29).'] },
   storm: { name: ['Slate shards', 'Skifferbitar'], look: 'skiffer', how: ['Find all ten slate shards on the Storm Roof (floors 30–39).', 'Hitta alla tio skifferbitar på Stormtaket (våning 30–39).'] },
 };
+
+// Vinterklockorna (s1): i december och januari snöar det i tornet och tolv frostklockor gömmer sig på våning 2, 6 … 46
+// (index f med f % 4 === 1). Alla tolv = Vinterdraken och 300 fjädrar. window.__vinter styr säsongen i proven.
+export const FROST = { n: 12, look: 'vinter', name: ['Frost bells', 'Frostklockor'],
+  how: ['Find the twelve frost bells on floors 2, 6, 10 … 46 in December and January.', 'Hitta de tolv frostklockorna på våning 2, 6, 10 … 46 i december och januari.'] };
+export const vinter = () => { if (typeof window !== 'undefined' && window.__vinter != null) return !!window.__vinter; const m = new Date().getMonth(); return m === 11 || m === 0; };
+export const vinterNyckel = () => { const d = new Date(); return 'vinter' + (d.getMonth() === 0 ? d.getFullYear() - 1 : d.getFullYear()); };
+export const frostFloor = (f) => f % 4 === 1 && f < 48;
 
 // 1.1: följeslagarna som flyger bredvid Wren (bara utseende, de ändrar inte klättringen)
 export const PETS = {

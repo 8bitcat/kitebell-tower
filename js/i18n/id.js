@@ -298,5 +298,12 @@ export default {
     "With the Bell Ringer's Key you climb on from here instead.": "Dengan Kunci Pembunyi Lonceng kamu terus memanjat dari sini.",
     "Paste": "Tempel",
     "Vibration": "Getaran",
+    "Winter kite": "Layangan musim dingin",
+    "Winter": "Musim dingin",
+    "Frost bells": "Lonceng embun beku",
+    "Find the twelve frost bells on floors 2, 6, 10 … 46 in December and January.": "Temukan dua belas lonceng embun beku di lantai 2, 6, 10 … 46 pada Desember dan Januari.",
+    "The {0} and 300 feathers are yours. Pick it under Looks in the Workshop.": "{0} dan 300 bulu jadi milikmu. Pilih di Tampilan di Bengkel.",
+    "Winter Bells": "Lonceng Musim Dingin",
+    "Snow has reached the tower! Find the twelve frost bells on floors 2, 6, 10 … 46 before February to earn the Winter kite.": "Salju telah sampai di menara! Temukan dua belas lonceng embun beku di lantai 2, 6, 10 … 46 sebelum Februari dan dapatkan Layangan musim dingin.",
   },
 };

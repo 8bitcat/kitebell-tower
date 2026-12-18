@@ -298,5 +298,12 @@ export default {
     "With the Bell Ringer's Key you climb on from here instead.": "Med Klokkeringerens nøkkel klatrer du videre herfra i stedet.",
     "Paste": "Lim inn",
     "Vibration": "Vibrasjon",
+    "Winter kite": "Vinterdragen",
+    "Winter": "Vinter",
+    "Frost bells": "Frostklokker",
+    "Find the twelve frost bells on floors 2, 6, 10 … 46 in December and January.": "Finn de tolv frostklokkene i etasje 2, 6, 10 … 46 i desember og januar.",
+    "The {0} and 300 feathers are yours. Pick it under Looks in the Workshop.": "{0} og 300 fjær er dine. Velg den under Utseende i Verkstedet.",
+    "Winter Bells": "Vinterklokkene",
+    "Snow has reached the tower! Find the twelve frost bells on floors 2, 6, 10 … 46 before February to earn the Winter kite.": "Snøen har nådd tårnet! Finn de tolv frostklokkene i etasje 2, 6, 10 … 46 før februar og få Vinterdragen.",
   },
 };

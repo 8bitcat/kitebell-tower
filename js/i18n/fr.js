@@ -298,5 +298,12 @@ export default {
     "With the Bell Ringer's Key you climb on from here instead.": "Avec la Clé du sonneur, tu continues plutôt d'ici.",
     "Paste": "Coller",
     "Vibration": "Vibrations",
+    "Winter kite": "Cerf-volant d'hiver",
+    "Winter": "Hiver",
+    "Frost bells": "Cloches de givre",
+    "Find the twelve frost bells on floors 2, 6, 10 … 46 in December and January.": "Trouve les douze cloches de givre aux étages 2, 6, 10 … 46 en décembre et janvier.",
+    "The {0} and 300 feathers are yours. Pick it under Looks in the Workshop.": "{0} et 300 plumes sont à toi. Choisis-le dans Style à l'Atelier.",
+    "Winter Bells": "Cloches d'hiver",
+    "Snow has reached the tower! Find the twelve frost bells on floors 2, 6, 10 … 46 before February to earn the Winter kite.": "La neige a atteint la tour ! Trouve les douze cloches de givre aux étages 2, 6, 10 … 46 avant février pour gagner le cerf-volant d'hiver.",
   },
 };

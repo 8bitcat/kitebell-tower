@@ -4,7 +4,7 @@
 //
 // Koordinater: x = 0..PW (tornets inre bredd i pixlar), y uppåt. Våning f (0 = första) går från y = f*FLOOR_H.
 // Varje våning börjar på en hel avsats (förra våningens klockavsats) och slutar vid nästa, där klockan hänger.
-import { FLOOR_H, WORLDS } from './data.js';
+import { FLOOR_H, WORLDS, vinter, frostFloor } from './data.js';
 
 export const PW = 208;              // tornets inre bredd
 export const ROW_MIN = 46;          // lodrätt avstånd mellan raderna (växer med höjden)
@@ -52,7 +52,7 @@ function genFloor(seed, f, daily) {
   const D = difficulty(f, daily);
   const floor1 = f + 1, wIdx = Math.floor(floor1 / 10) % WORLDS.length, kind = KIND[wIdx];
   const y0 = f * FLOOR_H, top = y0 + FLOOR_H;
-  const F = { f, y0, top, world: wIdx, kind, ledges: [], crows: [], gears: [], bats: [], winds: [], feathers: [], spikesN: 0, folk: null, lantern: null, item: null,
+  const F = { f, y0, top, world: wIdx, kind, ledges: [], crows: [], gears: [], bats: [], winds: [], feathers: [], spikesN: 0, folk: null, lantern: null, item: null, frost: null,
     // stormvåningen (s5): sista våningen i varje värld, där stormen stiger underifrån. Inte i dagens torn
     storm: !daily && floor1 % 10 === 9 };
   const LYKT = wIdx === 4;             // Lyktloftet (1.1): fladdermöss, lyktgången och en lykta att samla per våning
@@ -175,6 +175,15 @@ function genFloor(seed, f, daily) {
     const ls = F.ledges.filter((l) => !l.base && !l.mv && l.y > y0 + 100);
     const l = ls.length ? ls[Math.floor(r() * ls.length)] : F.ledges[F.ledges.length - 1];
     F.item = { x: Math.round(l.x + l.w / 2), y: l.y + 16, i: f % 10, w: WORLDS[wIdx].id };
+  }
+  // Vinterklockorna (s1): en frostklocka på var fjärde våning i december och januari. Dras allra sist ur fröet,
+  // och aldrig på samma avsats som lyktan eller samlingens sak
+  if (!daily && vinter() && frostFloor(f)) {
+    const upp = (o) => o && ((l) => Math.round(l.x + l.w / 2) === o.x && l.y + 16 === o.y);
+    const tagen = [upp(F.item), upp(F.lantern)].filter(Boolean);
+    const ls = F.ledges.filter((l) => !l.base && !l.mv && l.y > y0 + 60 && !tagen.some((q) => q(l)));
+    const l = ls.length ? ls[Math.floor(r() * ls.length)] : F.ledges[F.ledges.length - 1];
+    F.frost = { x: Math.round(l.x + l.w / 2), y: l.y + 16, i: (f - 1) / 4 };
   }
   return F;
 }

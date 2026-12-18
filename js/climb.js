@@ -8,9 +8,9 @@ import { L } from './i18n.js';
 import { play, music, ambience, loopOn, loopOff } from './sound.js';
 import { PW, makeTower, ledgeX, crowPos, gearPos, batPos } from './world.js';
 import { newWren, step, glideTime, magnetR, K } from './sim.js';
-import { FLOOR_H, WORLDS, FOLK, HELLO, worldOf, LANTERNS, PX_PER_M, SAML } from './data.js';
-import { S, persist, kite, lookOf, featherMul, meters, checkpoint, questAdd, today, takeLantern, lanternCount, petOf, takeItem, itemCount, floorTime, starTimes } from './state.js';
-import { drawItem } from './items.js';
+import { FLOOR_H, WORLDS, FOLK, HELLO, worldOf, LANTERNS, PX_PER_M, SAML, FROST, vinter } from './data.js';
+import { S, persist, kite, lookOf, featherMul, meters, checkpoint, questAdd, today, takeLantern, lanternCount, petOf, takeItem, itemCount, floorTime, starTimes, takeFrost, frostCount } from './state.js';
+import { drawItem, snow } from './items.js';
 import { vanner } from './vanner.js';
 import { dailyTower, starsFor } from './daily.js';
 
@@ -115,6 +115,16 @@ function onEvent(e) {
     R.parts.push({ x: e.x, y: e.y + 6, vx: 0, vy: 24, life: 1.4, t: 0, kind: 'text', txt: `${L(SAML[e.w].name)} ${itemCount(e.w)}/10` });
     G.st8('samla_' + e.w);
     if (res === 2) G.onCollection?.(e.w);
+  }
+  else if (e.t === 'frost') {
+    // Vinterklockorna (s1): tolv frostklockor i december och januari
+    if (R.mode === 'daily') return;
+    const res = takeFrost(e.i);
+    if (!res) return;
+    play('lykta', 0.8, 1.4); puff(e.x, e.y, 10, PAL.blu0);
+    R.parts.push({ x: e.x, y: e.y + 6, vx: 0, vy: 24, life: 1.4, t: 0, kind: 'text', txt: `${L(FROST.name)} ${frostCount()}/${FROST.n}` });
+    G.st8('frost_' + frostCount());
+    if (res === 2) G.onFrost?.();
   }
   else if (e.t === 'fjader') {
     // vindkedjan (s3): fjädrar i följd utan att landa ger ×2 från den fjärde och ×3 från den sjunde
@@ -261,6 +271,7 @@ export function drawClimb(c) {
     else if (p.kind === 'text' && !window.__utanHud) { c.save(); c.globalAlpha = Math.min(1, a * 2); const sc = p.scale && p.t < 0.12 ? p.scale + 1 : p.scale || 1; text(c, p.txt, Math.max(V.cx + 30, Math.min(V.cx + V.cw - 30, px)), py, { align: 'c', color: p.scale ? PAL.red0 : PAL.cream0, outline: PAL.ink0, scale: sc }); c.restore(); }
   }
   c.restore();
+  if (vinter() && R.mode !== 'daily') snow(c, 0, V.W, V.H, G.t);   // Vinterklockorna (s1)
   if (R.flash > 0.6) rect(c, 0, 0, V.W, V.H, `rgba(255,248,236,${(R.flash - 0.6) * 1.2})`);
   if (R.bubbleFloor != null) { const F = R.T.floor(R.bubbleFloor); if (F) moveBubble(X + folkX(F), sy0(F.top) - 14); }
   drawBubble(c);
@@ -397,6 +408,11 @@ function drawFloor(c, f, X) {
     const ix = X + F.item.x, iy = sy0(F.item.y) - 5 + Math.round(Math.sin(G.t * 2.5) * 1.5);
     if (iy > -20 && iy < V.H + 10) { glow(c, ix, iy + 4, 12, PAL.lamp, 0.6 + Math.sin(G.t * 4) * 0.2); drawItem(c, F.item.w, ix - 4, iy); if (Math.floor(G.t * 3 + F.f) % 5 === 0) rect(c, ix + 3, iy - 2, 1, 1, PAL.cream0); }
   }
+  // frostklockan (s1): blått sken tills den är tagen
+  if (F.frost && R.mode !== 'daily' && !S.frost?.[F.frost.i] && !W.got.has('R' + F.f)) {
+    const ix = X + F.frost.x, iy = sy0(F.frost.y) - 5 + Math.round(Math.sin(G.t * 2.2 + 1) * 1.5);
+    if (iy > -20 && iy < V.H + 10) { glow(c, ix, iy + 4, 13, PAL.blu0, 0.7 + Math.sin(G.t * 3) * 0.2); drawItem(c, 'frost', ix - 4, iy); if (Math.floor(G.t * 3 + F.f) % 4 === 0) rect(c, ix - 3, iy + 1, 1, 1, PAL.cream0); }
+  }
   // lyktan att samla (1.1): lyser tills den är tagen
   if (F.lantern && R.mode !== 'daily' && !S.lyktor[F.lantern.i] && !W.got.has('L' + F.f)) {
     const lx = X + F.lantern.x, ly = sy0(F.lantern.y) - 6 + Math.round(Math.sin(G.t * 2.5) * 1.5);
@@ -527,6 +543,8 @@ function drawHud(c) {
   // samlingen i världen man är i: lyktorna i Lyktloftet, annars världens tio saker (s7)
   const wid = WORLDS[Math.floor(Math.floor(W.y / FLOOR_H + 1) / 10) % WORLDS.length].id;
   if (R.mode !== 'daily' && (wid === 'lantern' || SAML[wid])) { panel(c, x + w - 82, y + 25, 58, 14, 'cream', false); drawItem(c, wid, x + w - 78, y + 27); text(c, `${wid === 'lantern' ? lanternCount() : itemCount(wid)}/${LANTERNS}`, x + w - 64, y + 28, { color: PAL.ink1 }); }
+  // frostklockorna (s1) under samlingen, så länge säsongen pågår och några saknas
+  if (R.mode !== 'daily' && vinter() && frostCount() < FROST.n) { panel(c, x + w - 82, y + 41, 58, 14, 'cream', false); drawItem(c, 'frost', x + w - 78, y + 43); text(c, `${frostCount()}/${FROST.n}`, x + w - 64, y + 44, { color: PAL.blu2 }); }
   // fjädrarna på väg till räknaren
   for (const f of R.fly) {
     const u = f.t / FLY, e = u * u * (3 - 2 * u), tx = x + w - 79, ty = y + 4;
