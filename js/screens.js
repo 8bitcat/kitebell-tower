@@ -134,7 +134,10 @@ export function drawHome(c) {
 
 // ---------- rutorna ----------
 const M = {};
-export function drawModal(c) { M[G.modal]?.(c, G.mdata || {}); }
+// En ruta som inte finns stängs direkt. Annars köas varje ny ruta bakom en osynlig ruta och spelet låser sig
+// (1.1 tappade språkrutan så, rapporten 18 dec).
+export function drawModal(c) { const f = M[G.modal]; if (!f) { G.close(); return; } f(c, G.mdata || {}); }
+export const modalFinns = (m) => !!M[m];
 
 M.pause = (c) => {
   const R = current(), daily = R?.mode === 'daily';
@@ -531,6 +534,16 @@ M.settings = (c) => {
   button(c, r.x + half + 4, y, half, 22, 'Support', () => openUrl(WEB + 'support.html'), { kind: 'cream', icon: 'info' });
   text(c, `Kitebell Tower ${VERSION}${G.appinfo ? ' · ' + G.appinfo : ''}`, r.x + r.w / 2, r.y + r.h - 10, { align: 'c', color: PAL.ink4 });
   text(c, '8bitcat', r.x + r.w / 2, r.y + r.h - 21, { align: 'c', color: PAL.ink4 });
+};
+
+// ---------- språket: 15 språk i två kolumner, det valda är grönt ----------
+M.lang = (c) => {
+  const r = modal(c, 232, 252, L(['Language', 'Språk']), () => { G.modal = 'settings'; });
+  const w = Math.floor((r.w - 4) / 2);
+  LANGS.forEach(([id, namn], i) => {
+    const x = r.x + (i % 2) * (w + 4), y = r.y + 2 + Math.floor(i / 2) * 27;
+    button(c, x, y, w, 22, namn, async () => { await setLang(id); G.modal = 'settings'; }, { kind: id === LANG ? 'green' : 'cream', noDeco: true });
+  });
 };
 
 // ---------- så spelar du (öppnas från inställningarna; guiden på våning 1 visas första gången) ----------

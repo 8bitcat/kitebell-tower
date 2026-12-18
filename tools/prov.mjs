@@ -5,7 +5,8 @@ import { chromium } from 'playwright';
 import { startServer } from './serve.mjs';
 import fs from 'fs';
 const lang = process.argv[2] || 'sv', extra = process.argv[3] || '';
-const srv = await startServer(8984);
+const PORT = +(process.env.PROV_PORT || 8984);
+const srv = await startServer(PORT);
 fs.mkdirSync('shots', { recursive: true });
 const b = await chromium.launch();
 const pg = await b.newPage({ viewport: { width: 393, height: 852 }, deviceScaleFactor: 3, hasTouch: true });
@@ -14,7 +15,7 @@ pg.on('pageerror', (e) => fel.push('pageerror: ' + e.message + ' ' + (e.stack ||
 pg.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) fel.push('console: ' + m.text()); });
 await pg.route('**/kitebell.8bitcat.io/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true,"kod":"482915","vanner":[{"kod":"222333","namn":"Breezy Owl","rang":14,"streak":4,"inne":true,"idag":{"stjarnor":2,"tips":512}}]}' }));
 await pg.route('**/stats.8bitcat.io/**', (r) => r.fulfill({ status: 204, body: '' }));
-await pg.goto(`http://127.0.0.1:8984/?lang=${lang}&notch&prov${extra}`);
+await pg.goto(`http://127.0.0.1:${PORT}/?lang=${lang}&notch&prov${extra}`);
 await pg.evaluate(() => { window.__prov = 1; });
 await pg.waitForTimeout(1200);
 const shot = async (n) => { await pg.screenshot({ path: `shots/prov-${n}.png` }); console.log('shot', n); };
@@ -75,6 +76,17 @@ await pg.mouse.move(196, 600); await pg.mouse.down(); await pg.mouse.move(196, 3
 await pg.waitForTimeout(300); await shot('36-shop-rullad');
 const ach = await pg.evaluate(() => Object.keys(window.__kb.S.ach));
 console.log('prestationer', ach.join(','));
+// varje ruta som koden öppnar måste finnas (1.1 tappade språkrutan, och då låste sig spelet)
+const namn = new Set();
+for (const f of fs.readdirSync('js').filter((f) => f.endsWith('.js'))) for (const m of fs.readFileSync('js/' + f, 'utf8').matchAll(/G\.(?:modal\s*=|show\()\s*'(\w+)'/g)) namn.add(m[1]);
+const saknas = await pg.evaluate(async (n) => { const s = await import('./js/screens.js'); return n.filter((m) => !s.modalFinns(m)); }, [...namn]);
+console.log('rutor', namn.size, saknas.length ? 'SAKNAS: ' + saknas.join(',') : 'alla finns');
+if (saknas.length) fel.push('rutor saknas: ' + saknas.join(','));
+// språkrutan: öppna den från inställningarna och byt språk
+await pg.evaluate(() => { const G = window.__kb.G; G.queue = []; G.modal = 'lang'; G.mdata = {}; });
+await pg.waitForTimeout(300); await shot('37-sprak');
+const nHits = await pg.evaluate(() => (window.__kb.hits || []).length);
+if (nHits < 15) fel.push('språkrutan har bara ' + nHits + ' knappar');
 fs.writeFileSync('shots/prov-fel.txt', fel.join('\n'));
 console.log(fel.length ? fel.join('\n') : 'inga fel');
 await b.close(); srv.close();
