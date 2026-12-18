@@ -79,3 +79,4 @@
 - 2026-12-18 s8 Veckans torn (1.1.6): ett eget torn per ISO-vecka i rutan Dagens torn och topplistan kb_veckan i Game Center, som börjar om varje vecka (Apple godtar bara `PT168H` med `FREQ=DAILY;INTERVAL=7`). Topplistan följer med 1.2-inskicket.
 - 2026-12-18 Likhetskoll före inskick: 18 % mot Jarling, 20 % mot Beacon Beat, 1 % mot Santa Surfer (gränsen 30 %).
 - 18 dec: p7 – Kitebell först i «Fler spel» (appar.8bitcat.io, LYFT-listan i appar-8bitcat ade7b05). Syns i alla våra spel inom en timme (klientens cache).
+- 18 dec: s6 – Klockspelet, sjätte världen (våning 50–59) och slutet: den stora klockan högst upp ger en slutfilm med alla sex invånare, Klockspelsdraken, 500 fjädrar och prestationen v60. Ute som självuppdatering 1.1.8. Rekommenderade val: musiken återanvänder huvudtemat (inget GPU-jobb med lite minne), v60 skapas i Game Center före inskicket av 1.2, den som redan klättrat förbi får slutet vid första starten.
