@@ -297,5 +297,6 @@ export default {
     "New best time!": "Nový nejlepší čas!",
     "With the Bell Ringer's Key you climb on from here instead.": "S Klíčem zvoníka místo toho lezeš dál odsud.",
     "Paste": "Vložit",
+    "Vibration": "Vibrace",
   },
 };

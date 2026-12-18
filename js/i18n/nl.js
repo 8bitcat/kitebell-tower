@@ -297,5 +297,6 @@ export default {
     "New best time!": "Nieuwe beste tijd!",
     "With the Bell Ringer's Key you climb on from here instead.": "Met de Sleutel van de klokkenluider klim je hier vandaan verder.",
     "Paste": "Plakken",
+    "Vibration": "Trillen",
   },
 };

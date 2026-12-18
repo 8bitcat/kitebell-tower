@@ -297,5 +297,6 @@ export default {
     "New best time!": "Ny beste tid!",
     "With the Bell Ringer's Key you climb on from here instead.": "Med Klokkeringerens nøkkel klatrer du videre herfra i stedet.",
     "Paste": "Lim inn",
+    "Vibration": "Vibrasjon",
   },
 };

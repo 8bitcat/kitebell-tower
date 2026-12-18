@@ -672,11 +672,14 @@ function toggle(c, x, y, w, label, on, fn, ic) {
   rect(c, bx + (on ? 17 : 1), y + 5, 12, 11, PAL.ink0); rect(c, bx + (on ? 18 : 2), y + 6, 10, 9, PAL.cream0);
 }
 M.settings = (c) => {
-  const r = modal(c, 232, 352, L(['Settings', 'Inställningar']), G.close);
+  // vibrationen (a10) finns bara i binärer från 1.2, som har HapticsPlugin; i äldre syns raden inte
+  const vib = !!window.Capacitor?.Plugins?.Haptics || !!window.__vibraProv, vibOn = () => localStorage.getItem('kitebell.vibra') !== '0';
+  const r = modal(c, 232, vib ? 375 : 352, L(['Settings', 'Inställningar']), G.close);
   let y = r.y;
   toggle(c, r.x + 2, y, r.w - 4, L(['Music', 'Musik']), musicOn(), () => setMusic(!musicOn()), musicOn() ? 'music' : 'music_off'); y += 23;
   toggle(c, r.x + 2, y, r.w - 4, L(['Sound', 'Ljud']), soundOn(), () => setSfx(!soundOn()), soundOn() ? 'sound' : 'sound_off'); y += 23;
   toggle(c, r.x + 2, y, r.w - 4, L(['Reminders', 'Påminnelser']), notisOn(), () => setNotis(!notisOn()), notisOn() ? 'bell' : 'bell_off'); y += 23;
+  if (vib) { toggle(c, r.x + 2, y, r.w - 4, L(['Vibration', 'Vibration']), vibOn(), () => { localStorage.setItem('kitebell.vibra', vibOn() ? '0' : '1'); G.buzz('medium'); }, vibOn() ? 'vibra' : 'vibra_off'); y += 23; }
   // språket (15 språk, 1.1): ikon, «Språk» och en knapp med det valda språket som öppnar listan
   icon(c, 'language', r.x + 2, y + 2); text(c, L(['Language', 'Språk']), r.x + 22, y + 6, { color: PAL.ink1 });
   button(c, r.x + r.w - 100, y + 1, 98, 19, langName(), () => { G.modal = 'lang'; }, { kind: 'cream', noDeco: true }); y += 28;

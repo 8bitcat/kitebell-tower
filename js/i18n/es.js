@@ -297,5 +297,6 @@ export default {
     "New best time!": "¡Nuevo mejor tiempo!",
     "With the Bell Ringer's Key you climb on from here instead.": "Con la Llave del campanero sigues escalando desde aquí.",
     "Paste": "Pegar",
+    "Vibration": "Vibración",
   },
 };

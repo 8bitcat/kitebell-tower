@@ -297,5 +297,6 @@ export default {
     "New best time!": "Uusi paras aika!",
     "With the Bell Ringer's Key you climb on from here instead.": "Kellonsoittajan avaimella kiipeät sen sijaan tästä eteenpäin.",
     "Paste": "Liitä",
+    "Vibration": "Värinä",
   },
 };

@@ -20,5 +20,6 @@ enum XtoolPluginer {
         SharePlugin.self,
         NativePurchasesPlugin.self,
         GameCenterPlugin.self,   // appens eget (app/ios/App/App/GameCenterPlugin.swift)
+        HapticsPlugin.self,      // appens eget (app/ios/App/App/HapticsPlugin.swift, 1.2)
     ]
 }

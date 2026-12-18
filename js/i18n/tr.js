@@ -297,5 +297,6 @@ export default {
     "New best time!": "Yeni en iyi süre!",
     "With the Bell Ringer's Key you climb on from here instead.": "Zilci'nin Anahtarı ile buradan tırmanmaya devam edersin.",
     "Paste": "Yapıştır",
+    "Vibration": "Titreşim",
   },
 };

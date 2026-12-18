@@ -297,5 +297,6 @@ export default {
     "New best time!": "Nowy najlepszy czas!",
     "With the Bell Ringer's Key you climb on from here instead.": "Z Kluczem dzwonnika wspinasz się dalej stąd.",
     "Paste": "Wklej",
+    "Vibration": "Wibracje",
   },
 };

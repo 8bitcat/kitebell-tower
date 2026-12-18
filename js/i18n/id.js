@@ -297,5 +297,6 @@ export default {
     "New best time!": "Waktu terbaik baru!",
     "With the Bell Ringer's Key you climb on from here instead.": "Dengan Kunci Pembunyi Lonceng kamu terus memanjat dari sini.",
     "Paste": "Tempel",
+    "Vibration": "Getaran",
   },
 };
