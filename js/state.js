@@ -11,9 +11,11 @@ const fresh = () => ({
   lyktor: {}, pets: {}, pet: '', ach: {}, nySett: '',
   // 1.1.3: erbjudanden som väntar på startskärmen (u4) i stället för att avbryta klättringen
   offers: [],
+  // 1.1.4: samlingarna (s7, världens id → index → 1) och stjärnorna per våning (s2: våningsindex → stjärnor / bästa tid)
+  saml: {}, fstars: {}, ftime: {},
 });
 function read() {
-  try { const f = fresh(), s = { ...f, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; s.parts = { ...f.parts, ...s.parts }; s.tot = { ...f.tot, ...s.tot }; for (const k of ['lyktor', 'pets', 'ach', 'seen', 'looks']) s[k] = s[k] || {}; if (!Array.isArray(s.offers)) s.offers = []; return s; } catch { return fresh(); }
+  try { const f = fresh(), s = { ...f, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; s.parts = { ...f.parts, ...s.parts }; s.tot = { ...f.tot, ...s.tot }; for (const k of ['lyktor', 'pets', 'ach', 'seen', 'looks', 'saml', 'fstars', 'ftime']) s[k] = s[k] || {}; if (!Array.isArray(s.offers)) s.offers = []; return s; } catch { return fresh(); }
 }
 export const S = read();
 export const isNew = !localStorage.getItem(KEY);
@@ -51,6 +53,18 @@ export function givePet(k) { if (S.pets[k]) return false; S.pets[k] = 1; if (!S.
 export const lanternCount = () => Object.keys(S.lyktor).length;
 export function takeLantern(i) { if (S.lyktor[i]) return 0; S.lyktor[i] = 1; persist(); return lanternCount() >= LANTERNS ? 2 : 1; }
 export const lookOf = () => LOOKS[hasLook(S.look) ? S.look : 'lapp'];
+// samlingarna (s7). → 0 redan tagen, 1 ny, 2 samlingen är komplett
+export const itemCount = (w) => Object.keys(S.saml[w] || {}).length;
+export function takeItem(w, i) { const s = (S.saml[w] = S.saml[w] || {}); if (s[i]) return 0; s[i] = 1; persist(); return Object.keys(s).length >= 10 ? 2 : 1; }
+// stjärnor per våning (s2): tre stjärnor under t3 sekunder, två under t3 + 8, en för att ringa klockan
+export const starTimes = (f) => { const t3 = Math.round((13 + Math.min(6, f * 0.12)) * 2) / 2; return [t3 + 8, t3]; };
+export const starsForTime = (f, t) => { const [t2, t3] = starTimes(f); return t <= t3 ? 3 : t <= t2 ? 2 : 1; };
+export function floorTime(f, t) {
+  const stars = starsForTime(f, t), prev = S.ftime[f], newBest = prev == null || t < prev;
+  if (newBest) S.ftime[f] = Math.round(t * 10) / 10;
+  S.fstars[f] = Math.max(S.fstars[f] | 0, stars); persist();
+  return { stars, best: S.ftime[f], newBest, prev };
+}
 export const featherMul = () => (kop.own.nyckel ? 2 : 1);
 
 // prestationerna (1.1): räknas fram ur sparläget. → de som är nya sedan förra gången

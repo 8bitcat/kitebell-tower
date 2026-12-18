@@ -5,10 +5,10 @@ import { initInput, begin, end } from './ui.js';
 import { G, drawToast, say1 } from './app.js';
 import { L } from './i18n.js';
 import { S, isNew, persist, markDay, bumpStreak, owns, today, streakNow, questAdd, floorsWoken, newAchievements, givePet, queueOffer } from './state.js';
-import { WORLDS, worldIdx, PETS } from './data.js';
+import { WORLDS, worldIdx, PETS, SAML, LOOKS } from './data.js';
 import { gcStart, gcPoang, gcPrestation } from './gamecenter.js';
-import { drawHome, drawModal, noModal, goHome, productName } from './screens.js';
-import { startClimb, startDaily, initClimbInput, updateClimb, drawClimb, current, MAIN } from './climb.js';
+import { drawHome, drawModal, noModal, goHome, productName, initPaste } from './screens.js';
+import { startClimb, startDaily, startFloor, initClimbInput, updateClimb, drawClimb, current, MAIN } from './climb.js';
 import { starsFor, dailyTower } from './daily.js';
 import { unlock, music, ambience, play } from './sound.js';
 import { startShop } from './shop.js';
@@ -75,6 +75,20 @@ G.onFall = (f, n) => {
     G.st8('erbj_silke');
   }
 };
+// en samling är komplett (s7): världens drake och 200 fjädrar
+G.onCollection = (w) => {
+  const sm = SAML[w]; if (!sm) return;
+  S.looks[sm.look] = 1; S.feathers += 200; persist();
+  play('samling');
+  G.show('reward', { icon: 'kite', title: L(sm.name) + ' 10/10!', body: L(['The {0} and 200 feathers are yours. Pick it under Looks in the Workshop.', '{0} och 200 fjädrar är dina. Välj den under Utseende i Ateljén.'], L(LOOKS[sm.look].name)) });
+  G.st8('samling_' + w); happyMoment('samling', S.days.length); ach();
+};
+// stjärnloppet klart (s2): tillbaka till tornet och resultatrutan
+G.onFloorDone = (o) => {
+  markDay(); bumpStreak(); questDone(questAdd('klockor', 1));
+  goHome(); G.show('fresult', o);
+  G.st8('stjarna_' + o.stars);
+};
 G.onPartFull = () => { happyMoment('del', S.days.length); ach(); };
 // dagens torn slut: spara bästa höjden, rapportera till kompisarna, uppdrag, svit och resultatrutan
 G.onDailyOver = (o) => {
@@ -98,7 +112,7 @@ G.onScreen = () => {};
 
 // ---------- start ----------
 let ready = false;
-resize(); initInput(cv); initClimbInput(cv);
+resize(); initInput(cv); initClimbInput(cv); initPaste(cv);
 window.addEventListener('resize', resize); window.addEventListener('orientationchange', () => setTimeout(resize, 200));
 const firstTouch = () => { unlock(); if (ready) music(G.screen === 'climb' ? 'klattra' : 'meny'); window.removeEventListener('pointerdown', firstTouch); };
 window.addEventListener('pointerdown', firstTouch);
@@ -139,4 +153,4 @@ function frame(now) {
 }
 requestAnimationFrame(frame);
 // för proven (tools/*.mjs)
-window.__kb = { G, S, V, current, startClimb, startDaily, goHome, persist, MAIN, dailyTower, today, get ready() { return ready; } };
+window.__kb = { G, S, V, current, startClimb, startDaily, startFloor, goHome, persist, MAIN, dailyTower, today, get ready() { return ready; } };

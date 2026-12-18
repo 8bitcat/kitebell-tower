@@ -1,24 +1,25 @@
 // Startskärmen (tornet med Wren och den stora KLÄTTRA-knappen) och alla rutor: paus, tornkartan, ateljén,
 // dagens gåva, sviten, dagens torn med uppdragen, resultatet, butiken, kompisar, inställningar, guiden,
 // fler spel, notisfrågan och belöningar. Allt nås inom två tryck från startskärmen.
-import { V, PAL, rect, panel, spr, disc, glow, sky, wind, rnd, icon, mix, shadow, selout, lighten, darken, SHADE, line, pennant } from './gfx.js';
+import { V, PAL, rect, panel, spr, disc, glow, sky, wind, rnd, icon, mix, shadow, selout, lighten, darken, SHADE, line, pennant, VEIL } from './gfx.js';
 import { text, para, textW, wrap, LINE } from './font.js';
-import { hit, button, iconButton, modal, scroll, endScroll, dot, modalLift } from './ui.js';
+import { hit, button, iconButton, modal, scroll, endScroll, dot, modalLift, block } from './ui.js';
+import { drawItem } from './items.js';
 import { G, say1 } from './app.js';
 import { L, LANG, LANGS, setLang, langName } from './i18n.js';
 import { play, music, ambience, musicOn, soundOn, setMusic, setSfx } from './sound.js';
-import { WORLDS, FOLK, PARTS, LOOKS, GIFTS, MORE, FLOOR_H, worldOf, worldIdx, PETS, ACH, NY, LANTERNS } from './data.js';
+import { WORLDS, FOLK, PARTS, LOOKS, GIFTS, MORE, FLOOR_H, worldOf, worldIdx, PETS, ACH, NY, LANTERNS, SAML } from './data.js';
 import {
   S, persist, today, checkpoint, floorsWoken, bestM, partCost, buyPart, hasLook, lookOf, streakNow, giftReady, takeGift,
   quests, takeQuest, questReady, nick, rollNick, owns, ORDER, PRODUCTS, meters, buyLook, hasPet, petOf, lanternCount,
-  giftBonus, dropOffer,
+  giftBonus, dropOffer, itemCount, starTimes,
 } from './state.js';
 import { gcVisa, gcFinns } from './gamecenter.js';
 import { buy, restore, priceText, canBuy, offered } from './shop.js';
 import { askOnce, declineAsk, notisOn, setNotis } from './notify.js';
 import { vanner } from './vanner.js';
 import { VERSION, WEB, APP_STORE_ID } from './config.js';
-import { startClimb, startDaily, current, grass } from './climb.js';
+import { startClimb, startDaily, startFloor, fmtT, current, grass } from './climb.js';
 import { dayNo, STARS } from './daily.js';
 import { shareResult } from './share.js';
 
@@ -146,6 +147,27 @@ export function drawHome(c) {
     text(c, lab, x + gw / 2, ry + 24, { align: 'c', color: i === 2 ? PAL.ink1 : PAL.cream0, outline: i === 2 ? null : selout(PAL.tra3) });
     if (ic === 'map' && nyOsedd()) nyTag(c, x + gw - 18, ry - 4);
   });
+  // ateljéguiden (m7): med 60 fjädrar tonas resten ned och Ateljé lyser; guiden går vidare först när spelaren trycker
+  if (!G.modal && G.atGuide !== 2 && !S.seen.atGuide && S.seen.tut && (S.parts.glid | 0) === 0 && S.feathers >= (partCost('glid') ?? 1e9)) {
+    const gx = V.cx + 4, gy = ry - 4, gww = gw + 4, ghh = 46;
+    if (!G.atGuideSeen) { G.atGuideSeen = true; G.st8('guide_atelje_visad'); }
+    dimAround(c, gx, gy, gww, ghh); block();
+    hit(gx, gy, gww, ghh, () => { G.atGuide = 2; G.atTab = 'parts'; G.show('atelier'); G.st8('guide_atelje_1'); });
+    guideFrame(c, gx, gy, gww, ghh);
+    guideBubble(c, ry - 86, L(['You have enough feathers for longer wings! Tap the Workshop.', 'Du har fjädrar nog för längre vingar! Tryck på Ateljé.']), L(['Step {0} of {1}', 'Steg {0} av {1}'], 1, 2), () => { S.seen.atGuide = 1; persist(); G.st8('guide_atelje_hoppa'); });
+    arrowDown(c, gx + gww / 2, ry - 14);
+  }
+}
+// guiden: tona ned allt utom en ruta, en blinkande ram, en pratruta och en pil
+function dimAround(c, x, y, w, h) { rect(c, 0, 0, V.W, y, VEIL); rect(c, 0, y + h, V.W, V.H - y - h, VEIL); rect(c, 0, y, x, h, VEIL); rect(c, x + w, y, V.W - x - w, h, VEIL); }
+function guideFrame(c, x, y, w, h) { const col = Math.floor(G.t * 4) % 2 ? PAL.gold1 : PAL.cream0; rect(c, x - 1, y - 1, w + 2, 2, col); rect(c, x - 1, y + h - 1, w + 2, 2, col); rect(c, x - 1, y, 2, h, col); rect(c, x + w - 1, y, 2, h, col); }
+function arrowDown(c, x, y) { const b = Math.round(Math.sin(G.t * 6) * 2); for (let i = 0; i < 5; i++) { rect(c, x - 5 + i, y + i + b - 1, 11 - i * 2, 1, PAL.ink0); rect(c, x - 4 + i, y + i + b, 9 - i * 2, 1, PAL.red1); } }
+function guideBubble(c, y, msg, step, onSkip) {
+  const x = V.cx + 10, w = V.cw - 20, lines = wrap(msg, w - 12).length, h = lines * LINE + 30;
+  panel(c, x, y - h + 30, w, h, 'cream');
+  para(c, msg, x + 6, y - h + 35, w - 12, { color: PAL.ink1, align: 'c' });
+  text(c, step, x + 8, y + 17, { color: PAL.ink3 });
+  button(c, x + w - 84, y + 13, 76, 14, L(['Skip guide', 'Hoppa över']), onSkip, { kind: 'cream' });
 }
 
 // ett ord som är för brett för sin plats kortas med en punkt (knappetiketter på långa språk)
@@ -189,14 +211,26 @@ export function drawModal(c) {
   modalLift(1);
 }
 export function noModal() { lastModal = null; lastData = null; }
+// klistra in kompisens kod (m12): körs i pointerup, så att webbvyn räknar det som spelarens eget tryck
+export function initPaste(cv) {
+  cv.addEventListener('pointerup', (e) => {
+    const P = G._paste; if (G.modal !== 'friends' || !fr.entering || !P || !navigator.clipboard?.readText) return;
+    const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) * (V.W / r.width), y = (e.clientY - r.top) * (V.H / r.height);
+    if (x < P.x || x >= P.x + P.w || y < P.y || y >= P.y + P.h) return;
+    navigator.clipboard.readText().then((t) => {
+      const m = vanner.kodUrLank(t) || (String(t).match(/(?:^|\D)(\d{3})[\s-]?(\d{3})(?!\d)/) || []).slice(1, 3).join('');
+      if (m && m.length === 6) { fr.code = m; play('klick'); G.st8('kod_klistrad'); } else say1(L(['No code on the clipboard.', 'Ingen kod i urklipp.']));
+    }).catch(() => say1(L(['Could not read the clipboard.', 'Kunde inte läsa urklipp.'])));
+  });
+}
 export const modalFinns = (m) => !!M[m];
 
 M.pause = (c) => {
-  const R = current(), daily = R?.mode === 'daily';
+  const R = current(), daily = R?.mode === 'daily' || R?.mode === 'floor';
   const r = modal(c, 190, daily ? 160 : 128, L(['Paused', 'Paus']), G.close);
   let y = r.y + 6;
   button(c, r.x + 4, y, r.w - 8, 24, L(['Continue', 'Fortsätt']), G.close, { kind: 'red', icon: 'play' }); y += 32;
-  if (daily) { button(c, r.x + 4, y, r.w - 8, 24, L(['Start over', 'Börja om']), () => { G.close(); startDaily(); }, { kind: 'sky', icon: 'restore' }); y += 32; }
+  if (daily) { button(c, r.x + 4, y, r.w - 8, 24, L(['Start over', 'Börja om']), () => { G.close(); if (R.mode === 'floor') startFloor(R.floor0); else startDaily(); }, { kind: 'sky', icon: 'restore' }); y += 32; }
   button(c, r.x + 4, y, r.w - 8, 24, L(['Settings', 'Inställningar']), () => { G.modal = 'settings'; }, { icon: 'settings' }); y += 32;
   button(c, r.x + 4, y, r.w - 8, 24, L(['Back to the tower', 'Tillbaka till tornet']), () => { G.modal = null; G.queue = []; goHome(); }, { kind: 'stone', icon: 'back' });
 };
@@ -206,7 +240,7 @@ M.map = (c) => {
   const r = modal(c, 236, 380, L(['Tower map', 'Tornkartan']), G.close);
   if (nyOsedd()) { S.nySett = NY; persist(); }
   const cp = checkpoint(), top = cp + 3, rowH = 26;
-  const y0 = r.y + para(c, owns('nyckel') ? L(['Your bell key opens every woken floor. Tap one to start there.', 'Din klocknyckel öppnar varje väckt våning. Tryck på en för att börja där.']) : L(['Woken floors glow. You climb on from the last bell you rang.', 'Väckta våningar lyser. Du klättrar vidare från den sista klockan du ringde.']), r.x + 2, r.y, r.w - 4, { color: PAL.ink3, align: 'c' }) * LINE + 4;
+  const y0 = r.y + para(c, owns('nyckel') ? L(['Your bell key opens every woken floor. Tap one to start there.', 'Din klocknyckel öppnar varje väckt våning. Tryck på en för att börja där.']) : L(['Woken floors glow. Tap one to race it for three stars.', 'Väckta våningar lyser. Tryck på en för att klättra den på tid och ta tre stjärnor.']), r.x + 2, r.y, r.w - 4, { color: PAL.ink3, align: 'c' }) * LINE + 4;
   const rows = [];
   for (let f = top; f >= 0; f--) { if ((f + 1) % 10 === 9 || f === top) rows.push({ world: worldIdx(f + 1) }); rows.push({ f }); }
   const H = rows.reduce((s, x) => s + (x.f != null ? rowH : 16), 0);
@@ -215,7 +249,7 @@ M.map = (c) => {
   if (!G.mapScrolled) { G.mapScrolled = true; }
   for (const row of rows) {
     if (row.f == null) {
-      if (yy > y0 - 16 && yy < r.y + r.h) { const W2 = WORLDS[row.world]; rect(c, r.x, yy + 2, r.w - 4, 12, W2.wall); text(c, L(W2.name), r.x + (r.w - 4) / 2, yy + 4, { align: 'c', color: PAL.cream0 }); if (W2.id === 'lantern') { spr(c, 'lykta', r.x + r.w - 40, yy + 2); text(c, `${lanternCount()}/${LANTERNS}`, r.x + r.w - 8, yy + 4, { align: 'r', color: PAL.gold1 }); if (W2.ny === NY) nyTag(c, r.x + 3, yy + 3); } }
+      if (yy > y0 - 16 && yy < r.y + r.h) { const W2 = WORLDS[row.world]; rect(c, r.x, yy + 2, r.w - 4, 12, W2.wall); text(c, L(W2.name), r.x + (r.w - 4) / 2, yy + 4, { align: 'c', color: PAL.cream0 }); if (W2.id === 'lantern' || SAML[W2.id]) { drawItem(c, W2.id, r.x + r.w - 40, yy + 3); text(c, `${W2.id === 'lantern' ? lanternCount() : itemCount(W2.id)}/${LANTERNS}`, r.x + r.w - 8, yy + 4, { align: 'r', color: PAL.gold1 }); } if (W2.ny === NY) nyTag(c, r.x + 3, yy + 3); }
       yy += 16; continue;
     }
     const f = row.f, awake = f <= S.rung, here = f === cp, open = f <= cp;
@@ -225,12 +259,12 @@ M.map = (c) => {
       text(c, L(['Floor {0}', 'Våning {0}'], f + 1), r.x + 24, yy + 3, { color: awake || here ? PAL.ink1 : PAL.st4 });
       text(c, `${fmt(meters(f * FLOOR_H))} m`, r.x + 24, yy + 12, { color: awake || here ? PAL.ink3 : PAL.st3 });
       if (here) text(c, L(['You are here', 'Du är här']), r.x + r.w - 10, yy + 8, { align: 'r', color: PAL.red2 });
-      else if (open) { icon(c, owns('nyckel') ? 'play' : 'key', r.x + r.w - 26, yy + 2); }
+      else if (open) { icon(c, 'play', r.x + r.w - 26, yy + 2); }
       else icon(c, 'lock', r.x + r.w - 26, yy + 2, { alpha: 0.6 });
-      if (open) hit(r.x, yy, r.w - 4, rowH - 3, () => {
-        if (here || owns('nyckel')) { G.close(); startClimb(f); return; }
-        G.modal = 'shop'; G.mdata = { mark: 'nyckel', pitch: L(["The Bell Ringer's Key lets you start from any woken bell, and doubles every feather.", 'Klockringarens nyckel låter dig börja från vilken väckt klocka som helst och dubblar varje fjäder.']) };
-      });
+      // stjärnorna per våning (s2)
+      if (awake) { const st = S.fstars[f] | 0; for (let k = 0; k < 3; k++) text(c, k < st ? '★' : '☆', r.x + r.w - 62 + k * 9, yy + 8, { color: k < st ? PAL.gold2 : PAL.st2 }); }
+      // nyckeln: klättra vidare därifrån. Utan nyckel: stjärnloppet på våningen
+      if (open) hit(r.x, yy, r.w - 4, rowH - 3, () => { G.close(); if (here || owns('nyckel')) startClimb(f); else startFloor(f); });
     }
     yy += rowH;
   }
@@ -278,7 +312,7 @@ M.atelier = (c) => {
   button(c, r.x, r.y + 18, tw, 18, L(['Kite parts', 'Drakdelar']), () => { G.atTab = 'parts'; }, { kind: tab === 'parts' ? 'red' : 'cream', noDeco: true });
   button(c, r.x + tw + 4, r.y + 18, tw, 18, L(['Looks', 'Utseende']), () => { G.atTab = 'look'; }, { kind: tab === 'look' ? 'red' : 'cream', noDeco: true });
   if (tab === 'look') { atelierLooks(c, r); return; }
-  let y = r.y + 42, short = null;
+  let y = r.y + 42, short = null, up = null;
   for (const p of PARTS) {
     const lv = S.parts[p.id] | 0, max = p.cost.length, cost = partCost(p.id), h = 62;
     panel(c, r.x, y, r.w - 2, h, 'cream', false);
@@ -290,25 +324,36 @@ M.atelier = (c) => {
     else {
       const can = S.feathers >= cost;
       if (!can && cost - S.feathers <= 800 && (!short || cost < short.cost)) short = { id: p.id, cost };
-      button(c, r.x + 24, y + h - 24, r.w - 32, 20, L(['Upgrade · {0}', 'Uppgradera · {0}'], fmt(cost)), () => {
-        if (!buyPart(p.id)) return;
+      const doUp = () => {
+        if (!buyPart(p.id)) return false;
         play('del_ny'); G.st8('del_' + p.id + '_' + S.parts[p.id]); G.kiteSpin = G.t; G.buzz('success');
         say1(L(['{0} level {1}!', '{0} nivå {1}!'], L(p.name), S.parts[p.id]));
         if (partCost(p.id) == null) G.onPartFull?.(p.id);
-      }, { kind: can ? 'red' : 'dark', icon: 'feather', disabled: !can, onDisabled: () => say1(L(['Not enough feathers yet. Climb and collect more!', 'Inte tillräckligt med fjädrar än. Klättra och samla fler!'])) });
+        return true;
+      };
+      if (p.id === 'glid') up = { x: r.x + 24, y: y + h - 24, w: r.w - 32, h: 20, fn: doUp, can };
+      button(c, r.x + 24, y + h - 24, r.w - 32, 20, L(['Upgrade · {0}', 'Uppgradera · {0}'], fmt(cost)), doUp, { kind: can ? 'red' : 'dark', icon: 'feather', disabled: !can, onDisabled: () => say1(L(['Not enough feathers yet. Climb and collect more!', 'Inte tillräckligt med fjädrar än. Klättra och samla fler!'])) });
     }
     y += h + 5;
   }
   y += 4;
   if (short) button(c, r.x, Math.min(y, r.y + r.h - 22), r.w, 20, L(['Feather Basket: 800 feathers · {0}', 'Fjäderkorg: 800 fjädrar · {0}'], priceText('fjaderkorg')), () => doBuy('fjaderkorg'), { kind: 'sky', icon: 'basket' });
   if (short && !G.basketSeen) { G.basketSeen = true; G.st8('fjaderkorg_visad'); }
+  // ateljéguiden steg 2 (m7): bara Uppgradera på Längre vingar går att trycka på
+  if (G.atGuide === 2) {
+    if (!up || !up.can) { G.atGuide = 0; S.seen.atGuide = 1; persist(); return; }
+    dimAround(c, up.x - 3, up.y - 4, up.w + 6, up.h + 8); block();
+    hit(up.x - 3, up.y - 4, up.w + 6, up.h + 8, () => { if (up.fn()) { G.atGuide = 0; S.seen.atGuide = 1; persist(); G.st8('guide_atelje_klar'); say1(L(['Longer wings! The kite glides longer now.', 'Längre vingar! Nu glider draken längre.'])); } });
+    guideFrame(c, up.x - 3, up.y - 4, up.w + 6, up.h + 8);
+    guideBubble(c, up.y + 40, L(['Tap Upgrade to buy longer wings.', 'Tryck på Uppgradera för att köpa längre vingar.']), L(['Step {0} of {1}', 'Steg {0} av {1}'], 2, 2), () => { G.atGuide = 0; S.seen.atGuide = 1; persist(); G.st8('guide_atelje_hoppa'); });
+  }
 };
 
 // ateljéns andra flik: drakduken (sex dukar), följeslagarna och lyktsamlingen
 function atelierLooks(c, r) {
   let y = r.y + 42;
   text(c, L(['Kite cloth', 'Drakduken']), r.x + 2, y, { color: PAL.red2 }); y += 11;
-  const ks = Object.keys(LOOKS), per = 3, kw = Math.floor((r.w - 2 - (per - 1) * 4) / per);
+  const ks = Object.keys(LOOKS), per = 4, kw = Math.floor((r.w - 2 - (per - 1) * 4) / per);
   ks.forEach((k, i) => {
     const x = r.x + (i % per) * (kw + 4), yy = y + Math.floor(i / per) * 48, have = hasLook(k), sel = lookOf() === LOOKS[k], Lk = LOOKS[k];
     panel(c, x, yy, kw, 44, sel ? 'brass' : 'cream', false);
@@ -322,7 +367,7 @@ function atelierLooks(c, r) {
       if (k === 'regnbage') { G.modal = 'shop'; G.mdata = { mark: 'silke' }; return; }
       if (k === 'norrsken') { G.modal = 'shop'; G.mdata = { mark: 'norrsken' }; return; }
       if (Lk.cost) { if (buyLook(k)) { play('del_ny'); G.st8('drake_' + k); say1(L(['The {0} is yours!', '{0} är din!'], L(Lk.name))); } else say1(L(['{0} feathers needed.', '{0} fjädrar behövs.'], Lk.cost)); return; }
-      say1(k === 'lykta' ? L(['Find all ten lanterns in the Lantern Loft.', 'Hitta alla tio lyktor i Lyktloftet.']) : L(['Day 7 of the daily gift gives this kite.', 'Dag 7 i dagens gåva ger den här draken.']));
+      say1(Lk.saml ? L(SAML[Lk.saml].how) : k === 'lykta' ? L(['Find all ten lanterns in the Lantern Loft.', 'Hitta alla tio lyktor i Lyktloftet.']) : L(['Day 7 of the daily gift gives this kite.', 'Dag 7 i dagens gåva ger den här draken.']));
     });
   });
   y += Math.ceil(ks.length / per) * 48 + 2;
@@ -342,13 +387,15 @@ function atelierLooks(c, r) {
     });
   });
   y += 46;
-  // lyktsamlingen
-  const n = lanternCount();
+  // samlingarna (s7): en ruta per värld med sak och antal, lyktorna sist. Ett tryck säger var de finns
   panel(c, r.x, y, r.w - 2, 34, 'dark', false);
-  spr(c, 'lykta', r.x + 6, y + 6);
-  text(c, L(['Lantern collection {0}/{1}', 'Lyktsamlingen {0}/{1}'], n, LANTERNS), r.x + 22, y + 5, { color: PAL.gold1 });
-  bar(c, r.x + 22, y + 18, r.w - 30, n / LANTERNS, PAL.gold2);
-  if (n >= LANTERNS) text(c, L(['Complete!', 'Komplett!']), r.x + r.w - 8, y + 5, { align: 'r', color: PAL.grn1 });
+  const ids = [...Object.keys(SAML), 'lantern'], cw = Math.floor((r.w - 6) / ids.length);
+  ids.forEach((id, i) => {
+    const n = id === 'lantern' ? lanternCount() : itemCount(id), x = r.x + 3 + i * cw, done = n >= LANTERNS;
+    drawItem(c, id, x + cw / 2 - 4, y + 5, { alpha: n ? 1 : 0.5 });
+    text(c, `${n}/10`, x + cw / 2, y + 20, { align: 'c', color: done ? PAL.grn1 : PAL.gold1 });
+    hit(x, y, cw, 34, () => say1(id === 'lantern' ? L(['Find all ten lanterns in the Lantern Loft.', 'Hitta alla tio lyktor i Lyktloftet.']) : L(SAML[id].how)));
+  });
 }
 
 // ---------- sviten ----------
@@ -493,6 +540,26 @@ M.dresult = (c, d) => {
   button(c, r.x, y + 30, r.w, 22, L(['Back to the tower', 'Tillbaka till tornet']), () => { G.close(); goHome(); }, { kind: 'stone', icon: 'back' });
 };
 
+// resultatet efter stjärnloppet (s2)
+M.fresult = (c, d) => {
+  const r = modal(c, 220, 214, L(['Floor {0}', 'Våning {0}'], (d.f | 0) + 1), G.close);
+  glow(c, r.x + r.w / 2, r.y + 18, 26, PAL.lamp, 1);
+  text(c, fmtT(d.t || 0), r.x + r.w / 2, r.y + 6, { align: 'c', color: PAL.red2, scale: 2 });
+  for (let i = 0; i < 3; i++) text(c, i < d.stars ? '★' : '☆', r.x + r.w / 2 - 22 + i * 16, r.y + 28, { color: i < d.stars ? PAL.gold2 : PAL.st2, scale: 2 });
+  const [t2, t3] = starTimes(d.f | 0);
+  const nxt = d.stars < 2 ? L(['Two stars under {0}', 'Två stjärnor under {0}'], fmtT(t2)) : d.stars < 3 ? L(['Three stars under {0}', 'Tre stjärnor under {0}'], fmtT(t3)) : L(['All three stars!', 'Alla tre stjärnorna!']);
+  text(c, d.newBest && d.prev != null ? L(['New best time!', 'Ny bästa tid!']) : L(['Best: {0}', 'Bäst: {0}'], fmtT(d.best ?? d.t)), r.x + r.w / 2, r.y + 50, { align: 'c', color: d.newBest && d.prev != null ? PAL.grn3 : PAL.ink3 });
+  text(c, nxt, r.x + r.w / 2, r.y + 62, { align: 'c', color: PAL.ink1 });
+  const bw = (r.w - 6) / 2; let y = r.y + 78;
+  button(c, r.x, y, bw, 24, L(['Again', 'Igen']), () => { G.close(); startFloor(d.f | 0); }, { kind: 'red', icon: 'restore' });
+  button(c, r.x + bw + 6, y, bw, 24, L(['Tower map', 'Tornkartan']), () => { G.modal = 'map'; G.mdata = null; }, { kind: 'stone', icon: 'map' });
+  y += 32;
+  if (!owns('nyckel')) {
+    para(c, L(["With the Bell Ringer's Key you climb on from here instead.", 'Med Klockringarens nyckel klättrar du vidare härifrån i stället.']), r.x + 2, y, r.w - 4, { color: PAL.ink3, align: 'c' });
+    button(c, r.x + 20, r.y + r.h - 24, r.w - 40, 22, productName('nyckel'), () => { G.modal = 'shop'; G.mdata = { mark: 'nyckel' }; G.st8('nyckel_fran_stjarna'); }, { kind: 'brass', icon: 'key' });
+  }
+};
+
 // ---------- butiken ----------
 const PTEXT = {
   nyckel: { name: ["Bell Ringer's Key", 'Klockringarens nyckel'], what: ['Start from any woken bell on the tower map, and get double feathers forever.', 'Börja från vilken väckt klocka som helst på tornkartan, och få dubbla fjädrar för alltid.'] },
@@ -572,7 +639,11 @@ M.friends = (c) => {
         } else if (fr.code.length < 6) fr.code += k;
       }, { kind: k === 'OK' ? (fr.code.length === 6 ? 'red' : 'dark') : 'cream', noDeco: true });
     });
-    button(c, r.x + 40, y + 40 + 4 * (kh + 4) + 2, r.w - 80, 20, L(['Cancel', 'Avbryt']), () => { fr.entering = false; fr.code = ''; }, { kind: 'stone' });
+    // klistra in (m12): urklippet läses i själva trycket (initPaste), som iPhone kräver
+    const py = y + 40 + 4 * (kh + 4) + 2, hw = (r.w - 6) / 2;
+    G._paste = { x: r.x, y: py - 4, w: hw, h: 26 };
+    button(c, r.x, py, hw, 20, L(['Paste', 'Klistra in']), () => { if (!navigator.clipboard?.readText) say1(L(['Could not read the clipboard.', 'Kunde inte läsa urklipp.'])); }, { kind: 'sky', icon: 'friends' });
+    button(c, r.x + hw + 6, py, hw, 20, L(['Cancel', 'Avbryt']), () => { fr.entering = false; fr.code = ''; }, { kind: 'stone' });
     return;
   }
   button(c, r.x, y, r.w, 22, L(['Add a friend with a code', 'Lägg till kompis med kod']), () => { fr.entering = true; fr.code = ''; }, { kind: 'green', icon: 'friends' });

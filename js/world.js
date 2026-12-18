@@ -52,7 +52,9 @@ function genFloor(seed, f, daily) {
   const D = difficulty(f, daily);
   const floor1 = f + 1, wIdx = Math.floor(floor1 / 10) % WORLDS.length, kind = KIND[wIdx];
   const y0 = f * FLOOR_H, top = y0 + FLOOR_H;
-  const F = { f, y0, top, world: wIdx, kind, ledges: [], crows: [], gears: [], bats: [], winds: [], feathers: [], spikesN: 0, folk: null, lantern: null };
+  const F = { f, y0, top, world: wIdx, kind, ledges: [], crows: [], gears: [], bats: [], winds: [], feathers: [], spikesN: 0, folk: null, lantern: null, item: null,
+    // stormvåningen (s5): sista våningen i varje värld, där stormen stiger underifrån. Inte i dagens torn
+    storm: !daily && floor1 % 10 === 9 };
   const LYKT = wIdx === 4;             // Lyktloftet (1.1): fladdermöss, lyktgången och en lykta att samla per våning
   // golvet (förra våningens klockavsats) – hela bredden
   F.ledges.push({ x: 0, y: y0, w: PW, kind, base: true });
@@ -166,6 +168,13 @@ function genFloor(seed, f, daily) {
     const ls = F.ledges.filter((l) => !l.base && !l.mv && l.y > y0 + 100);
     const l = ls.length ? ls[Math.floor(r() * ls.length)] : F.ledges[F.ledges.length - 1];
     F.lantern = { x: Math.round(l.x + l.w / 2), y: l.y + 16, i: f % 10 };
+  }
+  // samlingarna (s7): en sak att hitta per våning i de fyra första världarna, som lyktorna. Dras sist ur fröet,
+  // så att tornet ser ut precis som förut
+  if (!LYKT && !daily && WORLDS[wIdx]?.saml) {
+    const ls = F.ledges.filter((l) => !l.base && !l.mv && l.y > y0 + 100);
+    const l = ls.length ? ls[Math.floor(r() * ls.length)] : F.ledges[F.ledges.length - 1];
+    F.item = { x: Math.round(l.x + l.w / 2), y: l.y + 16, i: f % 10, w: WORLDS[wIdx].id };
   }
   return F;
 }

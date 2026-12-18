@@ -6,6 +6,7 @@ import { FLOOR_H } from './data.js';
 export const K = {
   RUN: 56, GLIDE_RUN: 74, GRAV: 640, JUMP: 310, JUMP2: 285, GLIDE_FALL: 34, WIND_ACC: 1500, WIND_MAX: 230,
   W: 8, H: 11,                       // Wrens kropp (fötterna i x,y)
+  STORM_V: 18, STORM_START: 90,      // stormvåningen (s5): stormen stiger 18 px/s och börjar 90 px under golvet
 };
 // kite = { glide: 0..5, dubbel: 0|1, magnet: 0..3, silk: bool }
 export const glideTime = (k) => (1.0 + 0.3 * (k.glide || 0)) * (k.silk ? 1.3 : 1);
@@ -78,6 +79,13 @@ export function step(W, inp, dt) {
   }
   W.best = Math.max(W.best, W.y);
   W.top = Math.max(W.top, Math.floor((W.y + 1) / FLOOR_H));
+  // stormvåningen (s5): stormen stiger från golvet medan Wren är på våningen och tar henne om den hinner ikapp
+  const sf = Math.floor(W.y / FLOOR_H), SF = W.T.floor(sf);
+  if (SF?.storm) {
+    if (W.stormF !== sf) { W.stormF = sf; W.stormY = SF.y0 - K.STORM_START; ev.push({ t: 'storm' }); }
+    else W.stormY = Math.min(SF.top - 20, W.stormY + K.STORM_V * dt);
+    if (W.y < W.stormY) { hit(W, 'storm', ev); return ev; }
+  } else if (W.stormF != null && sf > W.stormF) { W.stormF = null; W.stormY = null; }
   // faror: kråkor och kugghjul
   const cx = W.x, cy = W.y + K.H / 2;
   for (const F of floors) {
@@ -89,6 +97,8 @@ export function step(W, inp, dt) {
   for (const F of floors) {
     const L = F.lantern, key = 'L' + F.f;
     if (L && !W.got.has(key) && (L.x - cx) ** 2 + (L.y - cy) ** 2 < 12 * 12) { W.got.add(key); ev.push({ t: 'lykta', i: L.i, x: L.x, y: L.y }); }
+    const I = F.item, ik = 'I' + F.f;
+    if (I && !W.got.has(ik) && (I.x - cx) ** 2 + (I.y - cy) ** 2 < 12 * 12) { W.got.add(ik); ev.push({ t: 'samla', w: I.w, i: I.i, x: I.x, y: I.y }); }
   }
   // fjädrar (magneten gör räckvidden större)
   const R = 9 + magnetR(W.kite);

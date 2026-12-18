@@ -18,7 +18,7 @@ await pg.route('**/stats.8bitcat.io/**', (r) => r.fulfill({ status: 204, body: '
 // en spelare som kommit en bit: våning 14, sviten 5 dagar, ett erbjudande som väntar
 await pg.addInitScript(() => {
   const d = (n) => { const x = new Date(); x.setDate(x.getDate() - n); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
-  if (!localStorage.getItem('kitebell.save')) localStorage.setItem('kitebell.save', JSON.stringify({ v: 1, feathers: 420, rung: 12, best: 700, seen: { tut: 1, first: 1, ny11: 1 }, sessions: 4, streak: { n: 5, last: d(1), best: 5, freeze: '' }, gift: { i: 2, last: d(1) }, offers: [{ k: 'startpaket', t: Date.now(), until: Date.now() + 72 * 3600e3 }] }));
+  if (!localStorage.getItem('kitebell.save')) localStorage.setItem('kitebell.save', JSON.stringify({ v: 1, feathers: 420, rung: 12, best: 700, seen: { tut: 1, first: 1, ny11: 1, atGuide: 1 }, sessions: 4, streak: { n: 5, last: d(1), best: 5, freeze: '' }, gift: { i: 2, last: d(1) }, offers: [{ k: 'startpaket', t: Date.now(), until: Date.now() + 72 * 3600e3 }] }));
   localStorage.setItem('kitebell.notis', JSON.stringify({ asked: true }));
 });
 await pg.goto(`http://127.0.0.1:${PORT}/?lang=${lang}&notch&prov`);
@@ -79,6 +79,45 @@ await shot('07-aterstart');
 check('återstarten glider ned (inte hårt klipp)', r2.dead == null && (r2.soft != null || r2.ground));
 await pg.waitForTimeout(1200); const r3 = await R();
 check('Wren landar vid klockan', r3.ground && r3.dead == null);
+
+// 6. stormvåningen (våning 9): stormen börjar stiga när Wren kommer in på våningen
+await kb(() => { window.__kb.G.modal = null; window.__kb.startClimb(8); }); await pg.waitForTimeout(2500);
+const st = await kb(() => window.__kb.current().W.stormY);
+await shot('08-storm');
+check('stormen stiger på våning 9', st != null);
+
+// 7. stjärnloppet: våning 3 på tid, klockan avslutar och resultatrutan visas
+await kb(() => { window.__kb.G.modal = null; window.__kb.startFloor(2); }); await pg.waitForTimeout(1500);
+await shot('09-stjarnlopp');
+await kb(() => { const R = window.__kb.current(); R.W.ground = null; R.W.y = 3 * 480 + 6; R.W.vy = -10; });
+await pg.waitForTimeout(1500);
+await shot('10-stjarnresultat');
+check('resultatrutan efter stjärnloppet', await kb(() => window.__kb.G.modal === 'fresult' && window.__kb.S.fstars[2] >= 1));
+
+// 8. samlingen: ta murgrönsbladet på våning 2
+await kb(() => { window.__kb.G.modal = null; window.__kb.G.queue = []; window.__kb.startClimb(1); }); await pg.waitForTimeout(400);
+await kb(() => { const R = window.__kb.current(), I = window.__kb.MAIN.floor(1).item; R.W.ground = null; R.W.x = I.x; R.W.y = I.y - 5; R.W.vy = 0; });
+await pg.waitForTimeout(300);
+await shot('11-samla');
+check('murgrönsbladet togs', await kb(() => Object.keys(window.__kb.S.saml.ivy || {}).length === 1));
+
+// 9. vindkedjan: räknaren vid Wren
+await kb(() => { const R = window.__kb.current(); R.chain = 5; R.W.ground = null; R.W.vy = 120; }); await pg.waitForTimeout(120);
+await shot('12-vindkedja');
+
+// 10. rekordlinjen i dagens torn
+await kb(() => { const k = window.__kb; k.S.daily[k.today()] = { done: true, best: 22, stars: 0, tries: 1 }; k.G.modal = null; k.startDaily(); }); await pg.waitForTimeout(800);
+await shot('13-rekordlinje');
+
+// 11. ateljéguiden: Ateljé lyser, sedan Uppgradera
+await kb(() => { const k = window.__kb; k.S.seen.atGuide = 0; k.S.parts.glid = 0; k.S.feathers = 200; k.G.modal = null; k.G.queue = []; k.goHome(); }); await pg.waitForTimeout(500);
+await shot('14-atelje-guide-1');
+await tapHit('(hs) => hs[0]');
+check('guiden öppnar ateljén', await kb(() => window.__kb.G.modal === 'atelier' && window.__kb.G.atGuide === 2));
+await pg.waitForTimeout(300); await shot('15-atelje-guide-2');
+await tapHit('(hs) => hs[0]');
+check('guiden köper längre vingar', await kb(() => window.__kb.S.parts.glid === 1 && window.__kb.S.seen.atGuide === 1));
+await kb(() => { const k = window.__kb; k.G.atTab = 'look'; }); await pg.waitForTimeout(300); await shot('16-atelje-utseende');
 
 console.log(ok.join('\n'));
 console.log(fel.length ? fel.join('\n') : 'inga fel');

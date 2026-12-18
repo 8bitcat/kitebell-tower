@@ -3,13 +3,15 @@
 import { V, PAL, rect, spr, disc, glow, sky, wind, mix, rnd, icon, panel, shadow, selout, lighten, darken, SHADE, line, pennant } from './gfx.js';
 import { text, textW, para, LINE } from './font.js';
 import { hit, iconButton, button, pointer, onButton } from './ui.js';
-import { G, say, moveBubble, drawBubble } from './app.js';
+import { G, say, say1, moveBubble, drawBubble } from './app.js';
 import { L } from './i18n.js';
 import { play, music, ambience, loopOn, loopOff } from './sound.js';
 import { PW, makeTower, ledgeX, crowPos, gearPos, batPos } from './world.js';
 import { newWren, step, glideTime, magnetR, K } from './sim.js';
-import { FLOOR_H, WORLDS, FOLK, HELLO, worldOf, LANTERNS } from './data.js';
-import { S, persist, kite, lookOf, featherMul, meters, checkpoint, questAdd, today, takeLantern, lanternCount, petOf } from './state.js';
+import { FLOOR_H, WORLDS, FOLK, HELLO, worldOf, LANTERNS, PX_PER_M, SAML } from './data.js';
+import { S, persist, kite, lookOf, featherMul, meters, checkpoint, questAdd, today, takeLantern, lanternCount, petOf, takeItem, itemCount, floorTime, starTimes } from './state.js';
+import { drawItem } from './items.js';
+import { vanner } from './vanner.js';
 import { dailyTower, starsFor } from './daily.js';
 
 export const MAIN = makeTower('kitebell');
@@ -23,6 +25,12 @@ export function startClimb(floor = checkpoint()) {
   G.go('climb');
   G.st8('klattra');
 }
+// stjärnloppet (s2): en väckt våning på tid, från golvet till klockan. Tre stjärnor för en snabb klättring
+export function startFloor(f) {
+  R = newRun('floor', MAIN, f);
+  G.go('climb');
+  G.st8('stjarna_start');
+}
 export function startDaily() {
   const d = dailyTower(today());
   R = newRun('daily', d.T, 0); R.day = d;
@@ -32,7 +40,7 @@ export function startDaily() {
 function newRun(mode, T, floor) {
   const W = newWren(T, floor, kite());
   const run = { mode, T, W, floor0: floor, cp: floor, cam: Math.max(-26, W.y - 60), t: 0, feathers: 0, bells: 0, deadT: null, parts: [], wake: null, flash: 0, shake: 0, press: false, glideOn: false, tut: null, fallsHere: 0, startY: W.y,
-    fly: [], pop: -9, banner: null, landT: -9, respawnT: null, softUntil: 0, softBase: null };
+    fly: [], pop: -9, banner: null, landT: -9, respawnT: null, softUntil: 0, softBase: null, fT0: 0, fIdx: floor, chain: 0 };
   setMusicFor(run, floor);
   ambience('amb_torn');
   if (mode === 'main' && !S.seen.tut && floor === 0) run.tut = 'hopp';
@@ -55,7 +63,7 @@ export function initClimbInput(cv) {
 // ---------- uppdatering ----------
 const H = 1 / 120;
 export function updateClimb(dt) {
-  if (!R || G.modal) { if (R) loopOff(); return; }
+  if (!R || G.modal || R.done) { if (R) loopOff(); return; }
   R.t += dt;
   const W = R.W;
   if (R.deadT != null) {
@@ -94,11 +102,26 @@ function onEvent(e) {
   else if (e.t === 'dubbelhopp') { play('dubbelhopp', 0.8); puff(W.x, W.y + 4, 6, lookOf().a); }
   else if (e.t === 'landa') {
     if (R.t - (R.lastLand || 0) > 0.15) { play('landa', 0.4); dust(W.x, W.y); R.landT = R.t; }   // a5: damm och en liten studs
-    R.lastLand = R.t;
+    R.lastLand = R.t; R.chain = 0;
   }
   else if (e.t === 'vind') { play('vind', 0.6); questAdd('vind', 1); }
+  else if (e.t === 'storm') { play('vind', 0.9, 0.7); R.flash = 0.9; R.banner = { txt: L(['The storm is rising! Climb!', 'Stormen stiger! Klättra!']), t0: R.t, storm: true }; G.st8('storm_' + (Math.floor(W.y / FLOOR_H) + 1)); }
+  else if (e.t === 'samla') {
+    // samlingarna (s7): murgrönsblad, molntussar, kugghjul och skifferbitar
+    if (R.mode === 'daily') return;
+    const res = takeItem(e.w, e.i);
+    if (!res) return;
+    play('lykta', 0.8, 1.15); puff(e.x, e.y, 8, PAL.gold1);
+    R.parts.push({ x: e.x, y: e.y + 6, vx: 0, vy: 24, life: 1.4, t: 0, kind: 'text', txt: `${L(SAML[e.w].name)} ${itemCount(e.w)}/10` });
+    G.st8('samla_' + e.w);
+    if (res === 2) G.onCollection?.(e.w);
+  }
   else if (e.t === 'fjader') {
-    const n = featherMul(); R.feathers += n; S.feathers += n; S.tot.feathers += n; questAdd('fjadrar', n);
+    // vindkedjan (s3): fjädrar i följd utan att landa ger ×2 från den fjärde och ×3 från den sjunde
+    if (!W.ground) R.chain++;
+    const mul = R.chain >= 7 ? 3 : R.chain >= 4 ? 2 : 1;
+    if (mul > 1 && !S.seen.kedja) { S.seen.kedja = 1; say1(L(['Wind chain! Feathers in a row without landing count double.', 'Vindkedja! Fjädrar i följd utan att landa räknas dubbelt.'])); G.st8('vindkedja'); }
+    const n = featherMul() * mul; R.feathers += n; S.feathers += n; S.tot.feathers += n; questAdd('fjadrar', n);
     play('fjader', 0.6, 0.95 + Math.min(0.3, (R.combo = (R.t - (R.lastF || 0) < 0.6 ? (R.combo || 0) + 1 : 0)) * 0.05)); R.lastF = R.t;
     R.parts.push({ x: e.x, y: e.y, vx: 0, vy: 30, life: 0.6, t: 0, kind: 'plus', txt: '+' + n });
     // fjädern flyger upp till räknaren (m3, a7), som studsar när den kommer fram
@@ -106,7 +129,7 @@ function onEvent(e) {
     if (R.tut === 'fjader' && R.tutF == null) R.tutF = R.t;
     if (S.tot.feathers % 20 === 0) persist();
   } else if (e.t === 'lykta') {
-    if (R.mode !== 'main') return;
+    if (R.mode === 'daily') return;
     const res = takeLantern(e.i);
     if (!res) return;
     play('lykta'); R.flash = 0.2; puff(e.x, e.y, 10, PAL.gold1);
@@ -114,19 +137,32 @@ function onEvent(e) {
     G.onLantern?.(res === 2);
   } else if (e.t === 'klocka') onBell(e.floor);
   else if (e.t === 'traff') {
-    R.deadT = R.t; R.shake = 1; R.flash = 0.85; play(e.by === 'kra' ? 'kra' : e.by === 'kugge' ? 'kugge' : e.by === 'fladder' ? 'fladder' : 'fel'); setTimeout(() => play('fall', 0.7), 150 + HANG * 1000);
+    R.deadT = R.t; R.shake = 1; R.flash = 0.85; R.chain = 0; play(e.by === 'kra' ? 'kra' : e.by === 'kugge' ? 'kugge' : e.by === 'fladder' ? 'fladder' : e.by === 'storm' ? 'vind' : 'fel'); setTimeout(() => play('fall', 0.7), 150 + HANG * 1000);
     W.vy = 180; loopOff(); G.buzz('heavy');
-    R.parts.push({ x: W.x, y: W.y + 18, vx: 0, vy: 16, life: 1.2, t: 0, kind: 'text', scale: 2, txt: e.by === 'kra' ? 'KRA!' : e.by === 'kugge' ? 'KLONK!' : e.by === 'fladder' ? 'PIP!' : 'AJ!' });
+    R.parts.push({ x: W.x, y: W.y + 18, vx: 0, vy: 16, life: 1.2, t: 0, kind: 'text', scale: 2, txt: e.by === 'kra' ? 'KRA!' : e.by === 'kugge' ? 'KLONK!' : e.by === 'fladder' ? 'PIP!' : e.by === 'storm' ? 'WHOOSH!' : 'AJ!' });
     persist();
   }
 }
+const fmtT = (t) => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0')}`;
+export { fmtT };
 function onBell(k) {
+  // stjärnloppet (s2): klockan avslutar loppet
+  if (R.mode === 'floor') {
+    if (k !== R.floor0 || R.done) return;
+    const t = Math.max(0, R.t - R.fT0), res = floorTime(k, t);
+    play('klocka'); wakeFx(k); G.buzz('heavy'); R.done = true;
+    setTimeout(() => G.onFloorDone?.({ f: k, t, ...res }), 700);
+    return;
+  }
   if (R.mode === 'daily') {
     R.bells++; play('klocka', 0.6); wakeFx(k);
     if (R.bells === 1) questAdd('klockor', 1);
     return;
   }
   R.cp = Math.max(R.cp, k + 1);
+  // tiden på våningen ger stjärnor även i den vanliga klättringen (s2)
+  if (R.fIdx === k && R.t > R.fT0) { const t = R.t - R.fT0, res = floorTime(k, t); R.parts.push({ x: PW / 2, y: (k + 1) * FLOOR_H + 44, vx: 0, vy: 8, life: 2, t: 0, kind: 'text', txt: '★'.repeat(res.stars) + '☆'.repeat(3 - res.stars) + ' ' + fmtT(t) }); }
+  R.fT0 = R.t; R.fIdx = k + 1;
   // en vimpel glider in med nästa våning och världen (a8)
   R.banner = { txt: L(['Floor {0} · {1}', 'Våning {0} · {1}'], k + 2, L(worldOf(k + 2).name)), t0: R.t };
   G.buzz('heavy');
@@ -158,7 +194,8 @@ function afterFall() {
   const f = Math.floor(W.best / FLOOR_H);
   S.falls++; S.fallsAt[f] = (S.fallsAt[f] || 0) + 1; persist();
   G.onFall?.(f, S.fallsAt[f]);
-  const cp = R.cp;
+  const cp = R.mode === 'floor' ? R.floor0 : R.cp;
+  R.fT0 = R.t + 0.9; R.fIdx = cp; R.chain = 0;
   // a1: kameran åker ned till klockan på ett halvt sekund och Wren glider ned och landar med draken (förut ett hårt klipp)
   R.W = newWren(R.T, cp, kite()); R.deadT = null; R.startY = R.W.y;
   R.softBase = R.W.y; R.W.y += 26; R.W.ground = null; R.W.jumps = 1; R.softUntil = R.t + 0.9; R.respawnT = R.t;
@@ -193,7 +230,7 @@ export function skipTutorial() { if (R) R.tut = null; S.seen.tut = 1; persist();
 const ox = () => Math.round((V.W - PW) / 2);
 const base = () => V.H - V.bot - 34;                       // skärmens y för kamerans nedre kant
 const sy0 = (y) => Math.round(base() - (y - R.cam));        // världens y → skärmens y
-const woke = (f) => (R.mode === 'main' ? f <= S.rung : (R.wake && f <= R.wake.floor) || false);
+const woke = (f) => (R.mode !== 'daily' ? f <= S.rung : (R.wake && f <= R.wake.floor) || false);
 
 export function drawClimb(c) {
   if (!R) return;
@@ -211,6 +248,8 @@ export function drawClimb(c) {
   if (g0 < V.H) grass(c, g0);
   for (let f = f0; f <= f1; f++) drawWall(c, f, X);
   for (let f = f0; f <= f1; f++) drawFloor(c, f, X);
+  if (R.mode === 'daily') recordLines(c, X);
+  drawStorm(c, X);
   drawWren(c, X);
   // partiklar
   for (const p of R.parts) {
@@ -353,8 +392,13 @@ function drawFloor(c, f, X) {
   for (const cr of F.crows) { const p = crowPos(cr, t); const sx = X + p.x - 6, sy = sy0(p.y) - 5; if (sy > -12 && sy < V.H) spr(c, 'crow', sx, sy, { f: Math.floor(G.t * 6 + cr.ph) % 2, flip: p.dir < 0 }); }
   // fladdermöss (1.1)
   for (const b of F.bats || []) { const p = batPos(b, t); const sx = X + p.x - 6, sy = sy0(p.y) - 4; if (sy > -12 && sy < V.H) spr(c, 'bat', sx, sy, { f: Math.floor(G.t * 8 + b.ph) % 2, flip: p.dir < 0 }); }
+  // samlingens sak (s7): glimmar tills den är tagen
+  if (F.item && R.mode !== 'daily' && !S.saml[F.item.w]?.[F.item.i] && !W.got.has('I' + F.f)) {
+    const ix = X + F.item.x, iy = sy0(F.item.y) - 5 + Math.round(Math.sin(G.t * 2.5) * 1.5);
+    if (iy > -20 && iy < V.H + 10) { glow(c, ix, iy + 4, 12, PAL.lamp, 0.6 + Math.sin(G.t * 4) * 0.2); drawItem(c, F.item.w, ix - 4, iy); if (Math.floor(G.t * 3 + F.f) % 5 === 0) rect(c, ix + 3, iy - 2, 1, 1, PAL.cream0); }
+  }
   // lyktan att samla (1.1): lyser tills den är tagen
-  if (F.lantern && R.mode === 'main' && !S.lyktor[F.lantern.i] && !W.got.has('L' + F.f)) {
+  if (F.lantern && R.mode !== 'daily' && !S.lyktor[F.lantern.i] && !W.got.has('L' + F.f)) {
     const lx = X + F.lantern.x, ly = sy0(F.lantern.y) - 6 + Math.round(Math.sin(G.t * 2.5) * 1.5);
     if (ly > -20 && ly < V.H + 10) { glow(c, lx, ly + 6, 16, PAL.lamp, 0.9 + Math.sin(G.t * 4) * 0.2); spr(c, 'lykta', lx - 4, ly); }
   }
@@ -396,6 +440,28 @@ function drawLedge(c, F, l, lx, ly) {
     }
   }
 }
+// rekordlinjerna i dagens torn (m11): streckade linjer där jag och kompisarna nått i dag
+function recordLines(c, X) {
+  const rec = S.daily[today()], lines = [];
+  if (rec?.best) lines.push({ m: rec.best, namn: L(['Best today', 'Bäst i dag']), col: PAL.red1 });
+  for (const f of (vanner.cachad?.()?.vanner || []).slice(0, 6)) if (f.idag?.tips) lines.push({ m: f.idag.tips | 0, namn: f.namn || '?', col: PAL.sky1 || '#3d6cb8' });
+  for (const ln of lines) {
+    const y = sy0(R.startY + ln.m * PX_PER_M);
+    if (y < V.top + 30 || y > V.H - V.bot - 10) continue;
+    for (let x = 0; x < PW; x += 6) rect(c, X + x, y, 3, 1, ln.col);
+    const t = `${ln.namn} ${ln.m} m`, tw = textW(t) + 6;
+    rect(c, X + PW - tw - 2, y - 10, tw, 10, ln.col); text(c, t, X + PW - tw + 1, y - 8, { color: PAL.cream0 });
+  }
+}
+// stormen (s5): ett mörkt moln med blixtar som stiger underifrån på stormvåningen
+function drawStorm(c, X) {
+  const W = R.W; if (W.stormY == null) return;
+  const y = sy0(W.stormY); if (y > V.H) return;
+  const top = Math.max(-4, y);
+  c.save(); c.globalAlpha = 0.82; rect(c, 0, top + 4, V.W, V.H - top, '#2e2440'); c.restore();
+  for (let x = 0; x < V.W; x += 6) { const h = 3 + Math.round((Math.sin(G.t * 3 + x * 0.3) + 1) * 2); rect(c, x, top + 4 - h, 6, h, '#4e3a5c'); rect(c, x + 1, top + 4 - h, 3, 1, '#6a5a7c'); }
+  if (Math.floor(G.t * 7) % 9 === 0) { let lx = X + Math.round(rnd(Math.floor(G.t * 7)) * PW); for (let k = 0; k < 6; k++) { rect(c, lx, top + 8 + k * 6, 2, 6, PAL.cream0); lx += k % 2 ? 3 : -3; } }
+}
 // kugghjul: skiva + tänder som roterar
 function drawGear(c, x, y, r, a) {
   if (y < -20 || y > V.H + 20) return;
@@ -430,6 +496,8 @@ function drawWren(c, X) {
   // följeslagaren (1.1) flyger lite bakom och ovanför
   const pet = petOf();
   if (pet && R.deadT == null) { R.petX = R.petX == null ? x : R.petX + (x - W.dir * 16 - R.petX) * 0.08; R.petY = R.petY == null ? y : R.petY + (y - 30 - R.petY) * 0.1; spr(c, pet, Math.round(R.petX) - 4, Math.round(R.petY + Math.sin(G.t * 5) * 2), { f: Math.floor(G.t * 7) % 2, flip }); }
+  // vindkedjan (s3): räknaren vid Wren medan fjädrarna kommer i följd
+  if (R.chain >= 2 && !W.ground && R.deadT == null) { const mul = R.chain >= 7 ? 3 : R.chain >= 4 ? 2 : 1; text(c, mul > 1 ? `${R.chain} ×${mul}` : String(R.chain), x + 10, y - 26, { color: mul === 3 ? PAL.red1 : mul === 2 ? PAL.gold1 : PAL.cream0, outline: PAL.ink0 }); }
   // glidkraften: en liten mätare ovanför när hon glider
   if (W.gliding || (!W.ground && W.stam < glideTime(W.kite) - 0.01)) {
     const fr = W.stam / glideTime(W.kite), bw = 18;
@@ -442,15 +510,23 @@ function drawHud(c) {
   const W = R.W, y = V.top + 4, x = V.cx + 4, w = V.cw - 8;
   panel(c, x, y, w, 23, 'cream');
   const fl = Math.floor(W.y / FLOOR_H) + 1, m = R.mode === 'daily' ? meters(W.best - R.startY) : meters(W.y);
-  if (R.mode === 'daily') text(c, L(["TODAY'S TOWER #{0}", 'DAGENS TORN #{0}'], R.day.n), x + 6, y + 3, { color: PAL.red2 });
+  if (R.mode === 'floor') {
+    // stjärnloppet: våningen, tiden och vilka stjärnor som fortfarande går att få
+    const t = Math.max(0, R.t - R.fT0), [t2, t3] = starTimes(R.floor0), st = t <= t3 ? 3 : t <= t2 ? 2 : 1;
+    text(c, L(['FLOOR {0}', 'VÅNING {0}'], R.floor0 + 1), x + 6, y + 3, { color: PAL.red2 });
+    text(c, fmtT(t), x + 6, y + 12, { color: PAL.ink1 });
+    for (let i = 0; i < 3; i++) text(c, i < st ? '★' : '☆', x + 44 + i * 9, y + 12, { color: i < st ? PAL.gold2 : PAL.st2 });
+  } else if (R.mode === 'daily') text(c, L(["TODAY'S TOWER #{0}", 'DAGENS TORN #{0}'], R.day.n), x + 6, y + 3, { color: PAL.red2 });
   else text(c, L(['FLOOR {0}', 'VÅNING {0}'], fl), x + 6, y + 3, { color: PAL.red2 });
-  text(c, fmtM(m) + ' m', x + 6, y + 12, { color: PAL.ink1 });
+  if (R.mode !== 'floor') text(c, fmtM(m) + ' m', x + 6, y + 12, { color: PAL.ink1 });
   // räknaren visar fjädrarna när de har flugit fram, och studsar då (a7)
   const pend = R.fly.reduce((n, f) => n + f.n, 0), popd = R.t - R.pop < 0.14 ? 1 : 0;
   icon(c, 'feather', x + w - 82, y + 3 - popd);
   text(c, String((R.mode === 'daily' ? R.feathers : S.feathers) - pend), x + w - 64, y + 8 - popd, { color: popd ? PAL.red2 : PAL.ink1 });
   iconButton(c, x + w - 24, y + 1, 'pause', () => G.show('pause'), { size: 20, kind: 'stone' });
-  if (R.mode === 'main' && WORLDS[Math.floor(Math.floor(W.y / FLOOR_H + 1) / 10) % WORLDS.length].id === 'lantern') { panel(c, x + w - 82, y + 25, 58, 14, 'cream', false); spr(c, 'lykta', x + w - 78, y + 26); text(c, `${lanternCount()}/${LANTERNS}`, x + w - 64, y + 28, { color: PAL.ink1 }); }
+  // samlingen i världen man är i: lyktorna i Lyktloftet, annars världens tio saker (s7)
+  const wid = WORLDS[Math.floor(Math.floor(W.y / FLOOR_H + 1) / 10) % WORLDS.length].id;
+  if (R.mode !== 'daily' && (wid === 'lantern' || SAML[wid])) { panel(c, x + w - 82, y + 25, 58, 14, 'cream', false); drawItem(c, wid, x + w - 78, y + 27); text(c, `${wid === 'lantern' ? lanternCount() : itemCount(wid)}/${LANTERNS}`, x + w - 64, y + 28, { color: PAL.ink1 }); }
   // fjädrarna på väg till räknaren
   for (const f of R.fly) {
     const u = f.t / FLY, e = u * u * (3 - 2 * u), tx = x + w - 79, ty = y + 4;
@@ -460,7 +536,7 @@ function drawHud(c) {
   if (R.banner) {
     const a = R.t - R.banner.t0;
     if (a > 2.4) R.banner = null;
-    else { const inn = Math.min(1, a / 0.25), out = Math.max(0, (a - 2.1) / 0.3), sl = (1 - inn) * (1 - inn) * V.W - out * out * V.W; pennant(c, Math.round(V.W / 2 + sl), y + 40, R.banner.txt); }
+    else { const inn = Math.min(1, a / 0.25), out = Math.max(0, (a - 2.1) / 0.3), sl = (1 - inn) * (1 - inn) * V.W - out * out * V.W; pennant(c, Math.round(V.W / 2 + sl), y + 40, R.banner.txt, R.banner.storm ? '#52307c' : undefined); }
   }
   // guiden på första våningen: fyra steg, «1 av 4», hoppa över (u2, m2, m3)
   if (R.tut && R.deadT == null) {
