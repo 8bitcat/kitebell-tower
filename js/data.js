@@ -12,8 +12,9 @@ export const WORLDS = [
 ];
 export const FLOOR_H = 480;        // en våning i pixlar (8 px = 1 meter, alltså 60 m per våning)
 export const PX_PER_M = 8;
-export const worldOf = (floor1) => WORLDS[Math.floor(floor1 / 10) % WORLDS.length];
-export const worldIdx = (floor1) => Math.floor(floor1 / 10) % WORLDS.length;
+// under våning 1 (Wren tumlar ned efter en träff) räknas som första världen, annars blev indexet negativt (18 dec)
+export const worldOf = (floor1) => WORLDS[Math.floor(Math.max(0, floor1) / 10) % WORLDS.length];
+export const worldIdx = (floor1) => Math.floor(Math.max(0, floor1) / 10) % WORLDS.length;
 export const lapOf = (floor1) => Math.floor(floor1 / (10 * WORLDS.length));
 export const NY = '1.1';          // versionen med det senaste nya innehållet («Nytt»-märket)
 export const LANTERNS = 10;       // lyktorna i Lyktloftet (en per våning)

@@ -313,5 +313,6 @@ export default {
     "Climb": "Klatre",
     "Leaderboard": "Toppliste",
     "Weekly tower": "Ukens tårn",
+    "The see-through Wren is your best run. Race it!": "Den gjennomsiktige Wren er ditt beste løp. Slå det!",
   },
 };

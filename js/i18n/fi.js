@@ -313,5 +313,6 @@ export default {
     "Climb": "Kiipeä",
     "Leaderboard": "Tulostaulu",
     "Weekly tower": "Viikon torni",
+    "The see-through Wren is your best run. Race it!": "Läpinäkyvä Wren on paras juoksusi. Voita se!",
   },
 };

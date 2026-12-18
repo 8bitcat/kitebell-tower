@@ -313,5 +313,6 @@ export default {
     "Climb": "Grimper",
     "Leaderboard": "Classement",
     "Weekly tower": "Tour de la semaine",
+    "The see-through Wren is your best run. Race it!": "La Wren transparente est ta meilleure partie. Bats-la !",
   },
 };

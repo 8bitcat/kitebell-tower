@@ -313,5 +313,6 @@ export default {
     "Climb": "Panjat",
     "Leaderboard": "Papan skor",
     "Weekly tower": "Menara mingguan",
+    "The see-through Wren is your best run. Race it!": "Wren transparan adalah larian terbaikmu. Kalahkan!",
   },
 };

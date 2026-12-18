@@ -313,5 +313,6 @@ export default {
     "Climb": "Klettern",
     "Leaderboard": "Bestenliste",
     "Weekly tower": "Turm der Woche",
+    "The see-through Wren is your best run. Race it!": "Die durchsichtige Wren ist dein bester Lauf. Schlag sie!",
   },
 };

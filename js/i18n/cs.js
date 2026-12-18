@@ -313,5 +313,6 @@ export default {
     "Climb": "Šplhej",
     "Leaderboard": "Žebříček",
     "Weekly tower": "Týdenní věž",
+    "The see-through Wren is your best run. Race it!": "Průhledná Wren je tvůj nejlepší běh. Překonej ho!",
   },
 };

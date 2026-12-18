@@ -33,16 +33,48 @@ export function startFloor(f) {
 }
 export function startDaily() {
   const d = dailyTower(today());
-  R = newRun('daily', d.T, 0); R.day = d;
+  R = newRun('daily', d.T, 0); R.day = d; R.ghost = loadGhost(d); ghostHint();
   G.go('climb');
   G.st8('dagens_start');
 }
 // veckans torn (s8): samma regler som dagens torn (ett liv, höjden räknas), R.day.week skiljer dem åt
 export function startWeekly() {
   const d = weeklyTower(today());
-  R = newRun('daily', d.T, 0); R.day = d;
+  R = newRun('daily', d.T, 0); R.day = d; R.ghost = loadGhost(d); ghostHint();
   G.go('climb');
   G.st8('veckan_start');
+}
+// spöket (s4, rapporten 18 dec): ditt bästa lopp i dagens och veckans torn spelas upp bredvid dig. Banan sparas som
+// punkter var 0,1 s (x, y och läge) i localStorage, ett lopp per sort, och bara när höjden slår det sparade
+const GHOST_DT = 0.1, GHOST_MAX = 6000;
+const ghostKey = (d) => 'kitebell.spoke.' + (d.week ? 'v' : 'd');
+function loadGhost(d) {
+  try { const g = JSON.parse(localStorage.getItem(ghostKey(d)) || 'null'); return g && g.k === (d.week || d.date) && Array.isArray(g.p) ? g : null; } catch { return null; }
+}
+function saveGhost(run, m) {
+  try {
+    const d = run.day, k = d.week || d.date, old = loadGhost(d);
+    if (!run.path?.length || (old && old.m >= m)) return;
+    localStorage.setItem(ghostKey(d), JSON.stringify({ k, m, p: run.path }));
+  } catch { /* fullt minne: inget spöke */ }
+}
+function recordGhost(W) {
+  if (R.mode !== 'daily') return;
+  R.path = R.path || [];
+  while ((R.recT || 0) <= R.t && R.path.length < GHOST_MAX) {
+    R.path.push(Math.round(W.x), Math.round(W.y), (W.ground ? 1 : W.gliding ? 2 : 0) + (W.dir < 0 ? 4 : 0));
+    R.recT = (R.recT || 0) + GHOST_DT;
+  }
+}
+// första gången spöket syns: en rad om vem den genomskinliga Wren är
+function ghostHint() { if (R.ghost && !S.seen.spoke) { S.seen.spoke = 1; persist(); say1(L(['The see-through Wren is your best run. Race it!', 'Den genomskinliga Wren är ditt bästa lopp. Tävla mot det!'])); } }
+function drawGhost(c, X) {
+  const g = R.ghost; if (!g || R.mode !== 'daily') return;
+  const i = Math.floor(R.t / GHOST_DT) * 3; if (i + 2 >= g.p.length) return;
+  const gx = g.p[i], gy = g.p[i + 1], fl = g.p[i + 2], x = X + gx, y = sy0(gy);
+  if (y < -20 || y > V.H + 20) return;
+  const f = fl & 1 ? Math.floor(G.t * 8) % 2 : fl & 2 ? 3 : 2;
+  spr(c, 'wren', x - 7, y - 17, { f, flip: !!(fl & 4), alpha: 0.42 });
 }
 function newRun(mode, T, floor) {
   const W = newWren(T, floor, kite());
@@ -90,6 +122,7 @@ export function updateClimb(dt) {
     for (const e of ev) onEvent(e);
     if (W.dead) break;
   }
+  recordGhost(W);
   if (R.softBase != null) { if (W.ground) R.softBase = null; else W.best = R.softBase; }
   if (W.gliding) { loopOn('amb_glid', 0.45); R.glideAcc = (R.glideAcc || 0) + dt; if (R.glideAcc >= 1) { R.glideAcc -= 1; questAdd('glid', 1); S.tot.glide++; } } else loopOff();
   // kameran följer Wren mjukt, lite nedanför mitten
@@ -205,6 +238,7 @@ function afterFall() {
   if (R.mode === 'daily') {
     const m = meters(W.best - R.startY);
     const run = R; R = { ...R, deadT: null, over: true };
+    saveGhost(run, m);
     if (run.day.week) G.onWeeklyOver?.({ m, week: run.day.week, n: run.day.n, bells: run.bells, feathers: run.feathers });
     else G.onDailyOver?.({ m, stars: starsFor(m), n: run.day.n, bells: run.bells, feathers: run.feathers });
     return;
@@ -268,6 +302,7 @@ export function drawClimb(c) {
   for (let f = f0; f <= f1; f++) drawFloor(c, f, X);
   if (R.mode === 'daily') recordLines(c, X);
   drawStorm(c, X);
+  drawGhost(c, X);
   drawWren(c, X);
   // partiklar
   for (const p of R.parts) {
@@ -550,7 +585,7 @@ function drawHud(c) {
   text(c, String((R.mode === 'daily' ? R.feathers : S.feathers) - pend), x + w - 64, y + 8 - popd, { color: popd ? PAL.red2 : PAL.ink1 });
   iconButton(c, x + w - 24, y + 1, 'pause', () => G.show('pause'), { size: 20, kind: 'stone' });
   // samlingen i världen man är i: lyktorna i Lyktloftet, annars världens tio saker (s7)
-  const wid = WORLDS[Math.floor(Math.floor(W.y / FLOOR_H + 1) / 10) % WORLDS.length].id;
+  const wid = worldOf(Math.floor(W.y / FLOOR_H + 1)).id;
   if (R.mode !== 'daily' && (wid === 'lantern' || SAML[wid])) { panel(c, x + w - 82, y + 25, 58, 14, 'cream', false); drawItem(c, wid, x + w - 78, y + 27); text(c, `${wid === 'lantern' ? lanternCount() : itemCount(wid)}/${LANTERNS}`, x + w - 64, y + 28, { color: PAL.ink1 }); }
   // frostklockorna (s1) under samlingen, så länge säsongen pågår och några saknas
   if (R.mode !== 'daily' && vinter() && frostCount() < FROST.n) { panel(c, x + w - 82, y + 41, 58, 14, 'cream', false); drawItem(c, 'frost', x + w - 78, y + 43); text(c, `${frostCount()}/${FROST.n}`, x + w - 64, y + 44, { color: PAL.blu2 }); }

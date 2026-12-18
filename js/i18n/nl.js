@@ -313,5 +313,6 @@ export default {
     "Climb": "Klimmen",
     "Leaderboard": "Ranglijst",
     "Weekly tower": "Toren van de week",
+    "The see-through Wren is your best run. Race it!": "De doorzichtige Wren is je beste run. Versla hem!",
   },
 };

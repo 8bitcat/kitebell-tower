@@ -313,5 +313,6 @@ export default {
     "Climb": "Wspinaj",
     "Leaderboard": "Ranking",
     "Weekly tower": "Wieża tygodnia",
+    "The see-through Wren is your best run. Race it!": "Przezroczysta Wren to twój najlepszy bieg. Pokonaj go!",
   },
 };

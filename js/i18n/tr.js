@@ -313,5 +313,6 @@ export default {
     "Climb": "Tırman",
     "Leaderboard": "Sıralama",
     "Weekly tower": "Haftanın kulesi",
+    "The see-through Wren is your best run. Race it!": "Saydam Wren en iyi koşun. Onu geç!",
   },
 };

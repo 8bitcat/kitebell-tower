@@ -313,5 +313,6 @@ export default {
     "Climb": "Escalar",
     "Leaderboard": "Placar",
     "Weekly tower": "Torre da semana",
+    "The see-through Wren is your best run. Race it!": "A Wren transparente é sua melhor partida. Vença-a!",
   },
 };
