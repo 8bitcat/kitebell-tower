@@ -24,7 +24,7 @@ const PIXELCITY = '6818844405';
 const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf('--' + n); return i >= 0 ? args[i + 1] : d; };
 const BUNDLE = opt('bundle', 'io.eightbitcat.kitebelltower');
-const cmd = args.find((a) => !a.startsWith('--') && a !== opt('bundle', '') && a !== opt('sprak', '') && a !== opt('version', '')) || 'koll';
+const cmd = args.find((a) => !a.startsWith('--') && a !== opt('bundle', '') && a !== opt('sprak', '') && a !== opt('version', '') && a !== opt('typ', '')) || 'koll';
 
 const key = fs.readFileSync(KEYFILE, 'utf8');
 const b64 = (o) => Buffer.from(typeof o === 'string' ? o : JSON.stringify(o)).toString('base64url');
@@ -214,7 +214,8 @@ async function bilder() {
 }
 async function bilderFor(sv, mapp) {
   const sets = await alla(`/v1/appStoreVersionLocalizations/${sv.id}/appScreenshotSets`);
-  for (const B of BILDSET) {
+  const bara = opt('typ', '');   // --typ APP_IPHONE_65: bara en storlek
+  for (const B of BILDSET.filter((x) => !bara || x.typ === bara)) {
     const filer = fs.readdirSync(mapp).filter((f) => f.startsWith(B.prefix) && f.endsWith('.png')).sort((a, b) => +a.match(/-(\d+)\.png$/)[1] - +b.match(/-(\d+)\.png$/)[1]).slice(0, 10);
     if (!filer.length) { console.log(`✗ inga ${B.prefix}*.png i ${mapp} – kör node tools/storebilder.mjs`); continue; }
     for (const f of filer) { const b = fs.readFileSync(path.join(mapp, f)); const w = b.readUInt32BE(16), h = b.readUInt32BE(20); if (w !== B.mått[0] || h !== B.mått[1]) throw new Error(`${f} är ${w}×${h}, ${B.typ} vill ha ${B.mått.join('×')}`); }
@@ -224,8 +225,11 @@ async function bilderFor(sv, mapp) {
     // ett avbrutet varv lämnar halva set (3 av 6) eller dubbletter (7): bara ett komplett set hoppas över
     if (gamla.length === filer.length && !args.includes('--om')) { console.log(`- ${B.typ}: ${gamla.length} bilder finns redan (--om byter ut dem)`); continue; }
     for (const g of gamla) await call('DELETE', `/v1/appScreenshots/${g.id}`);
-    for (const f of filer) console.log(`  ${B.typ} ${f}: ${await laddaUppBild(set.id, path.join(mapp, f))}`);
-    console.log(`✓ ${B.typ}: ${filer.length} bilder`);
+    let fel = 0;
+    for (const f of filer) { const st = await laddaUppBild(set.id, path.join(mapp, f)); if (st !== 'COMPLETE') fel++; console.log(`  ${B.typ} ${f}: ${st}`); }
+    // 18 dec: ✓ skrevs förut även när Apple avvisat bilderna (SPEC_MISMATCH)
+    console.log(fel ? `✗ ${B.typ}: ${fel} av ${filer.length} bilder gick inte igenom` : `✓ ${B.typ}: ${filer.length} bilder`);
+    if (fel) process.exitCode = 1;
   }
 }
 
