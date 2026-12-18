@@ -5,12 +5,12 @@ Läses av `node app/tools/asc-app.mjs` (kodblocken under varje fet rubrik). Den 
 
 **Name** (högst 30)
 ```
-Kitebell Tower
+Tower Climb: Pixel Platformer
 ```
 
 **Subtitle** (högst 30)
 ```
-Klättra och glid med draken
+Hoppa & glid med ett tryck
 ```
 
 **Promotional Text** (högst 170)
@@ -48,19 +48,19 @@ Mysig pixelgrafik och lugn musik. Ingen reklam, ingen spårning och inga prenume
 
 **What's New** (högst 4 000)
 ```
-En ny värld: Lyktloftet (våning 40–49). Smala lyktavsatser gungar i mörkret och fladdermöss flaxar över våningarna.
+Stjärnor på varje våning: spela om en väckt våning mot klockan och ta upp till tre stjärnor.
 
-• Hitta de tio lyktorna och få Lyktdraken och en liten mal som följeslagare
-• Följeslagare: Sparven, Lilla malen och Ugglungen följer med när du klättrar
-• Nya drakar i ateljén under den nya fliken Utseende
-• Elva prestationer och topplistor i Game Center
-• Tre nya dagliga uppdrag
-• Två nya frivilliga paket: Norrskenspaketet och Klätterpaketet
+• Stormvåningar: på var tionde våning stiger en storm underifrån – klättra innan den hinner ikapp
+• Samlingar: hitta tio gömda saker i fyra världar och få en ny drakstil i varje
+• Vindkedja: fjädrar i följd utan att landa ger dubbla och tredubbla fjädrar
+• En kort guide i ateljén visar hur du bygger ut draken
+• Vibration vid hopp, klockor och fall (kan stängas av i Inställningar)
+• Större knappar med text, en tydligare guide och mjukare omstart efter ett fall
 ```
 
 **Keywords** (högst 100, kommatecken utan mellanslag)
 ```
-plattformsspel,hoppa,glida,torn,klocka,drake,pixel,retro,arkad,dagens,offline,mysig,vind,fjäder
+plattformsspel,hoppa,glida,torn,klocka,drake,kitebell,retro,arkad,dagens,offline,mysig,vind,fjäder
 ```
 
 **Support URL**

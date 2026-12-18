@@ -2,12 +2,12 @@
 
 **Name** (max 30)
 ```
-Kitebell Tower
+Tower Climb: Pixel Platformer
 ```
 
 **Subtitle** (max 30)
 ```
-Latawiec na jeden kciuk
+Skacz i szybuj jednym dotykiem
 ```
 
 **Promotional Text** (max 170)
@@ -45,17 +45,17 @@ Przytulna grafika pixel art i spokojna muzyka. Bez reklam, bez śledzenia i bez 
 
 **Keywords** (max 100)
 ```
-platformówka,skakanie,szybowanie,wieża,dzwon,piksel,retro,zręcznościowa,offline,wiatr,pióra
+platformówka,skakanie,szybowanie,wieża,dzwon,kitebell,retro,zręcznościowa,offline,wiatr,pióra
 ```
 
 **What's New** (max 4,000)
 ```
-Nowy świat: Strych Lampionów (piętra 40–49). W ciemności kołyszą się wąskie półki z lampami, a między piętrami fruwają nietoperze.
+Gwiazdki na każdym piętrze: zagraj ponownie obudzone piętro na czas i zdobądź do trzech gwiazdek.
 
-• Znajdź dziesięć lampionów i zdobądź Latawiec Lampionów oraz towarzyszkę Małą ćmę
-• Towarzysze: Wróbel, Mała ćma i Sówka lecą za tobą podczas wspinaczki
-• Nowe latawce w Warsztacie, w nowej zakładce Wygląd
-• Jedenaście osiągnięć i rankingi w Game Center
-• Trzy nowe codzienne zadania
-• Dwa nowe opcjonalne pakiety: Pakiet Zorzy i Pakiet startowy wspinacza
+• Piętra burzy: co dziesiąte piętro od dołu nadciąga burza – wspinaj się, zanim cię dogoni
+• Kolekcje: znajdź dziesięć ukrytych przedmiotów w czterech światach i odblokuj w każdym nowy wygląd latawca
+• Łańcuch wiatru: pióra z rzędu bez lądowania liczą się podwójnie i potrójnie
+• Krótki przewodnik w Warsztacie pokazuje, jak ulepszyć latawiec
+• Wibracje przy skokach, dzwonach i upadkach (można wyłączyć w Ustawieniach)
+• Większe przyciski z opisami, jaśniejszy przewodnik i łagodniejszy restart po upadku
 ```

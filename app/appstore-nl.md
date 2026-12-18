@@ -2,12 +2,12 @@
 
 **Name** (max 30)
 ```
-Kitebell Tower
+Tower Climb: Pixel Platformer
 ```
 
 **Subtitle** (max 30)
 ```
-Vliegerklimmen met één duim
+Spring en zweef met één tik
 ```
 
 **Promotional Text** (max 170)
@@ -45,17 +45,17 @@ Gezellige pixelart en rustige muziek. Geen advertenties, geen tracking en geen a
 
 **Keywords** (max 100)
 ```
-platform,springen,zweven,toren,klok,pixel,retro,arcade,casual,offline,gezellig,wind,veren,dagelijks
+platform,springen,zweven,toren,klok,kitebell,retro,arcade,casual,offline,gezellig,wind,veren
 ```
 
 **What's New** (max 4,000)
 ```
-Een nieuwe wereld: de Lantaarnzolder (verdiepingen 40–49). Smalle lampenrichels zwaaien in het donker en vleermuizen fladderen door de verdiepingen.
+Sterren op elke verdieping: speel een gewekte verdieping opnieuw tegen de klok en verdien tot drie sterren.
 
-• Vind de tien lantaarns en verdien de Lantaarnvlieger en een motje als maatje
-• Maatjes: het Musje, het Motje en het Uiltje volgen je tijdens het klimmen
-• Nieuwe vliegers in de Werkplaats, op het nieuwe tabblad Uiterlijk
-• Elf prestaties en Game Center-ranglijsten
-• Drie nieuwe dagelijkse opdrachten
-• Twee nieuwe optionele pakketten: het Aurorapakket en het Startpakket voor klimmers
+• Stormverdiepingen: op elke tiende verdieping stijgt een storm van onderen op – klim voordat hij je inhaalt
+• Verzamelingen: vind tien verborgen voorwerpen in vier werelden en ontgrendel in elke een nieuwe vliegerlook
+• Windketting: veren achter elkaar zonder te landen tellen dubbel en driedubbel
+• Een korte uitleg in de Werkplaats laat zien hoe je je vlieger verbetert
+• Trillen bij sprongen, klokken en vallen (uit te zetten in Instellingen)
+• Grotere knoppen met tekst, een duidelijkere uitleg en een zachtere herstart na een val
 ```

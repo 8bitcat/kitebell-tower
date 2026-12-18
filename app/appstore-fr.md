@@ -2,12 +2,12 @@
 
 **Name** (max 30)
 ```
-Kitebell Tower
+Tower Climb: Pixel Platformer
 ```
 
 **Subtitle** (max 30)
 ```
-Grimpe avec un cerf-volant
+Saute et plane d'une touche
 ```
 
 **Promotional Text** (max 170)
@@ -45,17 +45,17 @@ Un pixel art douillet et une musique apaisante. Pas de pub, pas de pistage et pa
 
 **Keywords** (max 100, commas without spaces)
 ```
-plateforme,saut,planer,tour,cloche,pixel,rétro,arcade,casual,quotidien,hors ligne,douillet,plume
+plateforme,saut,planer,tour,cloche,kitebell,rétro,arcade,casual,quotidien,hors ligne,douillet,plume
 ```
 
 **What's New** (max 4,000)
 ```
-Un nouveau monde : le Grenier aux lanternes (étages 40 à 49). D'étroites corniches de lampes se balancent dans le noir et des chauves-souris volettent d'un étage à l'autre.
+Des étoiles à chaque étage : rejoue un étage réveillé contre la montre et gagne jusqu'à trois étoiles.
 
-• Trouve les dix lanternes pour gagner le cerf-volant lanterne et la Petite phalène comme compagnon
-• Compagnons : le Moineau, la Petite phalène et le Petit hibou te suivent pendant l'escalade
-• De nouveaux cerfs-volants à l'atelier, dans le nouvel onglet Style
-• Onze succès et des classements Game Center
-• Trois nouvelles missions quotidiennes
-• Deux nouveaux packs facultatifs : le Pack boréal et le Pack de départ
+• Étages de tempête : tous les dix étages, une tempête monte d'en bas – grimpe avant qu'elle ne te rattrape
+• Collections : trouve dix objets cachés dans quatre mondes et débloque un nouveau style de cerf-volant dans chacun
+• Chaîne de vent : des plumes à la suite sans atterrir comptent double et triple
+• Un petit guide dans l'Atelier montre comment améliorer ton cerf-volant
+• Vibrations aux sauts, aux cloches et aux chutes (désactivables dans les Réglages)
+• Des boutons plus grands avec texte, un guide plus clair et un redémarrage plus doux après une chute
 ```

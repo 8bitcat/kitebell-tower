@@ -1,0 +1,18 @@
+{
+  "_info": "Rubrikerna på butiksbilderna (p2, 1.2), en per bild i samma ordning som tools/storebilder.mjs: 1 glid, 2 hopp i Lyktloftet, 3 tornet, 4 kartan med stjärnor, 5 ateljén, 6 dagens torn. Lovar bara det som finns i spelet.",
+  "en": ["Hold to glide with your kite", "Tap to jump – 50 floors to wake", "Ring the bells, wake the tower", "Three stars on every floor", "Upgrade your patched kite", "A new tower every day"],
+  "sv": ["Håll nere och glid med draken", "Tryck för att hoppa – 50 våningar", "Ring i klockorna, väck tornet", "Tre stjärnor på varje våning", "Bygg ut din lappade drake", "Ett nytt torn varje dag"],
+  "de": ["Halten und mit dem Drachen gleiten", "Tippen zum Springen – 50 Etagen", "Läute die Glocken, wecke den Turm", "Drei Sterne auf jeder Etage", "Verbessere deinen Flickendrachen", "Jeden Tag ein neuer Turm"],
+  "fr": ["Maintiens pour planer avec ton cerf-volant", "Touche pour sauter – 50 étages", "Sonne les cloches, réveille la tour", "Trois étoiles à chaque étage", "Améliore ton cerf-volant rapiécé", "Une nouvelle tour chaque jour"],
+  "es": ["Mantén pulsado para planear", "Toca para saltar – 50 pisos", "Toca las campanas, despierta la torre", "Tres estrellas en cada piso", "Mejora tu cometa remendada", "Una torre nueva cada día"],
+  "it": ["Tieni premuto per planare", "Tocca per saltare – 50 piani", "Suona le campane, sveglia la torre", "Tre stelle su ogni piano", "Migliora il tuo aquilone rattoppato", "Una torre nuova ogni giorno"],
+  "pt": ["Segure para planar com a pipa", "Toque para pular – 50 andares", "Toque os sinos, acorde a torre", "Três estrelas em cada andar", "Melhore sua pipa remendada", "Uma torre nova todo dia"],
+  "nl": ["Houd vast en zweef met je vlieger", "Tik om te springen – 50 verdiepingen", "Luid de klokken, wek de toren", "Drie sterren op elke verdieping", "Verbeter je gelapte vlieger", "Elke dag een nieuwe toren"],
+  "da": ["Hold nede og svæv med dragen", "Tryk for at hoppe – 50 etager", "Ring med klokkerne, væk tårnet", "Tre stjerner på hver etage", "Forbedr din lappede drage", "Et nyt tårn hver dag"],
+  "nb": ["Hold inne og svev med dragen", "Trykk for å hoppe – 50 etasjer", "Ring i klokkene, vekk tårnet", "Tre stjerner på hver etasje", "Oppgrader den lappede dragen", "Et nytt tårn hver dag"],
+  "fi": ["Pidä pohjassa ja liidä leijalla", "Napauta ja hyppää – 50 kerrosta", "Soita kelloja, herätä torni", "Kolme tähteä joka kerroksessa", "Paranna paikattua leijaasi", "Uusi torni joka päivä"],
+  "pl": ["Przytrzymaj, by szybować latawcem", "Stuknij, by skakać – 50 pięter", "Dzwoń w dzwony, obudź wieżę", "Trzy gwiazdki na każdym piętrze", "Ulepsz swój połatany latawiec", "Nowa wieża każdego dnia"],
+  "cs": ["Podrž a plachti s drakem", "Ťukni a skákej – 50 pater", "Rozezvoň zvony, probuď věž", "Tři hvězdy na každém patře", "Vylepši svého záplatovaného draka", "Každý den nová věž"],
+  "tr": ["Basılı tut, uçurtmayla süzül", "Zıplamak için dokun – 50 kat", "Çanları çal, kuleyi uyandır", "Her katta üç yıldız", "Yamalı uçurtmanı geliştir", "Her gün yeni bir kule"],
+  "id": ["Tahan untuk melayang dengan layangan", "Ketuk untuk lompat – 50 lantai", "Bunyikan lonceng, bangunkan menara", "Tiga bintang di setiap lantai", "Tingkatkan layangan tambalanmu", "Menara baru setiap hari"]
+}

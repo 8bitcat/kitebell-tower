@@ -2,12 +2,12 @@
 
 **Name** (max 30)
 ```
-Kitebell Tower
+Tower Climb: Pixel Platformer
 ```
 
 **Subtitle** (max 30)
 ```
-Klettern mit einem Daumen
+Spring & gleite mit einem Tipp
 ```
 
 **Promotional Text** (max 170)
@@ -45,17 +45,17 @@ Gemütliche Pixelgrafik und ruhige Musik. Keine Werbung, kein Tracking und keine
 
 **Keywords** (max 100, commas without spaces)
 ```
-plattformer,springen,gleiten,turm,glocke,pixel,retro,arcade,casual,täglich,offline,gemütlich,feder
+plattformer,springen,gleiten,turm,glocke,kitebell,retro,arcade,casual,täglich,offline,gemütlich
 ```
 
 **What's New** (max 4,000)
 ```
-Eine neue Welt: der Laternenboden (Etagen 40–49). Schmale Lampensimse schaukeln in der Dunkelheit, und Fledermäuse flattern über die Etagen.
+Sterne auf jeder Etage: Spiele jede geweckte Etage auf Zeit und hol dir bis zu drei Sterne.
 
-• Finde die zehn Laternen und verdiene dir den Laternendrachen und das Mottchen als Begleiter
-• Begleiter: Spatz, Mottchen und Eulchen folgen dir beim Klettern
-• Neue Drachen in der Werkstatt unter dem neuen Reiter Aussehen
-• Elf Erfolge und Game Center-Bestenlisten
-• Drei neue tägliche Aufgaben
-• Zwei neue optionale Pakete: das Polarlicht-Paket und das Kletter-Startpaket
+• Sturmetagen: Auf jeder zehnten Etage steigt ein Sturm von unten auf – klettere, bevor er dich einholt
+• Sammlungen: Finde zehn versteckte Dinge in vier Welten und schalte jeweils einen neuen Drachenlook frei
+• Windkette: Federn in Folge ohne zu landen zählen doppelt und dreifach
+• Eine kurze Anleitung in der Werkstatt zeigt, wie du deinen Drachen verbesserst
+• Vibration bei Sprüngen, Glocken und Stürzen (in den Einstellungen abschaltbar)
+• Größere Knöpfe mit Beschriftung, eine klarere Anleitung und ein sanfterer Neustart nach einem Sturz
 ```

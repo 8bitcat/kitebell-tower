@@ -2,12 +2,12 @@
 
 **Name** (max 30)
 ```
-Kitebell Tower
+Tower Climb: Pixel Platformer
 ```
 
 **Subtitle** (max 30)
 ```
-Drak a lezení jedním palcem
+Skoky a plachtění jedním ťukem
 ```
 
 **Promotional Text** (max 170)
@@ -45,17 +45,17 @@ Každý den čeká nová věž, stejná pro všechny. Vylez co nejvýš, získej
 
 **Keywords** (max 100)
 ```
-plošinovka,skákání,plachtění,věž,zvon,pixel,retro,arkáda,oddechová,offline,vítr,peří,šplhání
+plošinovka,skákání,plachtění,věž,zvon,kitebell,retro,arkáda,oddechová,offline,vítr,peří,šplhání
 ```
 
 **What's New** (max 4,000)
 ```
-Nový svět: Lampionová půda (patra 40–49). Ve tmě se houpou úzké římsy s lampami a mezi patry poletují netopýři.
+Hvězdy na každém patře: zahraj si probuzené patro znovu na čas a získej až tři hvězdy.
 
-• Najdi deset lampionů a získej Lampionového draka a společnici Můrku
-• Společníci: Vrabčák, Můrka a Sovička tě doprovázejí při lezení
-• Noví draci v Dílně na nové kartě Vzhled
-• Jedenáct úspěchů a žebříčky v Game Center
-• Tři nové denní úkoly
-• Dva nové volitelné balíčky: Balíček polární záře a Startovní balíček lezce
+• Bouřková patra: na každém desátém patře stoupá zespodu bouře – vylez nahoru, než tě dožene
+• Sbírky: najdi deset ukrytých věcí ve čtyřech světech a v každém odemkni nový vzhled draka
+• Větrný řetěz: pírka za sebou bez přistání se počítají dvakrát a třikrát
+• Krátký průvodce v dílně ukáže, jak vylepšit draka
+• Vibrace při skocích, zvonech a pádech (lze vypnout v Nastavení)
+• Větší tlačítka s popisky, jasnější průvodce a jemnější nový začátek po pádu
 ```

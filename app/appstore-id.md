@@ -2,12 +2,12 @@
 
 **Name** (max 30)
 ```
-Kitebell Tower
+Tower Climb: Pixel Platformer
 ```
 
 **Subtitle** (max 30)
 ```
-Panjat Menara Satu Jempol
+Lompat & melayang satu ketuk
 ```
 
 **Promotional Text** (max 170)
@@ -45,17 +45,17 @@ Seni piksel yang hangat dan musik yang tenang. Tanpa iklan, tanpa pelacakan, dan
 
 **Keywords** (max 100)
 ```
-platformer,lompat,melayang,lonceng,piksel,retro,arkade,kasual,harian,offline,angin,bulu,layangan
+platformer,lompat,melayang,lonceng,kitebell,retro,arkade,kasual,harian,offline,angin,bulu,layangan
 ```
 
 **What's New** (max 4,000)
 ```
-Dunia baru: Loteng Lentera (lantai 40–49). Pijakan lampu yang sempit bergoyang dalam gelap dan kelelawar beterbangan di antara lantai.
+Bintang di setiap lantai: mainkan lagi lantai yang sudah bangun melawan waktu dan raih hingga tiga bintang.
 
-• Temukan sepuluh lentera untuk mendapatkan layangan lentera dan pendamping ngengat kecil
-• Pendamping: Pipit, Ngengat kecil, dan Celepuk mengikutimu saat memanjat
-• Layangan baru di Bengkel, di tab Tampilan yang baru
-• Sebelas prestasi dan papan peringkat Game Center
-• Tiga tugas harian baru
-• Dua paket opsional baru: Paket Aurora dan Paket Awal Pendaki
+• Lantai badai: di setiap lantai kesepuluh badai naik dari bawah – panjat sebelum badai menyusulmu
+• Koleksi: temukan sepuluh benda tersembunyi di empat dunia dan buka tampilan layangan baru di setiap dunia
+• Rantai angin: bulu berturut-turut tanpa mendarat dihitung dua dan tiga kali lipat
+• Panduan singkat di Bengkel menunjukkan cara meningkatkan layanganmu
+• Getaran saat melompat, membunyikan lonceng, dan jatuh (bisa dimatikan di Pengaturan)
+• Tombol lebih besar dengan teks, panduan yang lebih jelas, dan mulai ulang yang lebih halus setelah jatuh
 ```

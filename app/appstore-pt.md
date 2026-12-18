@@ -2,12 +2,12 @@
 
 **Name** (max 30)
 ```
-Kitebell Tower
+Tower Climb: Pixel Platformer
 ```
 
 **Subtitle** (max 30)
 ```
-Escalada de pipa com um dedo
+Pule e plane com um toque
 ```
 
 **Promotional Text** (max 170)
@@ -45,17 +45,17 @@ Pixel art aconchegante e música tranquila. Sem anúncios, sem rastreamento e se
 
 **Keywords** (max 100)
 ```
-plataforma,pular,planar,torre,sino,pixel,retrô,arcade,casual,offline,relaxante,vento,penas,diário
+plataforma,pular,planar,torre,sino,kitebell,retrô,arcade,casual,offline,relaxante,vento,penas,diário
 ```
 
 **What's New** (max 4,000)
 ```
-Um mundo novo: o Sótão das Lanternas (andares 40–49). Beiradas estreitas com lamparinas balançam no escuro e morcegos voam pelos andares.
+Estrelas em cada andar: jogue de novo qualquer andar acordado contra o relógio e ganhe até três estrelas.
 
-• Encontre as dez lanternas para ganhar a Pipa Lanterna e uma mariposinha como companheira
-• Companheiros: o Pardal, a Mariposa e a Corujinha seguem você na escalada
-• Novas pipas na Oficina, na nova aba Visual
-• Onze conquistas e placares do Game Center
-• Três novas tarefas do dia
-• Dois novos pacotes opcionais: o Pacote Aurora e o Kit do Escalador
+• Andares de tempestade: a cada dez andares uma tempestade sobe por baixo – escale antes que ela te alcance
+• Coleções: encontre dez itens escondidos em quatro mundos e libere um novo visual de pipa em cada um
+• Corrente de vento: penas seguidas sem pousar valem o dobro e o triplo
+• Um guia curto na Oficina mostra como melhorar sua pipa
+• Vibração em saltos, sinos e quedas (pode ser desligada em Ajustes)
+• Botões maiores com texto, um guia mais claro e um recomeço mais suave depois de uma queda
 ```

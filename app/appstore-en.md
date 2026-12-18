@@ -5,12 +5,12 @@ Written 2026-12-14 from KONCEPT.md and the finished game (button names as in the
 
 **Name** (max 30)
 ```
-Kitebell Tower
+Tower Climb: Pixel Platformer
 ```
 
 **Subtitle** (max 30)
 ```
-One-Thumb Kite Climber
+One-tap jump & glide arcade
 ```
 
 **Promotional Text** (max 170)
@@ -48,19 +48,19 @@ Cozy pixel art and calm music. No ads, no tracking and no subscriptions. Every f
 
 **What's New** (max 4,000)
 ```
-A new world: the Lantern Loft (floors 40–49). Narrow lamp ledges sway in the dark and bats flutter across the floors.
+Stars on every floor: replay any awake floor against the clock and earn up to three stars.
 
-• Find the ten lanterns to earn the Lantern kite and a little moth companion
-• Companions: the Sparrow, the Little moth and the Owlet follow you as you climb
-• New kites in the Workshop under the new Look tab
-• Eleven achievements and Game Center leaderboards
-• Three new daily tasks
-• Two new optional packs: the Aurora Pack and the Climber's Starter Pack
+• Storm floors: on every tenth floor a storm rises from below – climb before it catches you
+• Collections: find ten hidden items in four worlds and unlock a new kite look in each
+• Wind chain: collect feathers in a row without landing for double and triple feathers
+• A short guide in the Workshop shows how to upgrade your kite
+• Vibration on jumps, bells and falls (can be turned off in Settings)
+• Bigger buttons with labels, a clearer guide and a smoother restart after a fall
 ```
 
 **Keywords** (max 100, commas without spaces – words already in the name and subtitle are indexed anyway)
 ```
-platformer,jump,glide,tower climb,bell,pixel,retro,arcade,casual,daily,offline,cozy,wind,feather
+kitebell,kite,bell,climber,hop,one tap,retro,casual,daily,offline,cozy,wind,feather,8bit,adventure
 ```
 
 **Support URL**

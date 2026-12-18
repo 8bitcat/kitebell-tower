@@ -2,12 +2,12 @@
 
 **Name** (max 30)
 ```
-Kitebell Tower
+Tower Climb: Pixel Platformer
 ```
 
 **Subtitle** (max 30)
 ```
-Tek parmakla uçurtma tırmanışı
+Tek dokunuşla zıpla ve süzül
 ```
 
 **Promotional Text** (max 170)
@@ -45,17 +45,17 @@ Sevimli piksel sanatı ve sakin müzik. Reklam yok, takip yok, abonelik yok. Her
 
 **Keywords** (max 100)
 ```
-platform,zıplama,süzülme,kule,çan,piksel,retro,arcade,günlük,çevrimdışı,rüzgâr,tüy,macera,çocuk
+platform,zıplama,süzülme,kule,çan,kitebell,retro,arcade,günlük,çevrimdışı,rüzgâr,tüy,macera,çocuk
 ```
 
 **What's New** (max 4,000)
 ```
-Yeni bir dünya: Fener Tavan Arası (kat 40–49). Dar fener çıkıntıları karanlıkta sallanıyor ve yarasalar katlarda kanat çırpıyor.
+Her katta yıldızlar: uyanmış bir katı zamana karşı yeniden oyna ve üç yıldıza kadar kazan.
 
-• Fener uçurtmasını ve minik bir güve yoldaşı kazanmak için on feneri bul
-• Yoldaşlar: Serçe, Minik güve ve Baykuşçuk tırmanırken seni takip eder
-• Atölye'deki yeni Görünüm sekmesinde yeni uçurtmalar
-• On bir başarı ve Game Center liderlik tabloları
-• Üç yeni günlük görev
-• İki yeni isteğe bağlı paket: Aurora Paketi ve Tırmanıcı Başlangıç Paketi
+• Fırtına katları: her onuncu katta aşağıdan bir fırtına yükselir – seni yakalamadan tırman
+• Koleksiyonlar: dört dünyada on gizli eşyayı bul ve her birinde yeni bir uçurtma görünümü aç
+• Rüzgâr zinciri: inmeden arka arkaya toplanan tüyler iki ve üç kat sayılır
+• Atölyedeki kısa rehber uçurtmanı nasıl geliştireceğini gösterir
+• Zıplama, çan ve düşüşlerde titreşim (Ayarlar'dan kapatılabilir)
+• Yazılı daha büyük düğmeler, daha net bir rehber ve düşüşten sonra daha yumuşak yeniden başlama
 ```

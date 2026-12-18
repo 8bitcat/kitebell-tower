@@ -2,12 +2,12 @@
 
 **Name** (max 30)
 ```
-Kitebell Tower
+Tower Climb: Pixel Platformer
 ```
 
 **Subtitle** (max 30)
 ```
-Klatring med én tommelfinger
+Hop og svæv med ét tryk
 ```
 
 **Promotional Text** (max 170)
@@ -45,17 +45,17 @@ Hyggelig pixelkunst og rolig musik. Ingen reklamer, ingen sporing og ingen abonn
 
 **Keywords** (max 100)
 ```
-platformspil,hop,glid,tårn,klokke,drage,pixel,retro,arkade,daglig,offline,hyggelig,vind,fjer,børn
+platformspil,hop,glid,tårn,klokke,drage,kitebell,retro,arkade,daglig,offline,hyggelig,vind,fjer,børn
 ```
 
 **What's New** (max 4,000)
 ```
-En ny verden: Lygteloftet (etage 40–49). Smalle lampehylder svajer i mørket, og flagermus flagrer hen over etagerne.
+Stjerner på hver etage: spil en vækket etage igen mod uret og få op til tre stjerner.
 
-• Find de ti lygter, og få Lygtedragen og et lille møl som følgesvend
-• Følgesvende: Spurven, Lille møl og Ugleungen følger dig, når du klatrer
-• Nye drager i Værkstedet under den nye fane Udseende
-• Elleve præstationer og ranglister i Game Center
-• Tre nye daglige opgaver
-• To nye valgfrie pakker: Nordlyspakken og Klatrerens startpakke
+• Stormetager: på hver tiende etage stiger en storm op nedefra – klatr, før den indhenter dig
+• Samlinger: find ti skjulte ting i fire verdener og lås et nyt dragelook op i hver
+• Vindkæde: fjer i træk uden at lande giver dobbelt og tredobbelt
+• En kort guide i værkstedet viser, hvordan du forbedrer din drage
+• Vibration ved hop, klokker og fald (kan slås fra i Indstillinger)
+• Større knapper med tekst, en tydeligere guide og en blødere genstart efter et fald
 ```

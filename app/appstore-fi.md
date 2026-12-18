@@ -2,12 +2,12 @@
 
 **Name** (max 30)
 ```
-Kitebell Tower
+Tower Climb: Pixel Platformer
 ```
 
 **Subtitle** (max 30)
 ```
-Kiipeile yhdellä peukalolla
+Hypi ja liidä yhdellä napilla
 ```
 
 **Promotional Text** (max 170)
@@ -45,17 +45,17 @@ Kodikasta pikseligrafiikkaa ja rauhallista musiikkia. Ei mainoksia, ei seurantaa
 
 **Keywords** (max 100)
 ```
-tasohyppely,hyppy,liito,torni,kello,leija,pikseli,retro,arcade,päivittäinen,offline,tuuli,höyhen
+tasohyppely,hyppy,liito,torni,kello,leija,kitebell,retro,arcade,päivittäinen,offline,tuuli,höyhen
 ```
 
 **What's New** (max 4,000)
 ```
-Uusi maailma: Lyhtyullakko (kerrokset 40–49). Kapeat lampputasanteet huojuvat pimeässä, ja lepakot lepattavat kerrosten halki.
+Tähtiä joka kerroksessa: pelaa herätetty kerros uudelleen aikaa vastaan ja ansaitse jopa kolme tähteä.
 
-• Löydä kymmenen lyhtyä, niin saat Lyhtyleijan ja pikkukoin seuralaiseksi
-• Seuralaiset: Varpunen, Pikkukoi ja Pöllönpoika seuraavat sinua kiivetessäsi
-• Uusia leijoja Pajassa uudella Ulkonäkö-välilehdellä
-• Yksitoista saavutusta ja Game Center -tulostaulukot
-• Kolme uutta päivittäistä tehtävää
-• Kaksi uutta vapaaehtoista pakettia: Revontulipaketti ja Kiipeilijän aloituspaketti
+• Myrskykerrokset: joka kymmenennessä kerroksessa myrsky nousee alhaalta – kiipeä ennen kuin se saa sinut kiinni
+• Kokoelmat: löydä kymmenen piilotettua esinettä neljästä maailmasta ja avaa jokaisesta uusi leijan tyyli
+• Tuuliketju: höyhenet putkeen laskeutumatta tuplana ja triplana
+• Lyhyt opas pajassa näyttää, miten leijaa parannetaan
+• Värinä hypyissä, kelloissa ja pudotuksissa (voi kytkeä pois Asetuksista)
+• Isommat painikkeet tekstein, selkeämpi opas ja pehmeämpi uusi alku pudotuksen jälkeen
 ```

@@ -2,12 +2,12 @@
 
 **Name** (max 30)
 ```
-Kitebell Tower
+Tower Climb: Pixel Platformer
 ```
 
 **Subtitle** (max 30)
 ```
-Scalata con aquilone, un dito
+Salta e plana con un tocco
 ```
 
 **Promotional Text** (max 170)
@@ -45,17 +45,17 @@ Pixel art accogliente e musica rilassante. Niente pubblicità, nessun tracciamen
 
 **Keywords** (max 100)
 ```
-piattaforme,salto,planare,torre,campana,pixel,retro,arcade,casual,offline,rilassante,vento,piume
+piattaforme,salto,planare,torre,campana,kitebell,retro,arcade,casual,offline,rilassante,vento,piume
 ```
 
 **What's New** (max 4,000)
 ```
-Un nuovo mondo: la Soffitta delle Lanterne (piani 40–49). Strette sporgenze con le lampade dondolano nel buio e i pipistrelli svolazzano tra i piani.
+Stelle su ogni piano: rigioca un piano risvegliato contro il tempo e ottieni fino a tre stelle.
 
-• Trova le dieci lanterne per ottenere l'Aquilone Lanterna e una falenina come compagna
-• Compagni: il Passerotto, la Falenina e il Gufetto ti seguono mentre sali
-• Nuovi aquiloni nella Bottega, nella nuova scheda Aspetto
-• Undici obiettivi e classifiche di Game Center
-• Tre nuove missioni del giorno
-• Due nuovi pacchetti facoltativi: il Pacchetto Aurora e il Kit dello scalatore
+• Piani della tempesta: ogni dieci piani una tempesta sale dal basso – arrampicati prima che ti raggiunga
+• Collezioni: trova dieci oggetti nascosti in quattro mondi e sblocca un nuovo stile di aquilone in ognuno
+• Catena di vento: piume di fila senza atterrare valgono doppio e triplo
+• Una breve guida nella Bottega mostra come migliorare l'aquilone
+• Vibrazione a salti, campane e cadute (si può disattivare nelle Impostazioni)
+• Pulsanti più grandi con testo, una guida più chiara e una ripartenza più morbida dopo una caduta
 ```

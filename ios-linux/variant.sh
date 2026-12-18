@@ -4,7 +4,7 @@
 # APPID = appens Apple ID i App Store Connect.
 VARIANT=${1:-kitebell}
 case "$VARIANT" in
-  kitebell) APPNAMN=KitebellTower; BUNDLE=io.eightbitcat.kitebelltower; APPID=6846888788; NAMN="Kitebell Tower"; SCHEMA=kitebell ;;
+  kitebell) APPNAMN=KitebellTower; BUNDLE=io.eightbitcat.kitebelltower; APPID=6846888788; NAMN="Tower Climb"; SCHEMA=kitebell ;;
   *) echo "okänd variant «$VARIANT» (kitebell)" >&2; return 1 2>/dev/null || exit 1 ;;
 esac
 export VARIANT APPNAMN BUNDLE APPID NAMN SCHEMA

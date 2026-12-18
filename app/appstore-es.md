@@ -2,12 +2,12 @@
 
 **Name** (max 30)
 ```
-Kitebell Tower
+Tower Climb: Pixel Platformer
 ```
 
 **Subtitle** (max 30)
 ```
-Escala torres con tu cometa
+Salta y planea con un toque
 ```
 
 **Promotional Text** (max 170)
@@ -45,17 +45,17 @@ Pixel art acogedor y música tranquila. Sin anuncios, sin rastreo y sin suscripc
 
 **Keywords** (max 100, commas without spaces)
 ```
-plataformas,saltar,planear,campana,pixel,retro,arcade,casual,diario,sin conexión,acogedor,pluma
+plataformas,saltar,planear,campana,kitebell,retro,arcade,casual,diario,sin conexión,acogedor,pluma
 ```
 
 **What's New** (max 4,000)
 ```
-Un mundo nuevo: el Desván de Faroles (pisos 40–49). Estrechas repisas de lámparas se balancean en la oscuridad y los murciélagos revolotean por los pisos.
+Estrellas en cada piso: vuelve a jugar cualquier piso despierto contra el reloj y consigue hasta tres estrellas.
 
-• Encuentra los diez faroles para ganar la cometa farol y la Polillita como compañera
-• Compañeros: el Gorrión, la Polillita y el Buhito te siguen mientras escalas
-• Cometas nuevas en el Taller, en la nueva pestaña Estilo
-• Once logros y clasificaciones de Game Center
-• Tres tareas diarias nuevas
-• Dos packs opcionales nuevos: el Pack Aurora y el Pack de inicio
+• Pisos de tormenta: cada diez pisos sube una tormenta desde abajo – escala antes de que te alcance
+• Colecciones: encuentra diez objetos ocultos en cuatro mundos y desbloquea un nuevo estilo de cometa en cada uno
+• Cadena de viento: plumas seguidas sin aterrizar valen el doble y el triple
+• Una breve guía en el Taller muestra cómo mejorar tu cometa
+• Vibración al saltar, tocar campanas y caer (se puede desactivar en Ajustes)
+• Botones más grandes con texto, una guía más clara y un reinicio más suave tras una caída
 ```
