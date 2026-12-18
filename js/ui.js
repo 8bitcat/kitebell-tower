@@ -76,10 +76,13 @@ const KINDS = {
   green: { top: PAL.grn0, mid: PAL.grn1, low: PAL.grn3, edge: selout(PAL.grn3), ink: PAL.ink0, cloth: true },
   dark: { top: PAL.st2, mid: PAL.st3, low: PAL.st4, edge: selout(PAL.st4), ink: PAL.st1 },
 };
+export const MIN_HIT = 26;
 export function button(c, x, y, w, h, label, fn, o = {}) {
   x = Math.round(x); y = Math.round(y); w = Math.round(w); h = Math.round(h);
   const K = KINDS[o.disabled ? 'dark' : o.kind || 'brass'];
-  const down = hit(x, y - 2, w, h + 2, o.disabled ? o.onDisabled || null : fn, { quiet: o.quiet || (o.disabled && !o.onDisabled) }) && !o.disabled;
+  // tryckytan är minst 26 bildpunkter hög (44 pt på en iPhone), även när knappen ritas lägre (rapporten 18 dec, u7)
+  const hh = Math.max(h + 2, MIN_HIT), hy = y - 2 - Math.floor((hh - h - 2) / 2);
+  const down = hit(x, hy, w, hh, o.disabled ? o.onDisabled || null : fn, { quiet: o.quiet || (o.disabled && !o.onDisabled) }) && !o.disabled;
   const dy = down ? 2 : 0;
   if (!down) rect(c, x + 2, y + h - 1, w - 2, 2, SHADE);
   rect(c, x + 1, y + dy, w - 2, h - 1 - dy, K.edge); rect(c, x, y + 1 + dy, w, h - 3 - dy, K.edge);
@@ -99,7 +102,7 @@ export function dot(c, x, y) { const e = selout(PAL.red2); rect(c, x + 1, y, 4, 
 // rund ikonknapp: en mässingsmedaljong
 export function iconButton(c, x, y, name, fn, o = {}) {
   x = Math.round(x); y = Math.round(y);
-  const s = o.size || 22, down = hit(x - 3, y - 3, s + 6, s + 6, fn), dy = down ? 1 : 0;
+  const s = o.size || 22, pad = Math.max(3, Math.ceil((MIN_HIT - s) / 2)), down = hit(x - pad, y - pad, s + pad * 2, s + pad * 2, fn), dy = down ? 1 : 0;
   const fill = o.on ? PAL.red1 : o.kind === 'stone' ? PAL.tra1 : PAL.gold1, hi = o.on ? PAL.red0 : o.kind === 'stone' ? PAL.tra0 : PAL.gold0;
   const low = o.on ? PAL.red2 : o.kind === 'stone' ? PAL.tra2 : PAL.gold2, e = selout(low);
   if (!down) rect(c, x + 2, y + s - 1, s - 2, 2, SHADE);
@@ -111,13 +114,16 @@ export function iconButton(c, x, y, name, fn, o = {}) {
   if (o.dot) dot(c, x + s - 5, y - 2);
   if (o.badge != null) { const tw = textW(String(o.badge)); rect(c, x + s - tw - 3, y + s - 9, tw + 4, 9, PAL.tra4); rect(c, x + s - tw - 2, y + s - 8, tw + 2, 7, PAL.cream); text(c, String(o.badge), x + s - tw - 1, y + s - 8, { color: PAL.red2 }); }
 }
+// rutan glider upp och studsar lite när den öppnas (a6): screens.js sätter förskjutningen varje bildruta
+let lift = 0;
+export function modalLift(u) { lift = u >= 1 ? 0 : Math.round(14 * (1 - u) * (1 - u) - 2 * Math.sin(u * Math.PI)); }
 // mörk slöja + centrerad stenram med pergament. → { x, y, w, h } för innehållet
 export function modal(c, w, h, title, onClose, kind = 'stone') {
   rect(c, 0, 0, V.W, V.H, VEIL);
   block();
   hit(0, 0, V.W, V.H, onClose || null, { quiet: true });
   w = Math.min(w, V.cw - 8); h = Math.min(h, V.H - V.top - V.bot - 20);
-  const x = Math.round((V.W - w) / 2), y = Math.round(V.top + 4 + (V.H - V.top - V.bot - h) / 2);
+  const x = Math.round((V.W - w) / 2), y = Math.round(V.top + 4 + (V.H - V.top - V.bot - h) / 2) + lift;
   hit(x, y, w, h, null, { quiet: true });
   panel(c, x, y, w, h, kind);
   if (kind === 'stone') { rect(c, x + 5, y + 12, w - 10, h - 17, PAL.tra4); rect(c, x + 6, y + 13, w - 12, h - 19, PAL.cream); rect(c, x + 6, y + 13, w - 12, 1, PAL.cream2); rect(c, x + 6, y + 13, 1, h - 19, PAL.cream2); rect(c, x + 6, y + h - 7, w - 12, 1, PAL.cream0); }

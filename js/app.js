@@ -12,17 +12,27 @@ export const G = {
   show(modal, data = null) { if (G.modal) G.queue.push([modal, data]); else { G.modal = modal; G.mdata = data; play('oppna'); } },
   close() { G.modal = null; G.mdata = null; const n = G.queue.shift(); if (n) { G.modal = n[0]; G.mdata = n[1]; play('oppna'); } else play('stang', 0.6); },
   st8(h) { try { window.stats8?.h(h); } catch { /* ingen statistik */ } },
+  // vibration (a10): lätt vid hopp, stark vid klockan och vid fall. Kräver Capacitor Haptics i bygget (1.2); annars inget
+  buzz(kind = 'light') {
+    try {
+      const H = window.Capacitor?.isNativePlatform?.() && window.Capacitor.Plugins?.Haptics;
+      if (!H || localStorage.getItem('kitebell.vibra') === '0') return;
+      if (kind === 'success') H.notification?.({ type: 'SUCCESS' }); else H.impact?.({ style: kind === 'heavy' ? 'HEAVY' : kind === 'medium' ? 'MEDIUM' : 'LIGHT' });
+    } catch { /* ingen vibration */ }
+  },
 };
 
 // ---------- små meddelanden överst ----------
 let toast = null;
 export function say1(msg, kind = 'info') { toast = { msg, kind, t: G.t }; }
+// I klättringen ligger raden under HUD:en och väntar medan en invånare pratar (a2: de krockade förut)
 export function drawToast(c) {
   if (!toast) return;
+  if (G.screen === 'climb' && bubble && !G.modal && G.t - toast.t < 0.05) { toast.t = G.t; return; }
   const age = G.t - toast.t;
   if (age > 2.6) { toast = null; return; }
   const lines = wrap(toast.msg, V.cw - 40), w = Math.max(...lines.map((l) => textW(l))) + 16, h = lines.length * LINE + 9;
-  const y = V.top + 40 + Math.round(Math.max(0, 1 - age * 8) * -20), x = Math.round(V.W / 2 - w / 2);
+  const y = V.top + (G.modal ? 40 : G.screen === 'climb' ? 62 : 78) + Math.round(Math.max(0, 1 - age * 8) * -20), x = Math.round(V.W / 2 - w / 2);
   panel(c, x, y, w, h, toast.kind === 'bad' ? 'dark' : 'cream', false);
   lines.forEach((l, i) => text(c, l, V.W / 2, y + 5 + i * LINE, { align: 'c', color: toast.kind === 'bad' ? PAL.red0 : PAL.ink1 }));
 }

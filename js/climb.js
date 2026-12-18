@@ -1,7 +1,7 @@
 // Klättringen: kameran, tornet (väggar som vaknar när klockan ringer), avsatserna, farorna, Wren med draken,
 // HUD:en och guiden på första våningen. Fysiken står i sim.js och tornet i world.js – här ritas och styrs det.
-import { V, PAL, rect, spr, disc, glow, sky, wind, mix, rnd, icon, panel, shadow, selout, lighten, darken, SHADE, line } from './gfx.js';
-import { text, textW } from './font.js';
+import { V, PAL, rect, spr, disc, glow, sky, wind, mix, rnd, icon, panel, shadow, selout, lighten, darken, SHADE, line, pennant } from './gfx.js';
+import { text, textW, para, LINE } from './font.js';
 import { hit, iconButton, button, pointer, onButton } from './ui.js';
 import { G, say, moveBubble, drawBubble } from './app.js';
 import { L } from './i18n.js';
@@ -31,7 +31,8 @@ export function startDaily() {
 }
 function newRun(mode, T, floor) {
   const W = newWren(T, floor, kite());
-  const run = { mode, T, W, floor0: floor, cp: floor, cam: Math.max(-26, W.y - 60), t: 0, feathers: 0, bells: 0, deadT: null, parts: [], wake: null, flash: 0, shake: 0, press: false, glideOn: false, tut: null, fallsHere: 0, startY: W.y };
+  const run = { mode, T, W, floor0: floor, cp: floor, cam: Math.max(-26, W.y - 60), t: 0, feathers: 0, bells: 0, deadT: null, parts: [], wake: null, flash: 0, shake: 0, press: false, glideOn: false, tut: null, fallsHere: 0, startY: W.y,
+    fly: [], pop: -9, banner: null, landT: -9, respawnT: null, softUntil: 0, softBase: null };
   setMusicFor(run, floor);
   ambience('amb_torn');
   if (mode === 'main' && !S.seen.tut && floor === 0) run.tut = 'hopp';
@@ -58,24 +59,28 @@ export function updateClimb(dt) {
   R.t += dt;
   const W = R.W;
   if (R.deadT != null) {
-    // Wren tumlar ned; sedan tillbaka vid klockan (eller resultatet i dagens torn)
-    W.vy -= K.GRAV * dt; W.y += W.vy * dt; W.x += W.dir * 20 * dt;
-    if (R.t - R.deadT > 1.3) afterFall();
+    // träffen (a3): Wren stannar i luften ett ögonblick, tumlar sedan ned; sedan tillbaka vid klockan
+    if (R.t - R.deadT > HANG) { W.vy -= K.GRAV * dt; W.y += W.vy * dt; W.x += W.dir * 20 * dt; }
+    if (R.t - R.deadT > 1.3 + HANG) afterFall();
     tickParts(dt);
     return;
   }
+  // efter ett fall glider Wren ned till klockan med draken (a1): «håll inne» gäller av sig själv en kort stund
+  const soft = R.t < R.softUntil;
   let acc = dt, press = R.press; R.press = false;
   while (acc > 1e-6) {
     const h = Math.min(H, acc); acc -= h;
-    const ev = step(W, { press, hold: holding }, h);
+    const ev = step(W, { press, hold: holding || soft }, h);
     press = false;
     for (const e of ev) onEvent(e);
     if (W.dead) break;
   }
+  if (R.softBase != null) { if (W.ground) R.softBase = null; else W.best = R.softBase; }
   if (W.gliding) { loopOn('amb_glid', 0.45); R.glideAcc = (R.glideAcc || 0) + dt; if (R.glideAcc >= 1) { R.glideAcc -= 1; questAdd('glid', 1); S.tot.glide++; } } else loopOff();
   // kameran följer Wren mjukt, lite nedanför mitten
   const target = Math.max(-26, W.y - (V.H - V.top - V.bot) * 0.36);
-  R.cam += (target - R.cam) * Math.min(1, dt * (W.y > R.cam ? 5 : 3));
+  const camK = R.respawnT != null && R.t - R.respawnT < 1.2 ? 7 : W.y > R.cam ? 5 : 3;
+  R.cam += (target - R.cam) * Math.min(1, dt * camK);
   R.shake = Math.max(0, R.shake - dt * 3);
   R.flash = Math.max(0, R.flash - dt * 2);
   if (worldOf(Math.floor(W.y / FLOOR_H) + 1).id === 'storm' && rnd(Math.floor(R.t * 3)) > 0.985 && R.flash <= 0) R.flash = 1;
@@ -85,15 +90,20 @@ export function updateClimb(dt) {
 }
 function onEvent(e) {
   const W = R.W;
-  if (e.t === 'hopp') { play('hopp', 0.7, 0.95 + Math.random() * 0.1); puff(W.x, W.y, 4, PAL.cream2); if (R.tut === 'hopp') { R.tut = 'glid'; R.tutT = R.t; G.st8('tips_hopp'); } }
+  if (e.t === 'hopp') { play('hopp', 0.7, 0.95 + Math.random() * 0.1); puff(W.x, W.y, 4, PAL.cream2); G.buzz('light'); if (R.tut === 'hopp') { R.tut = 'glid'; R.tutT = R.t; G.st8('tips_hopp'); } }
   else if (e.t === 'dubbelhopp') { play('dubbelhopp', 0.8); puff(W.x, W.y + 4, 6, lookOf().a); }
-  else if (e.t === 'landa') { if (R.t - (R.lastLand || 0) > 0.15) play('landa', 0.4); R.lastLand = R.t; }
+  else if (e.t === 'landa') {
+    if (R.t - (R.lastLand || 0) > 0.15) { play('landa', 0.4); dust(W.x, W.y); R.landT = R.t; }   // a5: damm och en liten studs
+    R.lastLand = R.t;
+  }
   else if (e.t === 'vind') { play('vind', 0.6); questAdd('vind', 1); }
   else if (e.t === 'fjader') {
     const n = featherMul(); R.feathers += n; S.feathers += n; S.tot.feathers += n; questAdd('fjadrar', n);
     play('fjader', 0.6, 0.95 + Math.min(0.3, (R.combo = (R.t - (R.lastF || 0) < 0.6 ? (R.combo || 0) + 1 : 0)) * 0.05)); R.lastF = R.t;
     R.parts.push({ x: e.x, y: e.y, vx: 0, vy: 30, life: 0.6, t: 0, kind: 'plus', txt: '+' + n });
-    if (R.tut === 'fjader') R.tut = 'klocka';
+    // fjädern flyger upp till räknaren (m3, a7), som studsar när den kommer fram
+    R.fly.push({ sx: ox() + e.x, sy: sy0(e.y), t: 0, n });
+    if (R.tut === 'fjader' && R.tutF == null) R.tutF = R.t;
     if (S.tot.feathers % 20 === 0) persist();
   } else if (e.t === 'lykta') {
     if (R.mode !== 'main') return;
@@ -104,9 +114,9 @@ function onEvent(e) {
     G.onLantern?.(res === 2);
   } else if (e.t === 'klocka') onBell(e.floor);
   else if (e.t === 'traff') {
-    R.deadT = R.t; R.shake = 1; play(e.by === 'kra' ? 'kra' : e.by === 'kugge' ? 'kugge' : e.by === 'fladder' ? 'fladder' : 'fel'); setTimeout(() => play('fall', 0.7), 150);
-    W.vy = 180; loopOff();
-    R.parts.push({ x: W.x, y: W.y + 16, vx: 0, vy: 20, life: 1, t: 0, kind: 'text', txt: e.by === 'kra' ? 'KRA!' : e.by === 'kugge' ? 'KLONK!' : e.by === 'fladder' ? 'PIP!' : 'AJ!' });
+    R.deadT = R.t; R.shake = 1; R.flash = 0.85; play(e.by === 'kra' ? 'kra' : e.by === 'kugge' ? 'kugge' : e.by === 'fladder' ? 'fladder' : 'fel'); setTimeout(() => play('fall', 0.7), 150 + HANG * 1000);
+    W.vy = 180; loopOff(); G.buzz('heavy');
+    R.parts.push({ x: W.x, y: W.y + 18, vx: 0, vy: 16, life: 1.2, t: 0, kind: 'text', scale: 2, txt: e.by === 'kra' ? 'KRA!' : e.by === 'kugge' ? 'KLONK!' : e.by === 'fladder' ? 'PIP!' : 'AJ!' });
     persist();
   }
 }
@@ -117,6 +127,9 @@ function onBell(k) {
     return;
   }
   R.cp = Math.max(R.cp, k + 1);
+  // en vimpel glider in med nästa våning och världen (a8)
+  R.banner = { txt: L(['Floor {0} · {1}', 'Våning {0} · {1}'], k + 2, L(worldOf(k + 2).name)), t0: R.t };
+  G.buzz('heavy');
   if (k <= S.rung) return;   // redan väckt (man startade längre ned)
   S.rung = k; S.tot.bells++; R.bells++;
   const n = 10 * featherMul(); S.feathers += n; R.feathers += n;
@@ -146,20 +159,33 @@ function afterFall() {
   S.falls++; S.fallsAt[f] = (S.fallsAt[f] || 0) + 1; persist();
   G.onFall?.(f, S.fallsAt[f]);
   const cp = R.cp;
-  R.W = newWren(R.T, cp, kite()); R.deadT = null; R.cam = Math.max(-26, R.W.y - 60); R.startY = R.W.y;
+  // a1: kameran åker ned till klockan på ett halvt sekund och Wren glider ned och landar med draken (förut ett hårt klipp)
+  R.W = newWren(R.T, cp, kite()); R.deadT = null; R.startY = R.W.y;
+  R.softBase = R.W.y; R.W.y += 26; R.W.ground = null; R.W.jumps = 1; R.softUntil = R.t + 0.9; R.respawnT = R.t;
   R.parts.push({ x: R.W.x, y: R.W.y + 30, vx: 0, vy: 10, life: 1.6, t: 0, kind: 'text', txt: L(['Back at bell {0}', 'Tillbaka vid klocka {0}'], cp) });
 }
 
 // ---------- partiklar (i världskoordinater) ----------
+const HANG = 0.15;                    // så länge Wren stannar i luften när hon träffas (a3)
+const FLY = 0.45;                     // så länge en fjäder flyger till räknaren
 function puff(x, y, n, col) { for (let i = 0; i < n; i++) R.parts.push({ x, y, vx: (Math.random() - 0.5) * 50, vy: Math.random() * 20, life: 0.35, t: 0, kind: 'dot', col }); }
-function tickParts(dt) { for (const p of R.parts) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.kind === 'petal') { p.vy -= 120 * dt; p.vx *= 0.98; } } R.parts = R.parts.filter((p) => p.t < p.life); }
+// två små dammoln åt var sitt håll vid fötterna
+function dust(x, y) { for (const d of [-1, 1]) for (let i = 0; i < 3; i++) R.parts.push({ x: x + d * (2 + i * 2), y: y + 1, vx: d * (18 + i * 10), vy: 4 + i * 3, life: 0.28 + i * 0.04, t: 0, kind: 'dust' }); }
+function tickParts(dt) {
+  for (const p of R.parts) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.kind === 'petal') { p.vy -= 120 * dt; p.vx *= 0.98; } if (p.kind === 'dust') p.vx *= 0.9; }
+  R.parts = R.parts.filter((p) => p.t < p.life);
+  for (const f of R.fly) { f.t += dt; if (f.t >= FLY) R.pop = R.t; }
+  R.fly = R.fly.filter((f) => f.t < FLY);
+}
 
 // ---------- guiden på första våningen (pekar på det riktiga: hela skärmen, fjädern, klockan) ----------
 function tutorial() {
   const W = R.W;
   if (!R.tut) return;
-  if (R.tut === 'glid' && W.glideT > 0.35) { R.tut = 'fjader'; G.st8('tips_glid'); }
-  if (R.tut === 'fjader' && W.y > FLOOR_H * 0.55) R.tut = 'klocka';
+  // m2: glidsteget byts först efter ett riktigt glid (minst 0,6 s), inte efter ett kort tryck
+  if (R.tut === 'glid' && W.glideT >= 0.6) { R.tut = 'fjader'; R.tutF = null; G.st8('tips_glid'); }
+  // fjädersteget visas tills en fjäder har flugit till räknaren och texten hunnit läsas, eller halvvägs upp
+  if (R.tut === 'fjader' && ((R.tutF != null && R.t - R.tutF > 2.6) || W.y > FLOOR_H * 0.55)) R.tut = 'klocka';
 }
 export function skipTutorial() { if (R) R.tut = null; S.seen.tut = 1; persist(); G.st8('intro_hoppa'); }
 
@@ -190,9 +216,10 @@ export function drawClimb(c) {
   for (const p of R.parts) {
     const px = X + p.x, py = sy0(p.y), a = 1 - p.t / p.life;
     if (p.kind === 'dot') rect(c, px, py, 1, 1, p.col);
+    else if (p.kind === 'dust') { const sz = a > 0.5 ? 2 : 1; rect(c, px, py - sz, sz, sz, a > 0.5 ? PAL.cream0 : PAL.cream2); }
     else if (p.kind === 'petal') rect(c, px, py, 2, 2, p.col);
     else if (p.kind === 'plus') text(c, p.txt, px, py, { align: 'c', color: PAL.gold1, outline: PAL.ink0 });
-    else if (p.kind === 'text') { c.save(); c.globalAlpha = Math.min(1, a * 2); text(c, p.txt, Math.max(V.cx + 30, Math.min(V.cx + V.cw - 30, px)), py, { align: 'c', color: PAL.cream0, outline: PAL.ink0 }); c.restore(); }
+    else if (p.kind === 'text') { c.save(); c.globalAlpha = Math.min(1, a * 2); const sc = p.scale && p.t < 0.12 ? p.scale + 1 : p.scale || 1; text(c, p.txt, Math.max(V.cx + 30, Math.min(V.cx + V.cw - 30, px)), py, { align: 'c', color: p.scale ? PAL.red0 : PAL.cream0, outline: PAL.ink0, scale: sc }); c.restore(); }
   }
   c.restore();
   if (R.flash > 0.6) rect(c, 0, 0, V.W, V.H, `rgba(255,248,236,${(R.flash - 0.6) * 1.2})`);
@@ -394,8 +421,12 @@ function drawWren(c, X) {
     line(c, kx + 6, ky + 12, x - 6, y - 14, PAL.tra3); line(c, kx + 6, ky + 12, x + 5, y - 14, PAL.tra3);
     spr(c, 'kite', kx, ky, { swap });
   } else if (R.deadT == null) spr(c, 'kitepack', x - 3 - W.dir * 6, y - 17, { swap });
-  if (W.ground && R.deadT == null) shadow(c, x, y, 12, 3);
-  spr(c, 'wren', x - 7, y - 17, { f, flip });
+  // landningen (a5): en bildruta där Wren trycks ned en bildpunkt och skuggan blir bredare
+  const squash = W.ground && R.t - R.landT < 0.09 ? 1 : 0;
+  if (W.ground && R.deadT == null) shadow(c, x, y, 12 + squash * 4, 3);
+  spr(c, 'wren', x - 7, y - 17 + squash, { f, flip });
+  // guiden (u2): en ring runt Wren de första sekunderna, så att man ser vem man styr
+  if (R.tut === 'hopp' && R.t < 6) { const rr = 15 + Math.round(Math.sin(G.t * 6) * 2); for (let i = 0; i < 24; i++) { const a = i * Math.PI / 12 + G.t; rect(c, x + Math.round(Math.cos(a) * rr) - 1, y - 8 + Math.round(Math.sin(a) * rr) - 1, 2, 2, i % 3 === 0 ? PAL.red1 : PAL.cream0); } }
   // följeslagaren (1.1) flyger lite bakom och ovanför
   const pet = petOf();
   if (pet && R.deadT == null) { R.petX = R.petX == null ? x : R.petX + (x - W.dir * 16 - R.petX) * 0.08; R.petY = R.petY == null ? y : R.petY + (y - 30 - R.petY) * 0.1; spr(c, pet, Math.round(R.petX) - 4, Math.round(R.petY + Math.sin(G.t * 5) * 2), { f: Math.floor(G.t * 7) % 2, flip }); }
@@ -414,19 +445,43 @@ function drawHud(c) {
   if (R.mode === 'daily') text(c, L(["TODAY'S TOWER #{0}", 'DAGENS TORN #{0}'], R.day.n), x + 6, y + 3, { color: PAL.red2 });
   else text(c, L(['FLOOR {0}', 'VÅNING {0}'], fl), x + 6, y + 3, { color: PAL.red2 });
   text(c, fmtM(m) + ' m', x + 6, y + 12, { color: PAL.ink1 });
-  icon(c, 'feather', x + w - 82, y + 3);
-  text(c, String(R.mode === 'daily' ? R.feathers : S.feathers), x + w - 64, y + 8, { color: PAL.ink1 });
+  // räknaren visar fjädrarna när de har flugit fram, och studsar då (a7)
+  const pend = R.fly.reduce((n, f) => n + f.n, 0), popd = R.t - R.pop < 0.14 ? 1 : 0;
+  icon(c, 'feather', x + w - 82, y + 3 - popd);
+  text(c, String((R.mode === 'daily' ? R.feathers : S.feathers) - pend), x + w - 64, y + 8 - popd, { color: popd ? PAL.red2 : PAL.ink1 });
   iconButton(c, x + w - 24, y + 1, 'pause', () => G.show('pause'), { size: 20, kind: 'stone' });
   if (R.mode === 'main' && WORLDS[Math.floor(Math.floor(W.y / FLOOR_H + 1) / 10) % WORLDS.length].id === 'lantern') { panel(c, x + w - 82, y + 25, 58, 14, 'cream', false); spr(c, 'lykta', x + w - 78, y + 26); text(c, `${lanternCount()}/${LANTERNS}`, x + w - 64, y + 28, { color: PAL.ink1 }); }
-  // guiden på första våningen
+  // fjädrarna på väg till räknaren
+  for (const f of R.fly) {
+    const u = f.t / FLY, e = u * u * (3 - 2 * u), tx = x + w - 79, ty = y + 4;
+    spr(c, 'feather', Math.round(f.sx + (tx - f.sx) * e), Math.round(f.sy + (ty - f.sy) * e - Math.sin(u * Math.PI) * 18));
+  }
+  // vimpeln för ny våning (a8): glider in från höger, ligger kvar en stund och glider ut till vänster
+  if (R.banner) {
+    const a = R.t - R.banner.t0;
+    if (a > 2.4) R.banner = null;
+    else { const inn = Math.min(1, a / 0.25), out = Math.max(0, (a - 2.1) / 0.3), sl = (1 - inn) * (1 - inn) * V.W - out * out * V.W; pennant(c, Math.round(V.W / 2 + sl), y + 40, R.banner.txt); }
+  }
+  // guiden på första våningen: fyra steg, «1 av 4», hoppa över (u2, m2, m3)
   if (R.tut && R.deadT == null) {
-    const msg = { hopp: ['TAP to jump', 'TRYCK för att hoppa'], glid: ['HOLD while falling to glide with the kite', 'HÅLL INNE när du faller för att glida'], fjader: ['Feathers buy kite parts in the workshop', 'Fjädrar köper drakdelar i ateljén'], klocka: ['Ring the bell at the top of the floor!', 'Ring i klockan högst upp på våningen!'] }[R.tut];
-    const by = V.H - V.bot - 52;
-    panel(c, V.cx + 10, by, V.cw - 20, 31, 'cream');
-    text(c, L(msg), V.W / 2, by + 5, { align: 'c', color: PAL.ink1 });
-    if (R.tut === 'hopp' || R.tut === 'glid') { const p = Math.floor(G.t * 3) % 2; rect(c, V.W / 2 - 4, by - 15 + p * 2, 8, 10, selout(PAL.cream2)); rect(c, V.W / 2 - 3, by - 23 + p * 2, 6, 9, selout(PAL.cream2)); rect(c, V.W / 2 - 3, by - 14 + p * 2, 6, 8, PAL.cream0); rect(c, V.W / 2 - 2, by - 22 + p * 2, 4, 8, PAL.cream0); rect(c, V.W / 2 + 1, by - 14 + p * 2, 2, 7, PAL.cream2); }
+    const falling = !W.ground && W.vy < 0;
+    const msg = {
+      hopp: ['TAP to jump', 'TRYCK för att hoppa'],
+      glid: falling ? ['HOLD NOW to glide with the kite', 'HÅLL INNE NU för att glida med draken'] : ['HOLD while falling to glide with the kite', 'HÅLL INNE när du faller för att glida'],
+      fjader: ['Feathers buy kite parts in the workshop', 'Fjädrar köper drakdelar i ateljén'],
+      klocka: ['Ring the bell at the top of the floor!', 'Ring i klockan högst upp på våningen!'],
+    }[R.tut];
+    const step0 = ['hopp', 'glid', 'fjader', 'klocka'].indexOf(R.tut) + 1, by = V.H - V.bot - 60, pw = V.cw - 20;
+    panel(c, V.cx + 10, by, pw, 46, 'cream');
+    para(c, L(msg), V.cx + 16, by + 5, pw - 12, { align: 'c', color: R.tut === 'glid' && falling ? PAL.red2 : PAL.ink1 });
+    text(c, L(['{0} of {1}', '{0} av {1}'], step0, 4), V.cx + 18, by + 32, { color: PAL.ink3 });
+    // handen: trycker i takt, och i glidsteget håller den ned medan Wren faller
+    if (R.tut === 'hopp' || R.tut === 'glid') { const p = R.tut === 'glid' && falling ? 2 : Math.floor(G.t * 3) % 2 * 2; rect(c, V.W / 2 - 4, by - 15 + p, 8, 10, selout(PAL.cream2)); rect(c, V.W / 2 - 3, by - 23 + p, 6, 9, selout(PAL.cream2)); rect(c, V.W / 2 - 3, by - 14 + p, 6, 8, PAL.cream0); rect(c, V.W / 2 - 2, by - 22 + p, 4, 8, PAL.cream0); rect(c, V.W / 2 + 1, by - 14 + p, 2, 7, PAL.cream2); }
+    if (R.tut === 'glid' && W.glideT > 0) { const fr = Math.min(1, W.glideT / 0.6); rect(c, V.W / 2 - 20, by - 4, 40, 3, PAL.tra4); rect(c, V.W / 2 - 19, by - 3, Math.round(38 * fr), 1, PAL.grn1); }
+    // fjädersteget pekar på räknaren uppe till höger
+    if (R.tut === 'fjader') { const ax = x + w - 74, ay = y + 26 + Math.round(Math.sin(G.t * 6) * 2); for (let i = 0; i < 4; i++) { rect(c, ax - i - 1, ay + i - 1, i * 2 + 3, 1, PAL.ink0); rect(c, ax - i, ay + i, i * 2 + 1, 1, PAL.red1); } rect(c, ax - 1, ay + 4, 3, 5, PAL.ink0); rect(c, ax, ay + 4, 1, 4, PAL.red1); }
     if (R.tut === 'klocka') { const bx = ox() + PW / 2, bys = sy0(FLOOR_H) - 44; if (bys > V.top + 30) text(c, 'v', bx, bys - 6 + Math.round(Math.sin(G.t * 6) * 2), { align: 'c', color: PAL.red1, outline: PAL.cream0, scale: 2 }); }
-    button(c, V.cx + V.cw - 82, by + 16, 68, 12, L(['Skip guide', 'Hoppa över']), skipTutorial, { kind: 'cream', quiet: false });
+    button(c, V.cx + V.cw - 92, by + 28, 76, 14, L(['Skip guide', 'Hoppa över']), skipTutorial, { kind: 'cream', quiet: false });
   } else if (R.mode === 'main' && S.rung < 2 && W.ground && !R.tut) {
     text(c, L(['TAP = jump   HOLD = glide', 'TRYCK = hopp   HÅLL = glid']), V.W / 2, V.H - V.bot - 14, { align: 'c', color: PAL.ink1, outline: PAL.cream0 });
   }

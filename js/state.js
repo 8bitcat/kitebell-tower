@@ -9,9 +9,11 @@ const fresh = () => ({
   days: [], nick: '', seen: {}, sessions: 0, fallsAt: {}, falls: 0, tot: { bells: 0, feathers: 0, glide: 0 }, t0: Date.now(),
   // 1.1: lyktorna (index 0–9), följeslagarna, vald följeslagare, prestationerna (id → tid) och senast sedda «Nytt»
   lyktor: {}, pets: {}, pet: '', ach: {}, nySett: '',
+  // 1.1.3: erbjudanden som väntar på startskärmen (u4) i stället för att avbryta klättringen
+  offers: [],
 });
 function read() {
-  try { const f = fresh(), s = { ...f, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; s.parts = { ...f.parts, ...s.parts }; s.tot = { ...f.tot, ...s.tot }; for (const k of ['lyktor', 'pets', 'ach', 'seen', 'looks']) s[k] = s[k] || {}; return s; } catch { return fresh(); }
+  try { const f = fresh(), s = { ...f, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; s.parts = { ...f.parts, ...s.parts }; s.tot = { ...f.tot, ...s.tot }; for (const k of ['lyktor', 'pets', 'ach', 'seen', 'looks']) s[k] = s[k] || {}; if (!Array.isArray(s.offers)) s.offers = []; return s; } catch { return fresh(); }
 }
 export const S = read();
 export const isNew = !localStorage.getItem(KEY);
@@ -83,11 +85,13 @@ export function bumpStreak() {
 
 // ---------- dagens gåva: sju kort, ett per dag man kommer. En missad dag tar inte bort något ----------
 export const giftReady = () => S.gift.last !== today();
+// sviten ger 10 % mer per dag i rad, högst dubbelt. → hur många fjädrar sviten lägger till på dagens kort (u5)
+const giftMul = () => 1 + Math.min(1, Math.max(0, streakNow() - 1) * 0.1);
+export function giftBonus() { const g = GIFTS[S.gift.i % 7]; return g.f ? Math.round(g.f * giftMul()) - g.f : 0; }
 export function takeGift() {
   if (!giftReady()) return null;
   const g = GIFTS[S.gift.i % 7], day = (S.gift.i % 7) + 1, out = { day, f: 0 };
-  // sviten ger 10 % mer per dag i rad, högst dubbelt
-  const mul = 1 + Math.min(1, Math.max(0, streakNow() - 1) * 0.1);
+  const mul = giftMul();
   if (g.f) out.f += Math.round(g.f * mul);
   if (g.box) { const r = rng(hashStr('box' + today()))(); if (r < 0.3 && cheapestPart()) { out.part = cheapestPart(); S.parts[out.part]++; } else out.f += 60 + Math.round(r * 120); }
   if (g.part) { const p = cheapestPart(); if (p) { out.part = p; S.parts[p]++; } else out.f += 300; if (!S.looks.sol) { S.looks.sol = 1; out.look = 'sol'; } }
@@ -136,6 +140,11 @@ export const questReady = () => quests().some((q) => !q.taken && q.have >= q.n);
 // ---------- smeknamn ----------
 export function nick() { if (!S.nick) rollNick(); return S.nick; }
 export function rollNick() { S.nick = NICK_A[Math.floor(Math.random() * NICK_A.length)] + ' ' + NICK_B[Math.floor(Math.random() * NICK_B.length)]; persist(); return S.nick; }
+
+// ---------- erbjudanden på startskärmen (u4): ett kort ovanför KLÄTTRA, med Visa och Inte nu ----------
+// ms = hur länge kortet ligger kvar (0 = tills spelaren svarar). Köpet finns alltid kvar i butiken.
+export function queueOffer(k, ms = 0) { if (S.offers.some((o) => o.k === k)) return false; S.offers.push({ k, t: Date.now(), until: ms ? Date.now() + ms : 0 }); persist(); return true; }
+export function dropOffer(k) { S.offers = S.offers.filter((o) => o.k !== k); persist(); }
 
 // ---------- köpen ----------
 // usd = reservpriset som visas tills StoreKit har svarat (StoreKit visar spelarens egen valuta)

@@ -4,10 +4,10 @@ import { cv, ctx, V, resize } from './gfx.js';
 import { initInput, begin, end } from './ui.js';
 import { G, drawToast, say1 } from './app.js';
 import { L } from './i18n.js';
-import { S, isNew, persist, markDay, bumpStreak, owns, today, streakNow, questAdd, floorsWoken, newAchievements, givePet } from './state.js';
+import { S, isNew, persist, markDay, bumpStreak, owns, today, streakNow, questAdd, floorsWoken, newAchievements, givePet, queueOffer } from './state.js';
 import { WORLDS, worldIdx, PETS } from './data.js';
 import { gcStart, gcPoang, gcPrestation } from './gamecenter.js';
-import { drawHome, drawModal, goHome, productName } from './screens.js';
+import { drawHome, drawModal, noModal, goHome, productName } from './screens.js';
 import { startClimb, startDaily, initClimbInput, updateClimb, drawClimb, current, MAIN } from './climb.js';
 import { starsFor, dailyTower } from './daily.js';
 import { unlock, music, ambience, play } from './sound.js';
@@ -38,20 +38,23 @@ G.onBell = (k) => {
   questDone(questAdd('klockor', 1));
   if (MILES.has(fl)) G.st8('vaning_' + fl);
   if (S.tot.bells === 1) { G.st8('forsta_vinst'); if (canAsk()) G.show('notis'); }
-  // ny värld var tionde våning
+  // ny värld var tionde våning: en större ruta med en bit av den nya väggen (u6)
   if (fl % 10 === 0) {
-    const wi = worldIdx(fl + 1), w = WORLDS[wi];
+    const wi = worldIdx(fl + 1);
     play('varld');
-    G.show('reward', { world: wi, title: L(w.name), body: L(w.about) });
+    G.show('world', { world: wi, fl });
     G.st8('varld_' + fl);
     happyMoment('varld', S.days.length);
   }
+  // erbjudandena läggs som ett kort på startskärmen och avbryter aldrig klättringen (u4, rapporten 18 dec)
+  // Klätterpaketet erbjuds en gång när våning 10 är väckt; kortet ligger kvar i 72 timmar (p4)
+  if (fl === 10 && !owns('startpaket') && !S.seen.offerStart) { S.seen.offerStart = 1; queueOffer('startpaket', 72 * 3600e3); G.st8('erbj_startpaket'); }
   // Klockringarens nyckel erbjuds när Urverket nås (våning 20)
-  if (fl === 20 && !owns('nyckel') && !S.seen.offerNyckel) { S.seen.offerNyckel = 1; persist(); G.show('shop', { mark: 'nyckel', pitch: L(['The Clockwork! With the key you can start from any woken bell, and every feather counts double.', 'Urverket! Med nyckeln kan du börja från vilken väckt klocka som helst, och varje fjäder räknas dubbelt.']) }); G.st8('erbj_nyckel'); }
+  if (fl === 20 && !owns('nyckel') && !S.seen.offerNyckel) { S.seen.offerNyckel = 1; queueOffer('nyckel'); G.st8('erbj_nyckel'); }
   if (st.milestone) { play('streak'); G.show('reward', { icon: 'streak', title: L(['{0} days in a row!', '{0} dagar i rad!'], st.milestone), body: L(['The bells ring for you. Keep the streak going!', 'Klockorna ringer för dig. Håll sviten vid liv!']) }); }
   // 1.1: Lyktloftet ger sparven, och Norrskenspaketet erbjuds en gång lite längre upp
   if (fl === 40 && givePet('sparv')) { G.show('reward', { pet: 'sparv', title: L(PETS.sparv.name), body: L(['A new companion flies with you! Change it under Looks in the Workshop.', 'En ny följeslagare flyger med dig! Byt under Utseende i Ateljén.']) }); G.st8('pet_sparv'); }
-  if (fl === 43 && !owns('norrsken') && !S.seen.offerNorrsken) { S.seen.offerNorrsken = 1; persist(); G.show('shop', { mark: 'norrsken', pitch: L(['The night sky is yours: the Aurora kite and the Owlet companion.', 'Natthimlen är din: Norrskensdraken och följeslagaren Ugglungen.']) }); G.st8('erbj_norrsken'); }
+  if (fl === 43 && !owns('norrsken') && !S.seen.offerNorrsken) { S.seen.offerNorrsken = 1; queueOffer('norrsken'); G.st8('erbj_norrsken'); }
   gcPoang('vaningar', fl);
   ach();
 };
@@ -66,9 +69,9 @@ G.onLantern = (alla) => {
 };
 // Wren föll (f = våningsindex, n = antal fall där). Silkesdraken erbjuds efter tre fall på samma våning, tidigast session 3
 G.onFall = (f, n) => {
+  if (n === 1 && f < 60) G.st8('fall_v' + (f + 1));   // första fallet på varje våning (p6): var spelarna fastnar
   if (n >= 3 && S.sessions >= 3 && !owns('silke') && !S.seen.offerSilke) {
-    S.seen.offerSilke = 1; persist();
-    G.show('shop', { mark: 'silke', pitch: L(['A tricky floor! The Silk Kite glides 30 % longer.', 'En klurig våning! Silkesdraken glider 30 % längre.']) });
+    S.seen.offerSilke = 1; queueOffer('silke');
     G.st8('erbj_silke');
   }
 };
@@ -106,6 +109,8 @@ function boot() {
   startShop((k) => { if (k) G.show('reward', { icon: 'check', title: productName(k), body: L(['Thank you! Your purchase is ready.', 'Tack! Ditt köp är klart.']) }); });
   startNotify((djup) => { if (G.screen !== 'climb') { if (djup === 'dagens') G.show('dagens'); } });
   ambience('amb_torn'); music('meny');
+  // p6: när en session slutar (appen läggs undan)
+  document.addEventListener('visibilitychange', () => { if (document.hidden) G.st8('session_slut'); });
   gcStart().then(ach).catch(() => {});
   // 1.1: berätta om det nya för den som spelat förut (en gång). Nya spelare hittar det själva
   if (!S.seen.ny11) { S.seen.ny11 = 1; persist(); if (!isNew && S.sessions > 1) { G.show('reward', { icon: 'lantern', title: L(['New: the Lantern Loft', 'Nytt: Lyktloftet']), body: L(['A fifth world at the top of the tower, ten lanterns to find, companions, new kites and achievements.', 'En femte värld högst upp i tornet, tio lyktor att hitta, följeslagare, nya drakar och prestationer.']) }); G.st8('nytt_11'); } }
@@ -127,7 +132,7 @@ function frame(now) {
   ctx.imageSmoothingEnabled = false;
   begin();
   if (G.screen === 'climb') { updateClimb(dt); drawClimb(ctx); } else drawHome(ctx);
-  if (G.modal) drawModal(ctx);
+  if (G.modal) drawModal(ctx); else noModal();
   drawToast(ctx);
   end();
   requestAnimationFrame(frame);
