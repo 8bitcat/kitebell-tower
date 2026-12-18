@@ -1,6 +1,21 @@
-# Kitebell Tower – överlämning (2026-12-15 03:50)
+# Kitebell Tower – överlämning (2026-12-18)
 
-## Läget
+## Läget 18 dec: rapportens 35 förslag byggs (Carl 17 dec: «genomför allt»)
+- Rapporten: https://kingensdator.taildec823.ts.net/rapport/kitebell-tower/ (framsteg: `framsteg.mjs --rapport kitebell-tower`).
+- **Ute som självuppdatering:** 1.1.2 (språkrutan), 1.1.3 (UX, guide, animationer, erbjudanden efter klättringen) och
+  1.1.4 (stjärnor per våning, stormvåningar, samlingar, vindkedjan, ateljéguiden). Detaljer i BESLUT.md 18 dec.
+- **1.2 (nytt bygge):** eget `HapticsPlugin.swift` (vibration, a10) och nytt namn «Tower Climb: Pixel Platformer» med
+  översatta undertitlar (p1), bildtexter på butiksbilderna (p2, `tools/storebilder.mjs` + `storebilder-rubriker.json`),
+  What's New på 15 språk. Hemskärmens namn: «Tower Climb» (`ios-linux/variant.sh`).
+- **In-App Event Lyktloftet** (p3) är inskickat 18 dec (inskick 6a44ba57), start 20 dec 10:00, 14 dagar. Bilder:
+  `node tools/eventbilder.mjs` (utan HUD, `window.__utanHud`).
+- **Kvar efter 1.2:** s1 Vinterklockorna, s4 spöke i dagens torn, s8 veckans torn, s6 sjätte världen, p7 Fler spel-listan.
+- Prov: `PROV_PORT=8996 node tools/prov.mjs <språk>`, `nytt-prov.mjs <språk>`, `prov-vibra.mjs`, `balans.mjs`, `bot.mjs 40`,
+  `i18n-koll.mjs` (0 fel). Port 8984 används av någon annans server – döda den inte.
+- Likhetskoll 18 dec: 18 % mot Jarling, 20 % mot Beacon Beat, 1 % mot Santa Surfer (gränsen 30 %).
+
+## Tidigare (15 dec)
+
 - **16 dec 02:50:** 1.1 är godkänd och ute. Självuppdateringen **1.1.1** är släppt, med ljudrättningen för iPhone (status 0) och AI-ljudet från job-000037 (29 filer). Lyktloftet spelar urverk-musiken eftersom AI-spåret lykta saknas. Avsnitt 2 nedan är därmed klart. Kvar: In-App Event «Lyktloftet» (avsnitt 1) och att Carl lyssnar på telefonen.
 - **1.0** är ute i App Store (READY_FOR_SALE sedan 14 dec).
 - **1.1 «Lyktloftet», bygge 3**, är inskickad till App Review 15 dec 03:40. Inskicket heter fc4ed468 och släpps av sig självt när Apple godkänt (AFTER_APPROVAL).
