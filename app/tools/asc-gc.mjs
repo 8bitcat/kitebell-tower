@@ -88,7 +88,15 @@ if (cmd === 'allt') {
   for (const T of TAVLOR) {
     let t = har.find((x) => x.attributes.vendorIdentifier === T.id);
     if (!t) {
-      t = (await call('POST', '/v1/gameCenterLeaderboards', { data: { type: 'gameCenterLeaderboards', attributes: { referenceName: T.ref, vendorIdentifier: T.id, defaultFormatter: 'INTEGER', submissionType: 'BEST_SCORE', scoreSortType: 'DESC', ...(T.vecka ? { recurrenceStartDate: '2026-12-21T00:00:00Z', recurrenceDuration: 'P7D', recurrenceRule: 'FREQ=WEEKLY;INTERVAL=1' } : {}) }, relationships: { gameCenterDetail: rel('gameCenterDetails', gc.id) } } })).data;
+      // veckotopplistan: Apple vill ha perioden med tidsdel; formerna prövas i tur och ordning (18 dec: 'P7D' avvisades)
+      const form = T.vecka ? ['PT168H'] : [null];   // regeln: bara MINUTELY|HOURLY|DAILY godtas, alltså varje 7:e dag
+      for (const [i, dur] of form.entries()) {
+        try {
+          t = (await call('POST', '/v1/gameCenterLeaderboards', { data: { type: 'gameCenterLeaderboards', attributes: { referenceName: T.ref, vendorIdentifier: T.id, defaultFormatter: 'INTEGER', submissionType: 'BEST_SCORE', scoreSortType: 'DESC', ...(dur ? { recurrenceStartDate: '2026-12-21T00:00:00Z', recurrenceDuration: dur, recurrenceRule: 'FREQ=DAILY;INTERVAL=7' } : {}) }, relationships: { gameCenterDetail: rel('gameCenterDetails', gc.id) } } })).data;
+          if (dur) console.log(`  perioden ${dur} godtogs`);
+          break;
+        } catch (e) { if (i === form.length - 1 || !/recurrence/i.test(e.message)) throw e; console.log(`  ${dur} avvisades: ${e.message.match(/"detail" : "([^"]*)/)?.[1] || e.message.slice(0, 120)}`); }
+      }
       console.log(`+ topplista ${T.id} (${t.id})`);
     } else console.log(`✓ topplista ${T.id}`);
     const loc = await alla(`/v1/gameCenterLeaderboards/${t.id}/localizations`);
