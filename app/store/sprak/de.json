@@ -13,6 +13,7 @@
   "v30": ["Uhrwerk erwacht", "Wecke Etage 30.", "Du hast Etage 30 geweckt."],
   "v40": ["Sturmdach erwacht", "Wecke Etage 40.", "Du hast Etage 40 geweckt."],
   "v50": ["Turmspitze", "Wecke den ganzen Laternenboden (Etage 50).", "Du hast den ganzen Laternenboden geweckt (Etage 50)."],
+  "v60": ["Das große Glockenspiel", "Läute das große Glockenspiel ganz oben (Etage 60).", "Du hast das große Glockenspiel geläutet (Etage 60)."],
   "lyktor": ["Laternensammlerin", "Finde alle zehn Laternen.", "Du hast alle zehn Laternen gefunden."],
   "glid300": ["Himmelstänzerin", "Gleite insgesamt 5 Minuten.", "Du bist insgesamt 5 Minuten geglitten."],
   "svit7": ["Eine Glockenwoche", "Halte eine Serie von 7 Tagen.", "Du hast eine Serie von 7 Tagen gehalten."],

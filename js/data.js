@@ -1,14 +1,15 @@
 // Kitebell Tower – världarna, drakdelarna, invånarna, gåvorna, uppdragen och «Fler spel».
 // All text är par [engelska, svenska].
 
-// Var tionde våning är en ny värld (våning 1–9, 10–19, 20–29, 30–39, 40–49), sedan börjar varvet om med starkare vind.
-// Lyktloftet (världen högst upp) kom i 1.1.
+// Var tionde våning är en ny värld (våning 1–9, 10–19, 20–29, 30–39, 40–49, 50–59), sedan börjar varvet om med starkare vind.
+// Lyktloftet kom i 1.1. Klockspelet (s6, 18 dec) är världen högst upp: när dess sista klocka ringer (våning 60) kommer slutet.
 export const WORLDS = [
   { id: 'ivy', saml: 1, name: ['Ivy Halls', 'Murgrönssalarna'], sky: ['#f2b88a', '#f2dca0', '#fff4dc'], wall: '#b0a898', about: ['Sleepy stone halls wrapped in ivy. The sun is just rising.', 'Sömniga stensalar inlindade i murgröna. Solen har precis gått upp.'] },
   { id: 'cloud', saml: 1, name: ['Cloud Garden', 'Molnträdgården'], sky: ['#6cc4e4', '#a8e4f0', '#fff4dc'], wall: '#d8c8ac', about: ['Flower pots on the window sills and warm updrafts between the clouds.', 'Blomkrukor i fönstren och varma uppvindar mellan molnen.'] },
   { id: 'clock', saml: 1, name: ['The Clockwork', 'Urverket'], sky: ['#e8a868', '#f2c27e', '#f2dca0'], wall: '#c8503e', about: ['Brass cogs that never stopped turning, even when the wind slept.', 'Kugghjul i mässing som aldrig slutade snurra, inte ens när vinden sov.'] },
   { id: 'storm', saml: 1, name: ['Storm Roof', 'Stormtaket'], sky: ['#4e3a5c', '#6a5a7c', '#8a7c94'], wall: '#6a8ea4', about: ['Slate tiles, lightning and the crows\' own nests. Hold on to your kite!', 'Skifferplattor, blixtar och kråkornas egna bon. Håll i draken!'] },
   { id: 'lantern', name: ['Lantern Loft', 'Lyktloftet'], sky: ['#2a1c3e', '#46305e', '#6a4a7c'], wall: '#6c5278', ny: '1.1', about: ['Paper lanterns, sleepy bats and the moths who light the way. Find all ten lanterns!', 'Papperslyktor, sömniga fladdermöss och malarna som lyser upp vägen. Hitta alla tio lyktor!'] },
+  { id: 'chime', name: ['The Carillon', 'Klockspelet'], sky: ['#c8604a', '#ee9a5c', '#ffd890'], wall: '#9a6a48', ny: '1.2', about: ['The great carillon at the very top, silent for a hundred years. Ring every bell and wake it!', 'Det stora klockspelet allra högst upp, tyst i hundra år. Ring i varje klocka och väck det!'] },
 ];
 export const FLOOR_H = 480;        // en våning i pixlar (8 px = 1 meter, alltså 60 m per våning)
 export const PX_PER_M = 8;
@@ -16,7 +17,7 @@ export const PX_PER_M = 8;
 export const worldOf = (floor1) => WORLDS[Math.floor(Math.max(0, floor1) / 10) % WORLDS.length];
 export const worldIdx = (floor1) => Math.floor(Math.max(0, floor1) / 10) % WORLDS.length;
 export const lapOf = (floor1) => Math.floor(floor1 / (10 * WORLDS.length));
-export const NY = '1.1';          // versionen med det senaste nya innehållet («Nytt»-märket)
+export const NY = '1.2';          // versionen med det senaste nya innehållet («Nytt»-märket)
 export const LANTERNS = 10;       // lyktorna i Lyktloftet (en per våning)
 
 // invånarna som vaknar när klockan ringer (en per värld) och deras hälsningar
@@ -26,6 +27,7 @@ export const FOLK = {
   clock: { name: 'Kuggis', who: ['the clock beetle', 'urverksbaggen'], spr: 'kuggis' },
   storm: { name: 'Tova', who: ['the storm owl', 'stormugglan'], spr: 'tova' },
   lantern: { name: 'Lumi', who: ['the lantern moth', 'lyktmalen'], spr: 'lumi' },
+  chime: { name: 'Tilda', who: ['the bell swallow', 'klocksvalan'], spr: 'tilda' },
 };
 export const HELLO = [
   ['Thank you, Wren!', 'Tack, Wren!'], ['The bell! I heard the bell!', 'Klockan! Jag hörde klockan!'], ['Our floor is awake again!', 'Vår våning är vaken igen!'],
@@ -55,6 +57,8 @@ export const LOOKS = {
   skiffer: { name: ['Slate kite', 'Skifferdraken'], short: ['Slate', 'Skiffer'], a: '#4e6e86', b: '#8cb0c0', tail: ['#364e68', '#6a8ea4', '#8cb0c0'], saml: 'storm' },
   // Vinterklockorna (s1): alla tolv frostklockor
   vinter: { name: ['Winter kite', 'Vinterdraken'], short: ['Winter', 'Vinter'], a: '#b8d8ff', b: '#fff8ec', tail: ['#fff8ec', '#b8d8ff', '#5a90dc'], frost: 1 },
+  // s6: slutet (det stora klockspelet på våning 60)
+  klockspel: { name: ['Carillon kite', 'Klockspelsdraken'], short: ['Carillon', 'Klockspel'], a: '#f6d050', b: '#c8503e', tail: ['#fff0a0', '#f6d050', '#d8a030', '#c8503e'], slut: 1 },
 };
 // samlingarna (s7): tio saker per värld, som lyktorna i Lyktloftet. Alla tio = en drake och 200 fjädrar
 export const SAML = {
@@ -106,6 +110,8 @@ export const ACH = [
   { id: 'v30', p: 40, icon: 'tower', name: ['Clockwork awake', 'Urverket vaknar'], how: ['Wake floor 30.', 'Väck våning 30.'] },
   { id: 'v40', p: 60, icon: 'tower', name: ['Storm Roof awake', 'Stormtaket vaknar'], how: ['Wake floor 40.', 'Väck våning 40.'] },
   { id: 'v50', p: 100, icon: 'lantern', name: ['Top of the tower', 'Tornets topp'], how: ['Wake all of the Lantern Loft (floor 50).', 'Väck hela Lyktloftet (våning 50).'] },
+  // s6: Klockspelet, den sjätte världen (våning 50–59), och slutet när det stora klockspelet ringer
+  { id: 'v60', p: 100, icon: 'bell', name: ['The great carillon', 'Det stora klockspelet'], how: ['Ring the great carillon at the top (floor 60).', 'Ring i det stora klockspelet högst upp (våning 60).'] },
   { id: 'lyktor', p: 80, icon: 'lantern', name: ['Lantern collector', 'Lyktsamlaren'], how: ['Find all ten lanterns.', 'Hitta alla tio lyktor.'] },
   { id: 'glid300', p: 30, icon: 'kite', name: ['Sky dancer', 'Himlens dansare'], how: ['Glide for 5 minutes in total.', 'Glid i sammanlagt 5 minuter.'] },
   { id: 'svit7', p: 40, icon: 'streak', name: ['A week of bells', 'En vecka med klockor'], how: ['Keep a 7-day streak.', 'Håll sviten i 7 dagar.'] },

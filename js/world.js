@@ -15,7 +15,7 @@ export function rng(seed) {
 }
 export const hashStr = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const KIND = ['stone', 'cloud', 'brass', 'slate', 'lantern'];
+const KIND = ['stone', 'cloud', 'brass', 'slate', 'lantern', 'bronze'];
 
 // svårigheten för våning f (0 = första). daily ger en brantare kurva (dagens torn är kort och intensivt)
 export function difficulty(f, daily = false) {
@@ -56,6 +56,7 @@ function genFloor(seed, f, daily) {
     // stormvåningen (s5): sista våningen i varje värld, där stormen stiger underifrån. Inte i dagens torn
     storm: !daily && floor1 % 10 === 9 };
   const LYKT = wIdx === 4;             // Lyktloftet (1.1): fladdermöss, lyktgången och en lykta att samla per våning
+  const KLOCK = wIdx === 5;            // Klockspelet (s6): klockbalkar som gungar, och allt man mött på vägen upp
   // golvet (förra våningens klockavsats) – hela bredden
   F.ledges.push({ x: 0, y: y0, w: PW, kind, base: true });
   let prev = { x: 0, w: PW }, y = y0 + Math.round(D.row * 0.9), n = 0, fid = 0;
@@ -90,7 +91,7 @@ function genFloor(seed, f, daily) {
     // faror mellan förra raden och den här
     if (!opts.safe && n > 0) {
       if (r() < D.crow) { const span = 50 + r() * 70, cx = (prev.x + prev.w / 2 + l.x + l.w / 2) / 2; F.crows.push({ y: Math.round(yy - D.row * (0.42 + r() * 0.16)), xa: Math.round(clamp(cx - span / 2, 8, PW - 8)), xb: Math.round(clamp(cx + span / 2, 8, PW - 8)), v: D.crowV * (0.8 + r() * 0.4), ph: r() * 10 }); }
-      else if (LYKT && r() < 0.55) {
+      else if ((LYKT && r() < 0.55) || (KLOCK && r() < 0.25)) {
         // fladdermusen flyger en åtta mellan raderna
         const bx = (prev.x + prev.w / 2 + l.x + l.w / 2) / 2, ax = Math.round(Math.min(24 + r() * 26, bx - 10, PW - 10 - bx));
         F.bats.push({ x: Math.round(bx), y: Math.round(yy - D.row * 0.5), ax: Math.max(8, ax), ay: 6 + Math.round(r() * 6), per: 3 + r() * 1.8, ph: r() * 10 });
@@ -137,6 +138,17 @@ function genFloor(seed, f, daily) {
       row(y, { safe: true, still: true }); y += D.row;
     },
     // lyktgången (1.1): tre smala lyktbalkar som gungar i sidled, i sicksack uppåt, med en fladdermus i mitten
+    // klockgången (s6): tre bronsbalkar med var sin liten klocka under, som gungar i otakt, och ett kugghjul emellan
+    klockgang: () => {
+      const w = 38;
+      for (let k = 0; k < 3 && y < top - D.row; k++) {
+        const side = k % 2 ? -1 : 1, x = Math.round(clamp(prev.x + prev.w / 2 + side * 32 - w / 2, 22, PW - 22 - w));
+        const l = { x, y: Math.round(y), w, kind, chime: true, mv: { amp: 12, per: 2.8 + k * 0.5, ph: k * 1.7 } };
+        F.ledges.push(l); feather(x + w / 2, y + 18);
+        if (k === 1 && D.gear > 0) F.gears.push({ x: Math.round(clamp(PW - x - w / 2, 14, PW - 14)), y: Math.round(y + D.row * 0.45), r: 8, amp: 12, per: 2.6, ph: r() * 10 });
+        prev = l; n++; y += D.row * 0.88;
+      }
+    },
     lyktgang: () => {
       const w = 36;
       for (let k = 0; k < 3 && y < top - D.row; k++) {
@@ -148,12 +160,12 @@ function genFloor(seed, f, daily) {
       }
     },
   };
-  const blockNames = wIdx === 4 ? ['lyktgang', 'trappa', 'lyktgang', 'korridor'] : wIdx === 2 ? ['kuggport', 'trappa', 'kuggport', 'skorsten'] : wIdx === 1 ? ['skorsten', 'trappa', 'skorsten'] : wIdx === 3 ? ['korridor', 'trappa', 'korridor'] : ['trappa', 'skorsten', 'korridor'];
+  const blockNames = KLOCK ? ['klockgang', 'kuggport', 'klockgang', 'korridor', 'skorsten'] : wIdx === 4 ? ['lyktgang', 'trappa', 'lyktgang', 'korridor'] : wIdx === 2 ? ['kuggport', 'trappa', 'kuggport', 'skorsten'] : wIdx === 1 ? ['skorsten', 'trappa', 'skorsten'] : wIdx === 3 ? ['korridor', 'trappa', 'korridor'] : ['trappa', 'skorsten', 'korridor'];
 
   while (y < top - D.row * 1.05) {
     if (n > 1 && y < top - D.row * 3.2 && r() < D.block) {
       const b = blockNames[Math.floor(r() * blockNames.length)];
-      if ((b === 'korridor' && D.crow > 0) || (b === 'kuggport' && D.gear > 0) || b === 'trappa' || b === 'skorsten' || b === 'lyktgang') { BLOCKS[b](); continue; }
+      if ((b === 'korridor' && D.crow > 0) || (b === 'kuggport' && D.gear > 0) || b === 'trappa' || b === 'skorsten' || b === 'lyktgang' || b === 'klockgang') { BLOCKS[b](); continue; }
     }
     row(y, { gap: n === 0 ? false : undefined });
     y += D.row * (0.9 + r() * 0.2);

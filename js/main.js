@@ -38,8 +38,14 @@ G.onBell = (k) => {
   questDone(questAdd('klockor', 1));
   if (MILES.has(fl)) G.st8('vaning_' + fl);
   if (S.tot.bells === 1) { G.st8('forsta_vinst'); if (canAsk()) G.show('notis'); }
+  // slutet (s6): klockan högst upp i Klockspelet (våningsindex 58, sedan står man på våning 60) ringer det stora klockspelet. Klockspelsdraken + 500 fjädrar
+  if (fl === 59) {
+    S.looks.klockspel = 1; S.feathers += 500; persist();
+    play('varld'); setTimeout(() => play('klocka'), 700); setTimeout(() => play('samling', 0.8), 1600);
+    G.show('slut', {});
+    G.st8('slutet'); happyMoment('varld', S.days.length);
+  } else if (fl % 10 === 0) {
   // ny värld var tionde våning: en större ruta med en bit av den nya väggen (u6)
-  if (fl % 10 === 0) {
     const wi = worldIdx(fl + 1);
     play('varld');
     G.show('world', { world: wi, fl });
@@ -147,6 +153,15 @@ function boot() {
   document.addEventListener('visibilitychange', () => { if (document.hidden) G.st8('session_slut'); });
   gcStart().then(ach).catch(() => {});
   // 1.1: berätta om det nya för den som spelat förut (en gång). Nya spelare hittar det själva
+  // s6: Klockspelet, den sjätte världen. Den som redan klättrat förbi våning 60 får slutet direkt (och draken)
+  if (!S.seen.ny12) {
+    S.seen.ny12 = 1; S.seen.ny11 = 1; persist();
+    if (!isNew && S.sessions > 1) {
+      if (S.rung >= 58) { S.looks.klockspel = 1; S.feathers += 500; persist(); G.show('slut', {}); G.st8('slutet_efterhand'); }
+      else G.show('reward', { world: 5, title: L(['New: the Carillon', 'Nytt: Klockspelet']), body: L(['A sixth world at the very top (floors 50–59) and an ending when the great carillon rings on floor 60.', 'En sjätte värld allra högst upp (våning 50–59) och ett slut när det stora klockspelet ringer på våning 60.']) });
+      G.st8('nytt_12');
+    }
+  }
   if (!S.seen.ny11) { S.seen.ny11 = 1; persist(); if (!isNew && S.sessions > 1) { G.show('reward', { icon: 'lantern', title: L(['New: the Lantern Loft', 'Nytt: Lyktloftet']), body: L(['A fifth world at the top of the tower, ten lanterns to find, companions, new kites and achievements.', 'En femte värld högst upp i tornet, tio lyktor att hitta, följeslagare, nya drakar och prestationer.']) }); G.st8('nytt_11'); } }
   // Vinterklockorna (s1): en gång per vinter, inte vid allra första starten (då går spelet rakt in i guiden)
   const vk = vinterNyckel();

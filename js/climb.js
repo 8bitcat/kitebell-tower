@@ -17,7 +17,7 @@ import { dailyTower, starsFor, weeklyTower } from './daily.js';
 export const MAIN = makeTower('kitebell');
 let R = null;                         // pågående klättring
 export const current = () => R;
-const FOLKS = ['ivy', 'cloud', 'clock', 'storm', 'lantern'];
+const FOLKS = ['ivy', 'cloud', 'clock', 'storm', 'lantern', 'chime'];
 
 // ---------- start ----------
 export function startClimb(floor = checkpoint()) {
@@ -291,6 +291,7 @@ export function drawClimb(c) {
   // himlen (syns genom fönstren och vid sidorna)
   sky(c, 0, 0, V.W, V.H, wo.sky);
   if (wo.id === 'lantern') for (let i = 0; i < 40; i++) { const sx = Math.floor(rnd(i * 13 + 5) * V.W), sy = Math.floor((rnd(i * 7 + 2) * V.H + R.cam * 0.05) % V.H); if (Math.floor(G.t * 2 + i) % 9) rect(c, sx, sy, 1, 1, PAL.cream0); }
+  if (wo.id === 'chime') for (let i = 0; i < 26; i++) { const sx = Math.floor(rnd(i * 11 + 3) * V.W), sy = Math.floor(V.H - ((rnd(i * 5 + 1) * V.H + G.t * (6 + (i % 4) * 3) + R.cam * 0.05) % V.H)); rect(c, sx, sy, 1, 1, i % 3 ? PAL.gold0 : PAL.cream0); }
   wind(c, 0, 0, V.W, V.H, t, 0.25, PAL.cream0, R.cam * 0.2);
   c.save(); c.translate(shake, 0);
   // våningarna som syns
@@ -383,6 +384,7 @@ function drawWall(c, f, X) {
       if (F.world === 0) { for (let k = 0; k < 5; k++) spr(c, 'ivy', dx + (k % 2) * 3, dy + k * 4); }
       else if (F.world === 1) spr(c, 'pot', dx, dy);
       else if (F.world === 2) { const a = t0() * (i % 2 ? 1 : -1); disc(c, dx + 6, dy + 6, 8, selout(PAL.gold3)); disc(c, dx + 6, dy + 6, 7, PAL.gold2); disc(c, dx + 5, dy + 5, 5, PAL.gold1); rect(c, dx + 6 + Math.round(Math.cos(a) * 4), dy + 6 + Math.round(Math.sin(a) * 4), 2, 2, PAL.gold0); disc(c, dx + 6, dy + 6, 2, PAL.gold3); }
+      else if (F.world === 5) { if (i % 2) { rect(c, dx + 3, dy - 8, 1, 8, PAL.tra4); miniBell(c, dx, dy, Math.round(Math.sin(G.t * 2 + i) * 1.2)); } else { rect(c, dx, dy, 2, 1, PAL.gold1); rect(c, dx + 1, dy + 1, 1, 3, PAL.gold1); rect(c, dx - 1, dy + 3, 2, 2, PAL.gold1); } }
       else if (F.world === 4) { if (i % 2) { glow(c, dx + 4, dy + 8, 10, PAL.lamp, 0.6); rect(c, dx + 4, dy - 6, 1, 6, PAL.tra4); spr(c, 'lykta', dx, dy, { alpha: 0.9 }); } else rect(c, dx, dy, 1, 1, PAL.gold0); }
       else { rect(c, dx, dy, 14, 6, darken(stone, 0.3)); rect(c, dx + 1, dy + 1, 12, 4, lighten(stone, 0.12)); rect(c, dx + 1, dy + 1, 12, 1, lighten(stone, 0.3)); }
     }
@@ -420,7 +422,16 @@ function drawFloor(c, f, X) {
   }
   // klockan hänger ovanför klockavsatsen (= golvet för våning f+1); här ritas klockan för våning f
   const by = sy0(F.top) - 34, bx = X + PW / 2;
-  if (by > -40 && by < V.H + 10) {
+  // det stora klockspelet (s6): klockan högst upp i Klockspelet är dubbelt så stor, med småklockor på bjälken
+  if (f === 58 && R.mode === 'main' && by > -60 && by < V.H + 10) {
+    const rung = woke(f), ringing = R.wake && R.wake.floor === f && R.t - R.wake.t0 < 4, swing = ringing ? [0, 1, 0, 2][Math.floor((R.t - R.wake.t0) * 5) % 4] : 0, gy = by - 2;
+    rect(c, bx - 42, gy - 8, 84, 7, selout(PAL.tra2)); rect(c, bx - 41, gy - 7, 82, 5, PAL.tra2); rect(c, bx - 41, gy - 7, 82, 1, PAL.tra0); rect(c, bx - 41, gy - 3, 82, 1, PAL.tra3);
+    rect(c, bx - 40, gy - 1, 81, 2, SHADE);
+    for (const dx of [-38, -27, 20, 31]) { rect(c, bx + dx + 3, gy - 2, 1, 5, PAL.tra4); if (rung) miniBell(c, bx + dx, gy + 3, ringing ? Math.round(Math.sin(R.t * 9 + dx) * 2) : 0); else { rect(c, bx + dx + 1, gy + 3, 5, 5, PAL.st3); rect(c, bx + dx, gy + 8, 7, 1, PAL.st4); } }
+    if (rung) glow(c, bx, gy + 16, 36, PAL.lamp, 0.9);
+    spr(c, 'bigbell', bx - 12, gy, { f: swing, swap: { Y: rung ? PAL.gold1 : PAL.st3, u: rung ? PAL.gold0 : PAL.st2, z: rung ? PAL.gold3 : PAL.st4 } });
+    if (!rung && f === S.rung + 1 && Math.floor(G.t * 2) % 2) text(c, '!', bx + 18, gy + 6, { color: PAL.red1, outline: PAL.ink0 });
+  } else if (by > -40 && by < V.H + 10) {
     const rung = woke(f), swing = R.wake && R.wake.floor === f && R.t - R.wake.t0 < 2.4 ? 1 + (Math.floor((R.t - R.wake.t0) * 6) % 2) : 0;
     rect(c, bx - 25, by - 7, 50, 6, selout(PAL.tra2)); rect(c, bx - 24, by - 6, 48, 4, PAL.tra2); rect(c, bx - 24, by - 6, 48, 1, PAL.tra0); rect(c, bx - 24, by - 3, 48, 1, PAL.tra3);
     rect(c, bx - 23, by - 1, 47, 2, SHADE);
@@ -468,8 +479,14 @@ function drawFloor(c, f, X) {
 const MAT = {
   stone: [PAL.st0, PAL.st2, PAL.st3, PAL.st4], cloud: [PAL.cream0, '#f0e4cc', '#d8c8ac', '#b0a898'],
   brass: [PAL.gold0, PAL.gold1, PAL.gold2, PAL.gold3], slate: ['#8cb0c0', '#6a8ea4', '#4e6e86', '#364e68'],
-  lantern: [PAL.tra0, PAL.tra1, PAL.tra2, PAL.tra3],
+  lantern: [PAL.tra0, PAL.tra1, PAL.tra2, PAL.tra3], bronze: ['#e8b878', '#c98e52', '#a46a3a', '#7c4a2a'],
 };
+// en liten mässingsklocka (7×7) som dekor i Klockspelet (s6); sw = gungningen i bildpunkter
+function miniBell(c, x, y, sw = 0) {
+  x += sw;
+  rect(c, x + 2, y, 3, 1, PAL.gold3); rect(c, x + 1, y + 1, 5, 4, selout(PAL.gold2)); rect(c, x + 2, y + 1, 3, 4, PAL.gold1);
+  rect(c, x + 2, y + 2, 1, 2, PAL.gold0); rect(c, x, y + 5, 7, 1, PAL.gold3); rect(c, x + 3, y + 6, 1, 1, PAL.ink1);
+}
 function drawBase(c, F, l, X, ly) {
   const awake = F.f === 0 || woke(F.f - 1), M = MAT[F.kind] || MAT.stone;
   const m = awake ? M : M.map((col) => mix(col, PAL.st5, 0.55));
@@ -490,6 +507,7 @@ function drawLedge(c, F, l, lx, ly) {
   if (kind === 'brass') for (let x = 3; x < w - 2; x += 10) { rect(c, lx + x, ly + 2, 2, 2, C[2]); rect(c, lx + x, ly + 2, 1, 1, PAL.gold0); }
   if (kind === 'cloud') { for (const [dx, dy, r] of [[4, 2, 4], [w - 4, 2, 4], [w / 2, 0, 5]]) disc(c, lx + dx, ly + dy, r + 1, edge); for (const [dx, dy, r] of [[4, 2, 4], [w - 4, 2, 4], [w / 2, 0, 5]]) { disc(c, lx + dx, ly + dy, r, C[1]); disc(c, lx + dx - 1, ly + dy - 1, r - 2, C[0]); } }
   if (kind === 'stone' && F.world === 0 && w > 30) { spr(c, 'ivy', lx + 4, ly + 6); spr(c, 'ivy', lx + 6, ly + 10); }
+  if (kind === 'bronze') { for (let x = 5; x < w - 2; x += 9) { rect(c, lx + x, ly + 2, 2, 2, C[3]); rect(c, lx + x, ly + 2, 1, 1, C[0]); } if (l.chime) { rect(c, lx + w / 2, ly + 7, 1, 3, PAL.tra4); miniBell(c, lx + w / 2 - 3, ly + 10, Math.round(Math.sin(G.t * 3 + l.x) * 1.4)); } }
   if (kind === 'lantern') { for (let x = 9; x < w - 2; x += 14) { rect(c, lx + x, ly + 1, 1, 5, C[3]); rect(c, lx + x + 1, ly + 1, 1, 4, C[0]); } if (l.lamp) { rect(c, lx + w / 2, ly + 7, 1, 3, PAL.tra4); glow(c, lx + w / 2, ly + 15, 9, PAL.lamp, 0.7); spr(c, 'lykta', lx + w / 2 - 4, ly + 9); } }
   if (l.spike) {
     const sx = lx + (l.spike[0] - l.x), sw = l.spike[1] - l.spike[0], se = selout(PAL.st3);

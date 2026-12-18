@@ -20,7 +20,7 @@ async function sida(vp, dpr, golv, hopp) {
   await pg.addInitScript(() => {
     window.__utanHud = 1;
     localStorage.setItem('kitebell.save', JSON.stringify({ v: 1, feathers: 640, rung: 47, look: 'lykta', looks: { lapp: 1, lykta: 1 }, pets: { mal: 1 }, pet: 'mal',
-      lyktor: { 0: 1, 1: 1, 2: 1, 3: 1 }, seen: { first: 1, tut: 1, ny11: 1, atGuide: 1, kedja: 1, offerNyckel: 1, offerSilke: 1 }, sessions: 9 }));
+      lyktor: { 0: 1, 1: 1, 2: 1, 3: 1 }, seen: { first: 1, tut: 1, ny11: 1, ny12: 1, atGuide: 1, kedja: 1, offerNyckel: 1, offerSilke: 1 }, sessions: 9 }));
     localStorage.setItem('kitebell.ljud', JSON.stringify({ music: false, sfx: false }));
   });
   await pg.goto(`http://127.0.0.1:${PORT}/?lang=en`);

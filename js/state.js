@@ -73,7 +73,7 @@ export const featherMul = () => (kop.own.nyckel ? 2 : 1);
 // prestationerna (1.1): räknas fram ur sparläget. → de som är nya sedan förra gången
 export function newAchievements() {
   const fl = S.rung + 1, full = PARTS.some((p) => (S.parts[p.id] | 0) >= p.cost.length);
-  const have = { forsta: S.tot.bells >= 1, v10: fl >= 10, v20: fl >= 20, v30: fl >= 30, v40: fl >= 40, v50: fl >= 50, lyktor: lanternCount() >= LANTERNS,
+  const have = { forsta: S.tot.bells >= 1, v10: fl >= 10, v20: fl >= 20, v30: fl >= 30, v40: fl >= 40, v50: fl >= 50, v60: fl >= 59, lyktor: lanternCount() >= LANTERNS,
     glid300: S.tot.glide >= 300, svit7: S.streak.best >= 7, dagens3: Object.values(S.daily).some((d) => d.stars >= 3), drake: full };
   const out = [];
   for (const a of ACH) if (have[a.id] && !S.ach[a.id]) { S.ach[a.id] = Date.now(); out.push(a); }

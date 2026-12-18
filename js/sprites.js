@@ -65,6 +65,12 @@ export const SPR = {
       ['.....kk.......', '....kYYk......', '...kkkkkk.....', '....kYYYYk....', '...kYuYYYYk...', '...kYuYYYYk...', '....kYuYYYYk..', '...kYuYYYYYk..', '...kYYYYYYYYk.', '..kYYYYYYYYYk.', '.kkkkkkkkkkkkk', '......kzk.....', '.......k......'],
     ],
   },
+  // s6: det stora klockspelets klocka (24×21) i samma bildpunktsstorlek som allt annat. Y/u/z byts som för bell
+  bigbell: { p: P(), f: [
+    ['...........kk...........', '..........kYYk..........', '.........kkkkkk.........', '.........kYYYYk.........', '........kYuYYYYk........', '........kYuYYYYk........', '........kYuYYYYk........', '.......kYuYYYYYYk.......', '.......kYuYYYYYYk.......', '.......kYuYYYYYYk.......', '......kYuYYYYYYYYk......', '......kYuYYYYYYYzk......', '.....kYuYYYYYYYYYzk.....', '....kYYYYYYYYYYYYYzk....', '...kYYYYYYYYYYYYYYYzk...', '..kYYYYYYYYYYYYYYYYYzk..', '.kkkkkkkkkkkkkkkkkkkkkk.', '..kzzzzzzzzzzzzzzzzzzk..', '...kkkkkkkkkkkkkkkkkk...', '..........kzzk..........', '...........kk...........'],
+    ['............kk..........', '...........kYYk.........', '..........kkkkkk........', '..........kYYYYk........', '.........kYuYYYYk.......', '.........kYuYYYYk.......', '.........kYuYYYYk.......', '.......kYuYYYYYYk.......', '.......kYuYYYYYYk.......', '.......kYuYYYYYYk.......', '......kYuYYYYYYYYk......', '......kYuYYYYYYYzk......', '.....kYuYYYYYYYYYzk.....', '....kYYYYYYYYYYYYYzk....', '..kYYYYYYYYYYYYYYYzk....', '.kYYYYYYYYYYYYYYYYYzk...', 'kkkkkkkkkkkkkkkkkkkkkk..', '.kzzzzzzzzzzzzzzzzzzk...', '..kkkkkkkkkkkkkkkkkk....', '.........kzzk...........', '..........kk............'],
+    ['..........kk............', '.........kYYk...........', '........kkkkkk..........', '........kYYYYk..........', '.......kYuYYYYk.........', '.......kYuYYYYk.........', '.......kYuYYYYk.........', '.......kYuYYYYYYk.......', '.......kYuYYYYYYk.......', '.......kYuYYYYYYk.......', '......kYuYYYYYYYYk......', '......kYuYYYYYYYzk......', '.....kYuYYYYYYYYYzk.....', '....kYYYYYYYYYYYYYzk....', '....kYYYYYYYYYYYYYYYzk..', '...kYYYYYYYYYYYYYYYYYzk.', '..kkkkkkkkkkkkkkkkkkkkkk', '...kzzzzzzzzzzzzzzzzzzk.', '....kkkkkkkkkkkkkkkkkk..', '...........kzzk.........', '............kk..........'],
+  ] },
   // invånarna (12×12): klockmusen Pim, molnfåret Nimbus, urverksbaggen Kuggis, stormugglan Tova
   pim: { p: P(), f: [
     ['.kk.....kk..', 'kqqk...kqqk.', 'kqkkkkkkqk..', '.kkrrrrkk...', '.kaaaaaak...', 'kaabaabaak..', 'kaaaqqaaak..', '.kaaaaaak...', '..kyyyyk....', '.kaaaaaak..k', '.kaaaaaakkak', '..kk..kk.kk.'],
@@ -90,6 +96,11 @@ export const SPR = {
   bat: { p: P(), f: [['k..........k', 'kk........kk', 'kvk.k..k.kvk', 'kvvkVkkVkvvk', 'kvvvVVVVvvvk', '.kvvVyVyVvk.', '..kkVVVVkk..', '....kwwk....'], ['............', '....k..k....', '...kVkkVk...', '..kvVVVVvk..', '.kvvVyVyVvvk', 'kvvkVVVVkvvk', 'kvk.kwwk.kvk', 'kk...kk...kk']] },
   lykta: { p: P(), f: [['....k....', '...kzk...', '..kkkkk..', '.krrrrrk.', 'krruuurrk', 'kryuuuyrk', 'kryuuuyrk', 'krruuurrk', '.krrrrrk.', '..kkkkk..', '...kyk...', '....k....']] },
   lumi: { p: P(), f: [['..k......k..', '...k....k...', '.kk.kkkk.kk.', 'knnkhhhhknnk', 'knqkhbhbknqk', 'knnkhhhhknnk', 'knnnkhhknnnk', '.knqkhhkqnk.', '..kkkhhkkk..', '....khhk.kyk', '.....kk..kyk', '.........kk.'], ['..k......k..', '..k......k..', 'kkk.kkkk.kkk', 'knnkhhhhknnk', 'knqkhbhbknqk', 'knnkhhhhknnk', '.knnkhhknnk.', '..kqkhhkqk..', '...kkhhkk...', '....khhk.kyk', '.....kk..kyk', '.........kk.']] },
+  // s6: klocksvalan Tilda (12×12) i Klockspelet, med en liten klockhammare i mässing
+  tilda: { p: P(), f: [
+    ['...kkkk.....', '..kJJJJk....', '.kJJJwbk....', '.kJJJbbkyk..', '.kJJrrrk.kk.', 'kJJJrnnnk.kY', 'kJJJnnnnkkYk', 'kJJJnnnnkh..', '.kJJnnnkh...', 'kJkkkkkk....', 'kk..kE.kE...', 'k...kk.kk...'],
+    ['...kkkk.kYk.', '..kJJJJk.kYk', '.kJJJkkk.h..', '.kJJJbbkykh.', '.kJJrrrk.kh.', 'kJJJrnnnkh..', 'kJJJnnnnk...', 'kJJJnnnnk...', '.kJJnnnk....', 'kJkkkkkk....', 'kk..kE.kE...', 'k...kk.kk...'],
+  ] },
   sparv: { p: P(), f: [['....kkk..', '..kkhhhk.', '.kTThhbhk', 'kTTThhhhy', '.knnnhhk.', '..kknnk..', '....kk...'], ['.kk.kkk..', 'kTTkhhhk.', '.kTThhbhk', '..kThhhhy', '.knnnhhk.', '..kknnk..', '....kk...']] },
   mal: { p: P(), f: [['.k.....k.', '..k...k..', 'kk.khk.kk', 'knkhhhknk', 'kqnkhknqk', '.kk.k.kk.', '.........'], ['..k...k..', '..k...k..', '.kkkhkkk.', 'knnhhhnnk', '.kqkhkqk.', '..k.k.k..', '.........']] },
   uggla: { p: P(), f: [['.k.....k.', '.kSkkkSk.', 'kSSSSSSSk', 'kSwbSwbSk', 'kSSSySSSk', 'kSaaSaaSk', '.kSaaaSk.', '..kykyk..', '.........'], ['.k.....k.', '.kSkkkSk.', 'kSSSSSSSk', 'kSkkSkkSk', 'kSSSySSSk', 'kSaaSaaSk', '.kSaaaSk.', '..kykyk..', '.........']] },

@@ -25,7 +25,7 @@ import { shareResult } from './share.js';
 
 const openUrl = (u) => { try { window.open(u, '_blank'); } catch { /* ok */ } };
 const fmt = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
-const FOLKS = ['ivy', 'cloud', 'clock', 'storm', 'lantern'];
+const FOLKS = ['ivy', 'cloud', 'clock', 'storm', 'lantern', 'chime'];
 function bar(c, x, y, w, f, col = PAL.grn1) { rect(c, x, y, w, 7, PAL.tra4); rect(c, x + 1, y + 1, w - 2, 5, PAL.tra3); const fw = Math.round((w - 2) * Math.max(0, Math.min(1, f))); rect(c, x + 1, y + 1, fw, 5, col); rect(c, x + 1, y + 1, fw, 1, PAL.cream0); }
 // «Nytt»-märket (1.1): en liten röd lapp
 function nyTag(c, x, y) { const t = L(['NEW', 'NY']), w = textW(t) + 6; rect(c, x, y, w, 10, selout(PAL.red2)); rect(c, x + 1, y + 1, w - 2, 8, PAL.red1); text(c, t, x + w / 2, y + 2, { align: 'c', color: PAL.cream0 }); }
@@ -368,7 +368,7 @@ function atelierLooks(c, r) {
       if (k === 'regnbage') { G.modal = 'shop'; G.mdata = { mark: 'silke' }; return; }
       if (k === 'norrsken') { G.modal = 'shop'; G.mdata = { mark: 'norrsken' }; return; }
       if (Lk.cost) { if (buyLook(k)) { play('del_ny'); G.st8('drake_' + k); say1(L(['The {0} is yours!', '{0} är din!'], L(Lk.name))); } else say1(L(['{0} feathers needed.', '{0} fjädrar behövs.'], Lk.cost)); return; }
-      say1(Lk.frost ? L(FROST.how) : Lk.saml ? L(SAML[Lk.saml].how) : k === 'lykta' ? L(['Find all ten lanterns in the Lantern Loft.', 'Hitta alla tio lyktor i Lyktloftet.']) : L(['Day 7 of the daily gift gives this kite.', 'Dag 7 i dagens gåva ger den här draken.']));
+      say1(Lk.slut ? L(ACH.find((a) => a.id === 'v60').how) : Lk.frost ? L(FROST.how) : Lk.saml ? L(SAML[Lk.saml].how) : k === 'lykta' ? L(['Find all ten lanterns in the Lantern Loft.', 'Hitta alla tio lyktor i Lyktloftet.']) : L(['Day 7 of the daily gift gives this kite.', 'Dag 7 i dagens gåva ger den här draken.']));
     });
   });
   y += Math.ceil(ks.length / per) * 48 + 2;
@@ -457,6 +457,7 @@ const WNEW = [
   ['New: brass cogs move up and down. Time your jump.', 'Nytt: kugghjul i mässing går upp och ned. Hoppa i rätt stund.'],
   ['New: lightning and more crows. Hold on to your kite.', 'Nytt: blixtar och fler kråkor. Håll i draken.'],
   ['New: bats, swinging lanterns and ten lanterns to find.', 'Nytt: fladdermöss, gungande lyktor och tio lyktor att hitta.'],
+  ['New: swinging bell beams, and everything you have met on the way up. The great carillon waits on floor 60!', 'Nytt: gungande klockbalkar och allt du mött på vägen upp. Det stora klockspelet väntar på våning 60!'],
 ];
 M.world = (c, d) => {
   const w = WORLDS[d.world] || WORLDS[0], fl = d.fl | 0;
@@ -478,6 +479,43 @@ M.world = (c, d) => {
   const n1 = para(c, L(w.about), r.x + 4, pennY + 33, r.w - 8, { color: PAL.ink1, align: 'c' });
   para(c, L(WNEW[d.world | 0]), r.x + 4, pennY + 37 + n1 * LINE, r.w - 8, { color: PAL.red2, align: 'c' });
   button(c, r.x + 16, r.y + r.h - 26, r.w - 32, 24, L(['Climb on', 'Klättra vidare']), G.close, { kind: 'red', icon: 'kite' });
+};
+
+// slutet (s6): det stora klockspelet på våning 60 ringer. En kort film: klockan svänger, alla sex invånare
+// hoppar fram en i taget, texten tonar in och sist knappen. Ett tryck på bilden spolar fram.
+M.slut = (c, d) => {
+  const r = modal(c, 224, 312, null, null), el = G.t - (d.t0 ?? (d.t0 = G.t)), w = WORLDS[5];
+  const sx = r.x, sy = r.y + 4, sw = r.w, sh = 150, cx = sx + sw / 2;
+  rect(c, sx - 1, sy - 1, sw + 2, sh + 2, selout(w.wall)); sky(c, sx, sy, sw, sh, w.sky);
+  // solstrålar bakom klockan
+  for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6 + el * 0.25; for (let k = 18; k < 70; k += 3) { const px = Math.round(cx + Math.cos(a) * k), py = Math.round(sy + 58 + Math.sin(a) * k * 0.8); if (px > sx && px < sx + sw - 1 && py > sy && py < sy + sh - 1) rect(c, px, py, 1, 1, PAL.gold0); } }
+  // bjälken och den stora klockan, som svänger när den ringer
+  rect(c, sx + 30, sy + 14, sw - 60, 5, selout(PAL.tra2)); rect(c, sx + 31, sy + 15, sw - 62, 3, PAL.tra1); rect(c, sx + 31, sy + 15, sw - 62, 1, PAL.tra0);
+  const ring = el > 0.6, bf = ring ? [0, 1, 0, 2][Math.floor(el * 5) % 4] : 0;
+  glow(c, cx, sy + 52, ring ? 46 : 30, PAL.lamp, ring ? 1.1 : 0.6);
+  spr(c, 'bigbell', Math.round(cx - 12), sy + 20, { f: bf, swap: { Y: PAL.gold1, u: PAL.gold0, z: PAL.gold3 } });
+  // ljudvågor
+  if (ring) for (let k = 0; k < 3; k++) { const rr = ((el * 30 + k * 14) % 42) + 20; for (let a = -0.9; a <= 0.9; a += 0.15) { rect(c, Math.round(cx + Math.sin(a) * rr), Math.round(sy + 50 - Math.cos(a) * rr * 0.6), 1, 1, PAL.cream0); rect(c, Math.round(cx - Math.sin(a) * rr), Math.round(sy + 50 - Math.cos(a) * rr * 0.6), 1, 1, PAL.cream0); } }
+  // golvet med invånarna, som hoppar fram en i taget
+  rect(c, sx, sy + sh - 22, sw, 22, darken(w.wall, 0.1)); rect(c, sx, sy + sh - 22, sw, 1, lighten(w.wall, 0.3)); rect(c, sx, sy + sh - 21, sw, 1, darken(w.wall, 0.35));
+  for (let i = 0; i < 6; i++) {
+    const t = el - 1.2 - i * 0.45; if (t < 0) continue;
+    const fx = sx + 14 + i * Math.floor((sw - 40) / 5), hop = t < 0.4 ? Math.round(Math.sin(t / 0.4 * Math.PI) * 8) : Math.max(0, Math.round(Math.sin(el * 5 + i) * 2));
+    shadow(c, fx + 6, sy + sh - 22, 7, 2);
+    spr(c, FOLK[FOLKS[i]].spr, fx, sy + sh - 34 - hop, { f: Math.floor(el * 2 + i) % 2 });
+  }
+  // Wren jublar framför
+  if (el > 4) { shadow(c, cx, sy + sh - 6, 8, 2); spr(c, 'wren', cx - 7, sy + sh - 23 - Math.max(0, Math.round(Math.sin(el * 6) * 3)), { f: 5 }); }
+  // konfetti
+  if (ring) for (let i = 0; i < 26; i++) { const px = sx + Math.floor(rnd(i * 7 + 1) * sw), py = sy + Math.floor(((rnd(i * 3 + 2) * sh) + el * (14 + (i % 5) * 6)) % (sh - 22)); rect(c, px, py, 2, 2, [PAL.red1, PAL.gold1, PAL.grn1, PAL.sky0, PAL.cream0][i % 5]); }
+  hit(sx, sy, sw, sh, () => { d.t0 -= 1.5; });
+  // texten tonar in
+  const ty = sy + sh + 6;
+  if (el > 0.8) pennant(c, cx, ty, L(['The great carillon rings!', 'Det stora klockspelet ringer!']));
+  let n = 0;
+  if (el > 3) n = para(c, L(['The whole tower is awake again, from the ivy at the bottom to the bells at the top. Thank you, Wren!', 'Hela tornet är vaket igen, från murgrönan längst ned till klockorna i toppen. Tack, Wren!']), r.x + 6, ty + 22, r.w - 12, { color: PAL.ink1, align: 'c' });
+  if (el > 5) para(c, L(['Carillon kite and 500 feathers are yours. The wind grows stronger and the climb goes on. How high can you go?', 'Klockspelsdraken och 500 fjädrar är dina. Vinden blir starkare och klättringen fortsätter. Hur högt kommer du?']), r.x + 6, ty + 26 + n * LINE, r.w - 12, { color: PAL.red2, align: 'c' });
+  if (el > 6) button(c, r.x + 16, r.y + r.h - 28, r.w - 32, 24, L(['Climb on', 'Klättra vidare']), G.close, { kind: 'red', icon: 'kite' });
 };
 
 // ---------- dagens torn: banan, kompisarna och invånarnas uppdrag ----------

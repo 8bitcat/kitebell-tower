@@ -78,3 +78,4 @@
 - 2026-12-18 s1 Vinterklockorna (1.1.5): snö och tolv frostklockor på våning 2, 6 … 46 i december och januari, Vinterdraken och 300 fjädrar för alla tolv. Säsongen styrs av datumet och kommer tillbaka varje vinter utan nytt släpp.
 - 2026-12-18 s8 Veckans torn (1.1.6): ett eget torn per ISO-vecka i rutan Dagens torn och topplistan kb_veckan i Game Center, som börjar om varje vecka (Apple godtar bara `PT168H` med `FREQ=DAILY;INTERVAL=7`). Topplistan följer med 1.2-inskicket.
 - 2026-12-18 Likhetskoll före inskick: 18 % mot Jarling, 20 % mot Beacon Beat, 1 % mot Santa Surfer (gränsen 30 %).
+- 18 dec: p7 – Kitebell först i «Fler spel» (appar.8bitcat.io, LYFT-listan i appar-8bitcat ade7b05). Syns i alla våra spel inom en timme (klientens cache).
