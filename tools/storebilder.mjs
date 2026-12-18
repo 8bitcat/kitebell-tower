@@ -117,4 +117,10 @@ for (const lang of SPRAK) for (const enh of ENHETER) {
   await pg.close();
 }
 await br.close(); srv.close();
+// App Store godtar inte alfakanal i 6,5"-platsen (18 dec: SPEC_MISMATCH på alla iphone65-bilder), och canvas och
+// Playwright sparar RGBA: gör om allt till RGB
+try {
+  const { execFileSync } = await import('node:child_process');
+  execFileSync('python', ['-c', "import glob,sys\nfrom PIL import Image\nfor f in glob.glob(sys.argv[1]+'/**/*.png',recursive=True):\n  im=Image.open(f)\n  if im.mode!='RGB': im.convert('RGB').save(f,optimize=True)", path.join(ROOT, 'app', 'store', 'skarmbilder')], { stdio: 'inherit' });
+} catch (e) { fel.push('kunde inte ta bort alfakanalen: ' + e.message); }
 console.log(fel.length ? fel.join('\n') : 'inga fel');
