@@ -9,8 +9,13 @@
   What's New på 15 språk. Hemskärmens namn: «Tower Climb» (`ios-linux/variant.sh`).
 - **In-App Event Lyktloftet** (p3) är inskickat 18 dec (inskick 6a44ba57), start 20 dec 10:00, 14 dagar. Bilder:
   `node tools/eventbilder.mjs` (utan HUD, `window.__utanHud`).
-- **Kvar efter 1.2:** s1 Vinterklockorna, s4 spöke i dagens torn, s8 veckans torn, s6 sjätte världen, p7 Fler spel-listan.
-- Prov: `PROV_PORT=8996 node tools/prov.mjs <språk>`, `nytt-prov.mjs <språk>`, `prov-vibra.mjs`, `balans.mjs`, `bot.mjs 40`,
+- **Också ute (självuppdatering):** 1.1.5 Vinterklockorna (s1), 1.1.6 veckans torn (s8, topplistan `kb_veckan`),
+  1.1.7 spöket i dagens torn (s4) + rättelsen av HUD-felet under våning 1, 1.1.8 Klockspelet (s6): sjätte världen
+  våning 50–59 (`WORLDS[5]` id `chime`, avsatsen `bronze`, blocket `klockgang`, klocksvalan `tilda`), den stora klockan
+  (`bigbell`, våningsindex 58) och slutfilmen `M.slut` (main.js `fl === 59`), Klockspelsdraken, prestationen `v60`.
+- **p7:** Kitebell står först i «Fler spel» i alla våra spel: `LYFT` i `D:\GamesProjects\appar-8bitcat\src\index.js`.
+- Prov: `PROV_PORT=8996 node tools/prov.mjs <språk>`, `nytt-prov.mjs <språk>`, `prov-vibra.mjs`, `prov-vinter.mjs`,
+  `prov-veckan.mjs`, `prov-spoke.mjs`, `prov-slut.mjs`, `balans.mjs`, `bot.mjs 40`,
   `i18n-koll.mjs` (0 fel). Port 8984 används av någon annans server – döda den inte.
 - Likhetskoll 18 dec: 18 % mot Jarling, 20 % mot Beacon Beat, 1 % mot Santa Surfer (gränsen 30 %).
 
