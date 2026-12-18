@@ -21,7 +21,8 @@
  },
  "tavlor": {
   "kb_vaningar": ["Korkein kerros", " kerrosta", " kerros"],
-  "kb_dagens": ["Päivän torni", " m", " m"]
+  "kb_dagens": ["Päivän torni", " m", " m"],
+  "kb_veckan": ["Viikon torni", " m", " m"]
  },
  "event": [
   "Lyhtyullakko aukeaa",

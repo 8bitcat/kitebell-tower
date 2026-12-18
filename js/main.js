@@ -115,6 +115,19 @@ G.onDailyOver = (o) => {
   gcPoang('dagens', best);
   ach();
 };
+// veckans torn klart (s8)
+G.onWeeklyOver = (o) => {
+  markDay();
+  const prev = S.veckan[o.week], best = Math.max(prev?.best | 0, o.m), record = !!prev && o.m > (prev.best | 0);
+  S.veckan[o.week] = { best, tries: (prev?.tries || 0) + 1 };
+  persist();
+  G.st8(prev ? 'veckan_igen' : 'veckan_klar');
+  goHome();
+  G.show('wresult', { ...o, best, record });
+  if (record) { play('rekord'); happyMoment('rekord', S.days.length); }
+  gcPoang('veckan', best);
+  ach();
+};
 G.onScreen = () => {};
 
 // ---------- start ----------

@@ -48,6 +48,8 @@ const LOCS = [...Object.keys(SPRAK), ...Object.keys(OVR)];
 const TAVLOR = [
   { id: BOARDS.vaningar, ref: 'Highest floor', namn: ['Highest floor', 'Högsta våningen'], suffix: [' floors', ' våningar'], ett: [' floor', ' våning'] },
   { id: BOARDS.dagens, ref: "Today's tower", namn: ["Today's tower", 'Dagens torn'], suffix: [' m', ' m'], ett: [' m', ' m'] },
+  // s8 (rapporten 18 dec): veckans torn, en topplista som börjar om varje måndag
+  { id: BOARDS.veckan, ref: 'Weekly tower', namn: ['Weekly tower', 'Veckans torn'], suffix: [' m', ' m'], ett: [' m', ' m'], vecka: true },
 ];
 const POANG = ACH.reduce((s, a) => s + a.p, 0);
 if (POANG > 1000 || ACH.some((a) => a.p > 100)) throw new Error(`prestationspoängen: ${POANG}/1000, högst 100 per prestation`);
@@ -86,7 +88,7 @@ if (cmd === 'allt') {
   for (const T of TAVLOR) {
     let t = har.find((x) => x.attributes.vendorIdentifier === T.id);
     if (!t) {
-      t = (await call('POST', '/v1/gameCenterLeaderboards', { data: { type: 'gameCenterLeaderboards', attributes: { referenceName: T.ref, vendorIdentifier: T.id, defaultFormatter: 'INTEGER', submissionType: 'BEST_SCORE', scoreSortType: 'DESC' }, relationships: { gameCenterDetail: rel('gameCenterDetails', gc.id) } } })).data;
+      t = (await call('POST', '/v1/gameCenterLeaderboards', { data: { type: 'gameCenterLeaderboards', attributes: { referenceName: T.ref, vendorIdentifier: T.id, defaultFormatter: 'INTEGER', submissionType: 'BEST_SCORE', scoreSortType: 'DESC', ...(T.vecka ? { recurrenceStartDate: '2026-12-21T00:00:00Z', recurrenceDuration: 'P7D', recurrenceRule: 'FREQ=WEEKLY;INTERVAL=1' } : {}) }, relationships: { gameCenterDetail: rel('gameCenterDetails', gc.id) } } })).data;
       console.log(`+ topplista ${T.id} (${t.id})`);
     } else console.log(`✓ topplista ${T.id}`);
     const loc = await alla(`/v1/gameCenterLeaderboards/${t.id}/localizations`);

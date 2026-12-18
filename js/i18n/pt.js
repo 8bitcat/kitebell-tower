@@ -305,5 +305,13 @@ export default {
     "The {0} and 300 feathers are yours. Pick it under Looks in the Workshop.": "{0} e 300 penas são seus. Escolha em Visual, na Oficina.",
     "Winter Bells": "Sinos de inverno",
     "Snow has reached the tower! Find the twelve frost bells on floors 2, 6, 10 … 46 before February to earn the Winter kite.": "A neve chegou à torre! Encontre os doze sinos de geada nos andares 2, 6, 10 … 46 antes de fevereiro e ganhe a Pipa de Inverno.",
+    "Best this week": "Melhor da semana",
+    "WEEKLY TOWER · WEEK {0}": "TORRE DA SEMANA · SEMANA {0}",
+    "Weekly tower · week {0}": "Torre da semana · semana {0}",
+    "Best this week: {0} m": "Melhor da semana: {0} m",
+    "A new tower every Monday": "Torre nova toda segunda",
+    "Climb": "Escalar",
+    "Leaderboard": "Placar",
+    "Weekly tower": "Torre da semana",
   },
 };

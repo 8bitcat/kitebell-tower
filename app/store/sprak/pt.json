@@ -21,7 +21,8 @@
  },
  "tavlor": {
   "kb_vaningar": ["Andar mais alto", " andares", " andar"],
-  "kb_dagens": ["Torre do dia", " m", " m"]
+  "kb_dagens": ["Torre do dia", " m", " m"],
+  "kb_veckan": ["Torre da semana", " m", " m"]
  },
  "event": [
   "Abre o Sótão das Lanternas",

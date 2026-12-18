@@ -305,5 +305,13 @@ export default {
     "The {0} and 300 feathers are yours. Pick it under Looks in the Workshop.": "{0} en 300 veren zijn van jou. Kies hem bij Uiterlijk in de Werkplaats.",
     "Winter Bells": "Winterklokken",
     "Snow has reached the tower! Find the twelve frost bells on floors 2, 6, 10 … 46 before February to earn the Winter kite.": "De sneeuw heeft de toren bereikt! Vind vóór februari de twaalf rijpklokjes op verdieping 2, 6, 10 … 46 en verdien de Wintervlieger.",
+    "Best this week": "Beste van de week",
+    "WEEKLY TOWER · WEEK {0}": "TOREN VAN DE WEEK · WEEK {0}",
+    "Weekly tower · week {0}": "Toren van de week · week {0}",
+    "Best this week: {0} m": "Beste van de week: {0} m",
+    "A new tower every Monday": "Nieuwe toren op maandag",
+    "Climb": "Klimmen",
+    "Leaderboard": "Ranglijst",
+    "Weekly tower": "Toren van de week",
   },
 };

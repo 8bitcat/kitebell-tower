@@ -305,5 +305,13 @@ export default {
     "The {0} and 300 feathers are yours. Pick it under Looks in the Workshop.": "{0} i 300 piór są twoje. Wybierz go w Wyglądzie w Warsztacie.",
     "Winter Bells": "Zimowe dzwonki",
     "Snow has reached the tower! Find the twelve frost bells on floors 2, 6, 10 … 46 before February to earn the Winter kite.": "Śnieg dotarł do wieży! Znajdź przed lutym dwanaście szronowych dzwonków na piętrach 2, 6, 10 … 46 i zdobądź Zimowy Latawiec.",
+    "Best this week": "Najlepszy w tygodniu",
+    "WEEKLY TOWER · WEEK {0}": "WIEŻA TYGODNIA · TYDZIEŃ {0}",
+    "Weekly tower · week {0}": "Wieża tygodnia · tydzień {0}",
+    "Best this week: {0} m": "Najlepszy w tygodniu: {0} m",
+    "A new tower every Monday": "Nowa wieża co poniedziałek",
+    "Climb": "Wspinaj",
+    "Leaderboard": "Ranking",
+    "Weekly tower": "Wieża tygodnia",
   },
 };

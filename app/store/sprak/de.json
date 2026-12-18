@@ -21,7 +21,8 @@
  },
  "tavlor": {
   "kb_vaningar": ["Höchste Etage", " Etagen", " Etage"],
-  "kb_dagens": ["Turm des Tages", " m", " m"]
+  "kb_dagens": ["Turm des Tages", " m", " m"],
+  "kb_veckan": ["Turm der Woche", " m", " m"]
  },
  "event": [
   "Der Laternenboden öffnet",

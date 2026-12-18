@@ -21,7 +21,8 @@
  },
  "tavlor": {
   "kb_vaningar": ["Étage le plus haut", " étages", " étage"],
-  "kb_dagens": ["Tour du jour", " m", " m"]
+  "kb_dagens": ["Tour du jour", " m", " m"],
+  "kb_veckan": ["Tour de la semaine", " m", " m"]
  },
  "event": [
   "Le Grenier aux lanternes ouvre",

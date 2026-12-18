@@ -305,5 +305,13 @@ export default {
     "The {0} and 300 feathers are yours. Pick it under Looks in the Workshop.": "{0} y 300 plumas son tuyas. Elígela en Estilo, en el Taller.",
     "Winter Bells": "Campanas de invierno",
     "Snow has reached the tower! Find the twelve frost bells on floors 2, 6, 10 … 46 before February to earn the Winter kite.": "¡La nieve ha llegado a la torre! Encuentra las doce campanas de escarcha en los pisos 2, 6, 10 … 46 antes de febrero y gana la cometa de invierno.",
+    "Best this week": "Mejor de la semana",
+    "WEEKLY TOWER · WEEK {0}": "TORRE SEMANAL · SEMANA {0}",
+    "Weekly tower · week {0}": "Torre semanal · semana {0}",
+    "Best this week: {0} m": "Mejor de la semana: {0} m",
+    "A new tower every Monday": "Una torre nueva cada lunes",
+    "Climb": "Escalar",
+    "Leaderboard": "Clasificación",
+    "Weekly tower": "Torre semanal",
   },
 };

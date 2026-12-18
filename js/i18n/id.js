@@ -305,5 +305,13 @@ export default {
     "The {0} and 300 feathers are yours. Pick it under Looks in the Workshop.": "{0} dan 300 bulu jadi milikmu. Pilih di Tampilan di Bengkel.",
     "Winter Bells": "Lonceng Musim Dingin",
     "Snow has reached the tower! Find the twelve frost bells on floors 2, 6, 10 … 46 before February to earn the Winter kite.": "Salju telah sampai di menara! Temukan dua belas lonceng embun beku di lantai 2, 6, 10 … 46 sebelum Februari dan dapatkan Layangan musim dingin.",
+    "Best this week": "Terbaik minggu ini",
+    "WEEKLY TOWER · WEEK {0}": "MENARA MINGGUAN · MINGGU {0}",
+    "Weekly tower · week {0}": "Menara mingguan · minggu {0}",
+    "Best this week: {0} m": "Terbaik minggu ini: {0} m",
+    "A new tower every Monday": "Menara baru setiap Senin",
+    "Climb": "Panjat",
+    "Leaderboard": "Papan skor",
+    "Weekly tower": "Menara mingguan",
   },
 };

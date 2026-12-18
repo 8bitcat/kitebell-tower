@@ -21,7 +21,8 @@
  },
  "tavlor": {
   "kb_vaningar": ["Piso más alto", " pisos", " piso"],
-  "kb_dagens": ["Torre del día", " m", " m"]
+  "kb_dagens": ["Torre del día", " m", " m"],
+  "kb_veckan": ["Torre semanal", " m", " m"]
  },
  "event": [
   "Se abre el Desván de Faroles",

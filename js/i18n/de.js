@@ -305,5 +305,13 @@ export default {
     "The {0} and 300 feathers are yours. Pick it under Looks in the Workshop.": "{0} und 300 Federn gehören dir. Wähle ihn unter Aussehen in der Werkstatt.",
     "Winter Bells": "Winterglocken",
     "Snow has reached the tower! Find the twelve frost bells on floors 2, 6, 10 … 46 before February to earn the Winter kite.": "Der Schnee hat den Turm erreicht! Finde vor Februar die zwölf Frostglocken auf den Etagen 2, 6, 10 … 46 und hol dir den Winterdrachen.",
+    "Best this week": "Beste der Woche",
+    "WEEKLY TOWER · WEEK {0}": "TURM DER WOCHE · WOCHE {0}",
+    "Weekly tower · week {0}": "Turm der Woche · Woche {0}",
+    "Best this week: {0} m": "Beste der Woche: {0} m",
+    "A new tower every Monday": "Neuer Turm jeden Montag",
+    "Climb": "Klettern",
+    "Leaderboard": "Bestenliste",
+    "Weekly tower": "Turm der Woche",
   },
 };

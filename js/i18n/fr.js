@@ -305,5 +305,13 @@ export default {
     "The {0} and 300 feathers are yours. Pick it under Looks in the Workshop.": "{0} et 300 plumes sont à toi. Choisis-le dans Style à l'Atelier.",
     "Winter Bells": "Cloches d'hiver",
     "Snow has reached the tower! Find the twelve frost bells on floors 2, 6, 10 … 46 before February to earn the Winter kite.": "La neige a atteint la tour ! Trouve les douze cloches de givre aux étages 2, 6, 10 … 46 avant février pour gagner le cerf-volant d'hiver.",
+    "Best this week": "Record de la semaine",
+    "WEEKLY TOWER · WEEK {0}": "TOUR DE LA SEMAINE · SEMAINE {0}",
+    "Weekly tower · week {0}": "Tour de la semaine · semaine {0}",
+    "Best this week: {0} m": "Record de la semaine : {0} m",
+    "A new tower every Monday": "Nouvelle tour le lundi",
+    "Climb": "Grimper",
+    "Leaderboard": "Classement",
+    "Weekly tower": "Tour de la semaine",
   },
 };

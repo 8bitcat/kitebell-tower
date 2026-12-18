@@ -305,5 +305,13 @@ export default {
     "The {0} and 300 feathers are yours. Pick it under Looks in the Workshop.": "{0} ja 300 höyhentä ovat sinun. Valitse se Pajan Ulkonäkö-kohdasta.",
     "Winter Bells": "Talvikellot",
     "Snow has reached the tower! Find the twelve frost bells on floors 2, 6, 10 … 46 before February to earn the Winter kite.": "Lumi on tullut torniin! Löydä ennen helmikuuta kaksitoista huurrekelloa kerroksista 2, 6, 10 … 46 ja ansaitse Talvileija.",
+    "Best this week": "Viikon paras",
+    "WEEKLY TOWER · WEEK {0}": "VIIKON TORNI · VIIKKO {0}",
+    "Weekly tower · week {0}": "Viikon torni · viikko {0}",
+    "Best this week: {0} m": "Viikon paras: {0} m",
+    "A new tower every Monday": "Uusi torni joka maanantai",
+    "Climb": "Kiipeä",
+    "Leaderboard": "Tulostaulu",
+    "Weekly tower": "Viikon torni",
   },
 };

@@ -19,8 +19,8 @@ import { buy, restore, priceText, canBuy, offered } from './shop.js';
 import { askOnce, declineAsk, notisOn, setNotis } from './notify.js';
 import { vanner } from './vanner.js';
 import { VERSION, WEB, APP_STORE_ID } from './config.js';
-import { startClimb, startDaily, startFloor, fmtT, current, grass } from './climb.js';
-import { dayNo, STARS } from './daily.js';
+import { startClimb, startDaily, startFloor, startWeekly, fmtT, current, grass } from './climb.js';
+import { dayNo, STARS, weeklyTower } from './daily.js';
 import { shareResult } from './share.js';
 
 const openUrl = (u) => { try { window.open(u, '_blank'); } catch { /* ok */ } };
@@ -488,7 +488,7 @@ function friendsToday() {
 }
 M.dagens = (c) => {
   const rec = S.daily[today()] || {}, n = dayNo(today());
-  const r = modal(c, 240, 392, L(["Today's tower #{0}", 'Dagens torn #{0}'], n), G.close);
+  const r = modal(c, 240, 414, L(["Today's tower #{0}", 'Dagens torn #{0}'], n), G.close);
   let y = r.y;
   panel(c, r.x, y, r.w - 2, 76, 'brass', false);
   stars(c, rec.stars | 0, r.x + 8, y + 6);
@@ -498,6 +498,16 @@ M.dagens = (c) => {
   button(c, r.x + 8, y + 44, bw, 26, rec.done ? L(['Climb again', 'Klättra igen']) : L(['CLIMB', 'KLÄTTRA']), () => { G.close(); startDaily(); }, { kind: 'red', icon: 'play' });
   if (rec.done) button(c, r.x + 14 + bw, y + 44, bw, 26, L(['Share', 'Dela']), () => shareResult({ n, stars: rec.stars | 0, m: rec.best }), { kind: 'sky', icon: 'share' });
   y += 82;
+  // veckans torn (s8): ett eget torn hela veckan och en topplista i Game Center
+  const wk = weeklyTower(today()), wr = S.veckan[wk.week];
+  panel(c, r.x, y, r.w - 2, 30, 'cream', false);
+  icon(c, 'trophy', r.x + 3, y + 7);
+  // raderna får inte gå in under knappen: för långa (italienska, franska …) byts mot en kortare form
+  const ledigt = r.w - 84, kort = (s, k) => (textW(s) <= ledigt ? s : k);
+  text(c, kort(L(['Weekly tower · week {0}', 'Veckans torn · vecka {0}'], wk.n), L(['Weekly tower', 'Veckans torn'])), r.x + 20, y + 5, { color: PAL.red2 });
+  text(c, wr ? kort(L(['Best this week: {0} m', 'Bäst i veckan: {0} m'], fmt(wr.best)), L(['Best: {0}', 'Bäst: {0}'], fmt(wr.best) + ' m')) : L(['A new tower every Monday', 'Ett nytt torn varje måndag']), r.x + 20, y + 16, { color: PAL.ink3 });
+  button(c, r.x + r.w - 58, y + 4, 52, 22, L(['Climb', 'Klättra']), () => { G.close(); startWeekly(); }, { kind: 'green', icon: 'play' });
+  y += 36;
   // uppdragen
   text(c, L(['Tasks from the tower folk', 'Uppdrag från tornets invånare']), r.x + 2, y, { color: PAL.red2 }); y += 12;
   for (const q of quests()) {
@@ -516,7 +526,7 @@ M.dagens = (c) => {
   text(c, L(['Friends today', 'Kompisar i dag']), r.x + 2, y, { color: PAL.red2 }); y += 12;
   const list = [{ namn: nick() + ' ★', idag: rec.done ? { stjarnor: rec.stars, tips: rec.best } : null }, ...friendsToday()]
     .sort((a, b) => (b.idag ? b.idag.tips : -1) - (a.idag ? a.idag.tips : -1));
-  list.slice(0, 5).forEach((f, i) => {
+  list.slice(0, 4).forEach((f, i) => {
     const yy = y + i * 13;
     text(c, `${i + 1}. ${f.namn || '?'}`, r.x + 4, yy, { color: PAL.ink1 });
     if (f.idag) { stars(c, f.idag.stjarnor | 0, r.x + r.w - 84, yy); text(c, `${fmt(f.idag.tips | 0)} m`, r.x + r.w - 4, yy, { align: 'r', color: PAL.ink3 }); } else text(c, L(['not yet', 'inte än']), r.x + r.w - 4, yy, { align: 'r', color: PAL.ink4 });
@@ -538,6 +548,19 @@ M.dresult = (c, d) => {
   const bw = (r.w - 6) / 2, y = r.y + r.h - 58;
   button(c, r.x, y, bw, 24, L(['Again', 'Igen']), () => { G.close(); startDaily(); }, { kind: 'red', icon: 'restore' });
   button(c, r.x + bw + 6, y, bw, 24, L(['Share', 'Dela']), () => shareResult({ n: d.n, stars: d.bestStars, m: d.best }), { kind: 'sky', icon: 'share' });
+  button(c, r.x, y + 30, r.w, 22, L(['Back to the tower', 'Tillbaka till tornet']), () => { G.close(); goHome(); }, { kind: 'stone', icon: 'back' });
+};
+
+// resultatet efter veckans torn (s8)
+M.wresult = (c, d) => {
+  const r = modal(c, 220, 150, d.record ? L(['New record!', 'Nytt rekord!']) : L(['Weekly tower · week {0}', 'Veckans torn · vecka {0}'], d.n), null);
+  glow(c, r.x + r.w / 2, r.y + 20, 26, PAL.lamp, 1);
+  text(c, `${fmt(d.m)} m`, r.x + r.w / 2, r.y + 6, { align: 'c', color: PAL.red2, scale: 2 });
+  text(c, L(['Best this week: {0} m', 'Bäst i veckan: {0} m'], fmt(d.best)), r.x + r.w / 2, r.y + 30, { align: 'c', color: PAL.ink3 });
+  text(c, L(['{0} bells · {1} feathers', '{0} klockor · {1} fjädrar'], d.bells, d.feathers), r.x + r.w / 2, r.y + 44, { align: 'c', color: PAL.ink1 });
+  const gc = gcFinns(), bw = gc ? (r.w - 6) / 2 : r.w, y = r.y + r.h - 58;
+  button(c, r.x, y, bw, 24, L(['Again', 'Igen']), () => { G.close(); startWeekly(); }, { kind: 'red', icon: 'restore' });
+  if (gc) button(c, r.x + bw + 6, y, bw, 24, L(['Leaderboard', 'Topplista']), () => gcVisa(), { kind: 'sky', icon: 'trophy' });
   button(c, r.x, y + 30, r.w, 22, L(['Back to the tower', 'Tillbaka till tornet']), () => { G.close(); goHome(); }, { kind: 'stone', icon: 'back' });
 };
 

@@ -21,7 +21,8 @@
  },
  "tavlor": {
   "kb_vaningar": ["Hoogste verdieping", " verdiepingen", " verdieping"],
-  "kb_dagens": ["Toren van vandaag", " m", " m"]
+  "kb_dagens": ["Toren van vandaag", " m", " m"],
+  "kb_veckan": ["Toren van de week", " m", " m"]
  },
  "event": [
   "De Lantaarnzolder gaat open",

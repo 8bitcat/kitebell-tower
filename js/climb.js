@@ -12,7 +12,7 @@ import { FLOOR_H, WORLDS, FOLK, HELLO, worldOf, LANTERNS, PX_PER_M, SAML, FROST,
 import { S, persist, kite, lookOf, featherMul, meters, checkpoint, questAdd, today, takeLantern, lanternCount, petOf, takeItem, itemCount, floorTime, starTimes, takeFrost, frostCount } from './state.js';
 import { drawItem, snow } from './items.js';
 import { vanner } from './vanner.js';
-import { dailyTower, starsFor } from './daily.js';
+import { dailyTower, starsFor, weeklyTower } from './daily.js';
 
 export const MAIN = makeTower('kitebell');
 let R = null;                         // pågående klättring
@@ -36,6 +36,13 @@ export function startDaily() {
   R = newRun('daily', d.T, 0); R.day = d;
   G.go('climb');
   G.st8('dagens_start');
+}
+// veckans torn (s8): samma regler som dagens torn (ett liv, höjden räknas), R.day.week skiljer dem åt
+export function startWeekly() {
+  const d = weeklyTower(today());
+  R = newRun('daily', d.T, 0); R.day = d;
+  G.go('climb');
+  G.st8('veckan_start');
 }
 function newRun(mode, T, floor) {
   const W = newWren(T, floor, kite());
@@ -198,7 +205,8 @@ function afterFall() {
   if (R.mode === 'daily') {
     const m = meters(W.best - R.startY);
     const run = R; R = { ...R, deadT: null, over: true };
-    G.onDailyOver?.({ m, stars: starsFor(m), n: run.day.n, bells: run.bells, feathers: run.feathers });
+    if (run.day.week) G.onWeeklyOver?.({ m, week: run.day.week, n: run.day.n, bells: run.bells, feathers: run.feathers });
+    else G.onDailyOver?.({ m, stars: starsFor(m), n: run.day.n, bells: run.bells, feathers: run.feathers });
     return;
   }
   const f = Math.floor(W.best / FLOOR_H);
@@ -459,8 +467,9 @@ function drawLedge(c, F, l, lx, ly) {
 // rekordlinjerna i dagens torn (m11): streckade linjer där jag och kompisarna nått i dag
 function recordLines(c, X) {
   const rec = S.daily[today()], lines = [];
-  if (rec?.best) lines.push({ m: rec.best, namn: L(['Best today', 'Bäst i dag']), col: PAL.red1 });
-  for (const f of (vanner.cachad?.()?.vanner || []).slice(0, 6)) if (f.idag?.tips) lines.push({ m: f.idag.tips | 0, namn: f.namn || '?', col: PAL.sky1 || '#3d6cb8' });
+  if (R.day?.week) { const wr = S.veckan?.[R.day.week]; if (wr?.best) lines.push({ m: wr.best, namn: L(['Best this week', 'Bäst i veckan']), col: PAL.red1 }); }
+  else if (rec?.best) lines.push({ m: rec.best, namn: L(['Best today', 'Bäst i dag']), col: PAL.red1 });
+  if (!R.day?.week) for (const f of (vanner.cachad?.()?.vanner || []).slice(0, 6)) if (f.idag?.tips) lines.push({ m: f.idag.tips | 0, namn: f.namn || '?', col: PAL.sky1 || '#3d6cb8' });
   for (const ln of lines) {
     const y = sy0(R.startY + ln.m * PX_PER_M);
     if (y < V.top + 30 || y > V.H - V.bot - 10) continue;
@@ -532,7 +541,7 @@ function drawHud(c) {
     text(c, L(['FLOOR {0}', 'VÅNING {0}'], R.floor0 + 1), x + 6, y + 3, { color: PAL.red2 });
     text(c, fmtT(t), x + 6, y + 12, { color: PAL.ink1 });
     for (let i = 0; i < 3; i++) text(c, i < st ? '★' : '☆', x + 44 + i * 9, y + 12, { color: i < st ? PAL.gold2 : PAL.st2 });
-  } else if (R.mode === 'daily') text(c, L(["TODAY'S TOWER #{0}", 'DAGENS TORN #{0}'], R.day.n), x + 6, y + 3, { color: PAL.red2 });
+  } else if (R.mode === 'daily') text(c, R.day.week ? L(['WEEKLY TOWER · WEEK {0}', 'VECKANS TORN · VECKA {0}'], R.day.n) : L(["TODAY'S TOWER #{0}", 'DAGENS TORN #{0}'], R.day.n), x + 6, y + 3, { color: PAL.red2 });
   else text(c, L(['FLOOR {0}', 'VÅNING {0}'], fl), x + 6, y + 3, { color: PAL.red2 });
   if (R.mode !== 'floor') text(c, fmtM(m) + ' m', x + 6, y + 12, { color: PAL.ink1 });
   // räknaren visar fjädrarna när de har flugit fram, och studsar då (a7)

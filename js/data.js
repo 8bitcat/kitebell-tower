@@ -112,7 +112,7 @@ export const ACH = [
   { id: 'drake', p: 30, icon: 'atelier', name: ['Master kite maker', 'Mästerlig drakbyggare'], how: ['Fill one kite part in the workshop.', 'Fyll en drakdel i ateljén.'] },
 ];
 // topplistorna i Game Center
-export const BOARDS = { vaningar: 'kb_vaningar', dagens: 'kb_dagens' };
+export const BOARDS = { vaningar: 'kb_vaningar', dagens: 'kb_dagens', veckan: 'kb_veckan' };   // veckan: s8, nollställs varje måndag
 
 // smeknamn till kompislistan (ingen textinmatning)
 export const NICK_A = ['Windy', 'Brave', 'Lucky', 'Swift', 'Sunny', 'Brassy', 'Tiny', 'Misty', 'Merry', 'Quiet', 'Bouncy', 'Cozy', 'Jolly', 'Wise', 'Breezy', 'Mossy'];

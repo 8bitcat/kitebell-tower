@@ -305,5 +305,13 @@ export default {
     "The {0} and 300 feathers are yours. Pick it under Looks in the Workshop.": "{0} og 300 fjer er dine. Vælg den under Udseende i Værkstedet.",
     "Winter Bells": "Vinterklokkerne",
     "Snow has reached the tower! Find the twelve frost bells on floors 2, 6, 10 … 46 before February to earn the Winter kite.": "Sneen har nået tårnet! Find de tolv frostklokker på etage 2, 6, 10 … 46 inden februar og få Vinterdragen.",
+    "Best this week": "Bedst i ugen",
+    "WEEKLY TOWER · WEEK {0}": "UGENS TÅRN · UGE {0}",
+    "Weekly tower · week {0}": "Ugens tårn · uge {0}",
+    "Best this week: {0} m": "Bedst i ugen: {0} m",
+    "A new tower every Monday": "Et nyt tårn hver mandag",
+    "Climb": "Klatr",
+    "Leaderboard": "Rangliste",
+    "Weekly tower": "Ugens tårn",
   },
 };

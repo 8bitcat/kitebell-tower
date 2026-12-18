@@ -21,7 +21,8 @@
  },
  "tavlor": {
   "kb_vaningar": ["Høyeste etasje", " etasjer", " etasje"],
-  "kb_dagens": ["Dagens tårn", " m", " m"]
+  "kb_dagens": ["Dagens tårn", " m", " m"],
+  "kb_veckan": ["Ukens tårn", " m", " m"]
  },
  "event": [
   "Lyktloftet åpner",

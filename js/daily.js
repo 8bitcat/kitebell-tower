@@ -10,3 +10,19 @@ export function dailyTower(date) {
   if (!cache.has(date)) cache.set(date, makeTower('dagens-' + date, { daily: true }));
   return { date, n: dayNo(date), T: cache.get(date) };
 }
+
+// Veckans torn (s8, rapporten 18 dec): samma torn för alla hela ISO-veckan (fröet är veckan), ett liv, höjden räknas.
+// Bästa höjden går till Game Centers topplista kb_veckan, som börjar om varje måndag.
+export function weekKey(date) {
+  const d = new Date(date + 'T12:00:00'), dag = (d.getDay() + 6) % 7;
+  d.setDate(d.getDate() - dag + 3);   // torsdagen i veckan avgör året
+  const y = d.getFullYear(), j4 = new Date(y, 0, 4, 12);
+  const w = 1 + Math.round((d - j4) / 864e5 / 7 - 3 / 7 + ((j4.getDay() + 6) % 7) / 7);
+  return `${y}-V${String(w).padStart(2, '0')}`;
+}
+const wcache = new Map();
+export function weeklyTower(date) {
+  const k = weekKey(date);
+  if (!wcache.has(k)) wcache.set(k, makeTower('veckan-' + k, { daily: true }));
+  return { date, week: k, n: +k.slice(-2), T: wcache.get(k) };
+}

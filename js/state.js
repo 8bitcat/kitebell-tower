@@ -12,10 +12,10 @@ const fresh = () => ({
   // 1.1.3: erbjudanden som väntar på startskärmen (u4) i stället för att avbryta klättringen
   offers: [],
   // 1.1.4: samlingarna (s7, världens id → index → 1) och stjärnorna per våning (s2: våningsindex → stjärnor / bästa tid)
-  saml: {}, fstars: {}, ftime: {}, frost: {},
+  saml: {}, fstars: {}, ftime: {}, frost: {}, veckan: {},
 });
 function read() {
-  try { const f = fresh(), s = { ...f, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; s.parts = { ...f.parts, ...s.parts }; s.tot = { ...f.tot, ...s.tot }; for (const k of ['lyktor', 'pets', 'ach', 'seen', 'looks', 'saml', 'fstars', 'ftime', 'frost']) s[k] = s[k] || {}; if (!Array.isArray(s.offers)) s.offers = []; return s; } catch { return fresh(); }
+  try { const f = fresh(), s = { ...f, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; s.parts = { ...f.parts, ...s.parts }; s.tot = { ...f.tot, ...s.tot }; for (const k of ['lyktor', 'pets', 'ach', 'seen', 'looks', 'saml', 'fstars', 'ftime', 'frost', 'veckan']) s[k] = s[k] || {}; if (!Array.isArray(s.offers)) s.offers = []; return s; } catch { return fresh(); }
 }
 export const S = read();
 export const isNew = !localStorage.getItem(KEY);

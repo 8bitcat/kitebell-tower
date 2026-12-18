@@ -305,5 +305,13 @@ export default {
     "The {0} and 300 feathers are yours. Pick it under Looks in the Workshop.": "{0} ve 300 tüy senin. Atölyede Görünüm altından seç.",
     "Winter Bells": "Kış Çanları",
     "Snow has reached the tower! Find the twelve frost bells on floors 2, 6, 10 … 46 before February to earn the Winter kite.": "Kar kuleye ulaştı! Şubattan önce 2, 6, 10 … 46. katlardaki on iki kırağı çanını bul ve Kış uçurtmasını kazan.",
+    "Best this week": "Haftanın en iyisi",
+    "WEEKLY TOWER · WEEK {0}": "HAFTANIN KULESİ · HAFTA {0}",
+    "Weekly tower · week {0}": "Haftanın kulesi · hafta {0}",
+    "Best this week: {0} m": "Haftanın en iyisi: {0} m",
+    "A new tower every Monday": "Her pazartesi yeni bir kule",
+    "Climb": "Tırman",
+    "Leaderboard": "Sıralama",
+    "Weekly tower": "Haftanın kulesi",
   },
 };

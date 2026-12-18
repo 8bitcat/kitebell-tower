@@ -305,5 +305,13 @@ export default {
     "The {0} and 300 feathers are yours. Pick it under Looks in the Workshop.": "{0} a 300 pírek jsou tvoje. Vyber ho ve Vzhledu v Dílně.",
     "Winter Bells": "Zimní zvonky",
     "Snow has reached the tower! Find the twelve frost bells on floors 2, 6, 10 … 46 before February to earn the Winter kite.": "Sníh dorazil do věže! Najdi do února dvanáct ojíněných zvonků v patrech 2, 6, 10 … 46 a získej Zimního draka.",
+    "Best this week": "Nejlepší v týdnu",
+    "WEEKLY TOWER · WEEK {0}": "TÝDENNÍ VĚŽ · TÝDEN {0}",
+    "Weekly tower · week {0}": "Týdenní věž · týden {0}",
+    "Best this week: {0} m": "Nejlepší v týdnu: {0} m",
+    "A new tower every Monday": "Každé pondělí nová věž",
+    "Climb": "Šplhej",
+    "Leaderboard": "Žebříček",
+    "Weekly tower": "Týdenní věž",
   },
 };

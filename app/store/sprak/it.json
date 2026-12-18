@@ -21,7 +21,8 @@
  },
  "tavlor": {
   "kb_vaningar": ["Piano più alto", " piani", " piano"],
-  "kb_dagens": ["Torre del giorno", " m", " m"]
+  "kb_dagens": ["Torre del giorno", " m", " m"],
+  "kb_veckan": ["Torre della settimana", " m", " m"]
  },
  "event": [
   "Nuovo: Soffitta delle Lanterne",
