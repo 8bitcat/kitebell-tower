@@ -13,6 +13,9 @@
   1.1.7 spöket i dagens torn (s4) + rättelsen av HUD-felet under våning 1, 1.1.8 Klockspelet (s6): sjätte världen
   våning 50–59 (`WORLDS[5]` id `chime`, avsatsen `bronze`, blocket `klockgang`, klocksvalan `tilda`), den stora klockan
   (`bigbell`, våningsindex 58) och slutfilmen `M.slut` (main.js `fl === 59`), Klockspelsdraken, prestationen `v60`.
+- **1.2 inskickad 18 dec 21:20** (bygge 4, inskick b4d89c2c, AFTER_APPROVAL). Bevaka: `node app/tools/asc-app.mjs inskick`
+  och Resolution Center (avslag → rätta och skicka in igen utan att fråga). **När 1.2 är ute:** starta ett PPO-test
+  (produktsidan: ikon eller första bilderna, se APPSTORE-AUTOMATION.md) och uppdatera reklamtexten med Klockspelet.
 - **p7:** Kitebell står först i «Fler spel» i alla våra spel: `LYFT` i `D:\GamesProjects\appar-8bitcat\src\index.js`.
 - Prov: `PROV_PORT=8996 node tools/prov.mjs <språk>`, `nytt-prov.mjs <språk>`, `prov-vibra.mjs`, `prov-vinter.mjs`,
   `prov-veckan.mjs`, `prov-spoke.mjs`, `prov-slut.mjs`, `balans.mjs`, `bot.mjs 40`,
