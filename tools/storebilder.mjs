@@ -12,7 +12,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { startServer } from './serve.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const PORT = 9100 + Math.floor(Math.random() * 300);
+const PORT = 20000 + Math.floor(Math.random() * 9000);
 const ARG = process.argv.slice(2).filter((a) => !a.startsWith('--')), RUBRIK = !process.argv.includes('--utan-rubrik');
 const RUB = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools', 'storebilder-rubriker.json'), 'utf8'));
 const IAP = ARG[0] === 'iap';
@@ -97,16 +97,23 @@ for (const lang of SPRAK) for (const enh of ENHETER) {
   const tap = async (hold = 60) => { await pg.mouse.move(cx, cy); await pg.mouse.down(); await pg.waitForTimeout(hold); await pg.mouse.up(); };
 
   // 1. Urverket: två hopp uppför, sedan ett hopp där draken bär henne (bilden tas mitt i glidet)
-  await ev(() => { window.__kb.G.modal = null; window.__kb.startClimb(21); });
-  await pg.waitForTimeout(900);
-  await tap(); await pg.waitForTimeout(700); await tap(); await pg.waitForTimeout(700);
-  await pg.mouse.move(cx, cy); await pg.mouse.down(); await pg.waitForTimeout(650);
-  await bild(0); await pg.mouse.up();
+  // tiderna följer spelets egen klocka (R.t), inte datorns, så att en belastad dator ger samma bild. Träffas Wren tas bilden om
+  const tid = (t) => pg.waitForFunction((t) => window.__kb.current().t >= t, t, { polling: 'raf', timeout: 60000 });
+  const hel = () => ev(() => { const R = window.__kb.current(); return R.deadT == null && !R.W.ground; });
+  const klattra = async (vaning, steg) => {
+    for (let i = 0; ; i++) {
+      await ev((v) => { window.__kb.G.modal = null; window.__kb.startClimb(v); }, vaning);
+      await steg(); const fore = await hel(); if (fore) await bild(0);
+      const efter = await hel(); await pg.mouse.up();
+      if (fore && efter) return;
+      if (fore) n--;
+      if (i >= 9) throw new Error(`${lang} ${enh}: ingen hel hoppbild på tio försök`);
+    }
+  };
+  await klattra(21, async () => { await tid(0.9); await tap(); await tid(1.66); await tap(); await tid(2.42); await pg.mouse.move(cx, cy); await pg.mouse.down(); await tid(3.07); });
   // 2. Lyktloftet (1.1): lyktavsatser, fladdermöss och Sparven som följer med, mitt i ett hopp
-  await ev(() => { const S = window.__kb.S; S.rung = 44; S.pets = { sparv: 1 }; S.pet = 'sparv'; S.lyktor = { 0: 1, 1: 1, 2: 1 }; window.__kb.startClimb(41); });
-  await pg.waitForTimeout(900);
-  await tap(); await pg.waitForTimeout(800); await tap(); await pg.waitForTimeout(260);
-  await bild(0);
+  await ev(() => { const S = window.__kb.S; S.rung = 44; S.pets = { sparv: 1 }; S.pet = 'sparv'; S.lyktor = { 0: 1, 1: 1, 2: 1 }; });
+  await klattra(41, async () => { await tid(0.9); await tap(); await tid(1.76); await tap(); await tid(2.08); });
   await ev(() => { const S = window.__kb.S; S.rung = 23; S.pet = ''; S.pets = {}; S.lyktor = {}; });
   // 3. startskärmen med de väckta våningarna
   await ev(() => { window.__kb.goHome(); window.__kb.G.modal = null; window.__kb.G.queue = []; });
