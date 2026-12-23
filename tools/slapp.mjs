@@ -20,5 +20,7 @@ const git = (...a) => execFileSync('git', a, { cwd: ROOT, stdio: 'inherit' });
 git('add', '-A');
 git('commit', '-q', '-m', `chore(release): ${V}${title ? ' – ' + title : ''}\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>`);
 git('tag', `v${V}`);
-git('push', '-q'); git('push', '-q', 'origin', `v${V}`);
+// vanlig git push ger 403 (fel gh-konto), så pusha med 8bitcat-kontots token
+const pusha = (ref) => execFileSync('bash', ['tools/push.sh', 'origin', ref], { cwd: ROOT, stdio: 'inherit' });
+pusha('main'); pusha(`v${V}`);
 console.log(`✓ ${V} släppt: webben om ~1 min, appen vid nästa start (+ en omstart)`);
