@@ -50,12 +50,11 @@ platformówka,skakanie,szybowanie,wieża,dzwon,kitebell,retro,zręcznościowa,of
 
 **What's New** (max 4,000)
 ```
-Gwiazdki na każdym piętrze: zagraj ponownie obudzone piętro na czas i zdobądź do trzech gwiazdek.
+Cała wieża została narysowana na nowo: każde piętro, Wren, mieszkańcy, ikony i menu.
 
-• Piętra burzy: co dziesiąte piętro od dołu nadciąga burza – wspinaj się, zanim cię dogoni
-• Kolekcje: znajdź dziesięć ukrytych przedmiotów w czterech światach i odblokuj w każdym nowy wygląd latawca
-• Łańcuch wiatru: pióra z rzędu bez lądowania liczą się podwójnie i potrójnie
-• Krótki przewodnik w Warsztacie pokazuje, jak ulepszyć latawiec
-• Wibracje przy skokach, dzwonach i upadkach (można wyłączyć w Ustawieniach)
-• Większe przyciski z opisami, jaśniejszy przewodnik i łagodniejszy restart po upadku
+• Nowość: Karylion, szósty świat z piętrami 51–60 i wielkim dzwonem na samym szczycie
+• Wieża tygodnia: nowa wieża w każdy poniedziałek z własnym rankingiem
+• Zimowe dzwonki do znalezienia w okresie świątecznym
+• Ścigaj się z własnym duchem w wieży dnia
+• Każdy krok przewodnika pokazuje teraz małą scenę z wieży
 ```

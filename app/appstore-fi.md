@@ -50,12 +50,11 @@ tasohyppely,hyppy,liito,torni,kello,leija,kitebell,retro,arcade,päivittäinen,o
 
 **What's New** (max 4,000)
 ```
-Tähtiä joka kerroksessa: pelaa herätetty kerros uudelleen aikaa vastaan ja ansaitse jopa kolme tähteä.
+Koko torni on piirretty uudelleen: joka kerros, Wren, tornin väki, kuvakkeet ja valikot.
 
-• Myrskykerrokset: joka kymmenennessä kerroksessa myrsky nousee alhaalta – kiipeä ennen kuin se saa sinut kiinni
-• Kokoelmat: löydä kymmenen piilotettua esinettä neljästä maailmasta ja avaa jokaisesta uusi leijan tyyli
-• Tuuliketju: höyhenet putkeen laskeutumatta tuplana ja triplana
-• Lyhyt opas pajassa näyttää, miten leijaa parannetaan
-• Värinä hypyissä, kelloissa ja pudotuksissa (voi kytkeä pois Asetuksista)
-• Isommat painikkeet tekstein, selkeämpi opas ja pehmeämpi uusi alku pudotuksen jälkeen
+• Uutta: Kellopeli, kuudes maailma, jossa ovat kerrokset 51–60 ja suuri kello aivan huipulla
+• Viikon torni: uusi torni joka maanantai ja oma tulostaulukko
+• Talvikelloja löydettäväksi juhla-aikana
+• Kilpaile omaa haamuasi vastaan päivän tornissa
+• Jokainen oppaan vaihe näyttää nyt pienen kohtauksen tornista
 ```

@@ -50,12 +50,11 @@ plattformer,springen,gleiten,turm,glocke,kitebell,retro,arcade,casual,täglich,o
 
 **What's New** (max 4,000)
 ```
-Sterne auf jeder Etage: Spiele jede geweckte Etage auf Zeit und hol dir bis zu drei Sterne.
+Der ganze Turm ist neu gezeichnet: jede Etage, Wren, die Turmbewohner, Symbole und Menüs.
 
-• Sturmetagen: Auf jeder zehnten Etage steigt ein Sturm von unten auf – klettere, bevor er dich einholt
-• Sammlungen: Finde zehn versteckte Dinge in vier Welten und schalte jeweils einen neuen Drachenlook frei
-• Windkette: Federn in Folge ohne zu landen zählen doppelt und dreifach
-• Eine kurze Anleitung in der Werkstatt zeigt, wie du deinen Drachen verbesserst
-• Vibration bei Sprüngen, Glocken und Stürzen (in den Einstellungen abschaltbar)
-• Größere Knöpfe mit Beschriftung, eine klarere Anleitung und ein sanfterer Neustart nach einem Sturz
+• Neu: das Glockenspiel, eine sechste Welt mit den Etagen 51–60 und der großen Glocke ganz oben
+• Der Wochenturm: jeden Montag ein neuer Turm mit eigener Bestenliste
+• Winterglocken zum Finden in der Weihnachtszeit
+• Tritt im Tagesturm gegen deinen eigenen Geist an
+• Jeder Schritt der Anleitung zeigt jetzt eine kleine Szene aus dem Turm
 ```

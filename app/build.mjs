@@ -4,14 +4,18 @@
 //   node build.mjs       (körs av "npm run sync", av app/paket.mjs och i codemagic.yaml)
 import fs from 'fs';
 import path from 'path';
+import { execFileSync } from 'child_process';
 import { fileURLToPath } from 'url';
 
 const APP = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.resolve(APP, '..'), WWW = path.join(APP, 'www');
 fs.rmSync(WWW, { recursive: true, force: true });
 fs.mkdirSync(WWW, { recursive: true });
+// bara ljud som är incheckat i git (godkänt) följer med i paketet (OMRITNING.md 23 dec)
+const ljudIGit = new Set(execFileSync('git', ['ls-files', 'audio'], { cwd: ROOT, encoding: 'utf8' }).trim().split('\n').map((f) => path.join(ROOT, f)));
+const ljudOk = (src) => !src.startsWith(path.join(ROOT, 'audio') + path.sep) || fs.statSync(src).isDirectory() || ljudIGit.has(src);
 for (const f of ['index.html', 'js', 'img', 'audio', 'assets']) {
   if (!fs.existsSync(path.join(ROOT, f))) { if (f === 'audio' || f === 'img') continue; throw new Error(`saknas i spelet: ${f}`); }
-  fs.cpSync(path.join(ROOT, f), path.join(WWW, f), { recursive: true, filter: (src) => !/README\.md$/.test(src) && !/[\\/]_preview([\\/]|$)/.test(src) && !/manifest-(a|b)\.json\.bak$/.test(src) });
+  fs.cpSync(path.join(ROOT, f), path.join(WWW, f), { recursive: true, filter: (src) => ljudOk(src) && !/README\.md$/.test(src) && !/[\\/]_preview([\\/]|$)/.test(src) && !/manifest-(a|b)\.json\.bak$/.test(src) });
 }
 if (fs.existsSync(path.join(ROOT, 'privacy.html'))) fs.copyFileSync(path.join(ROOT, 'privacy.html'), path.join(WWW, 'privacy.html'));
 

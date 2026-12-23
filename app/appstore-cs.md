@@ -50,12 +50,11 @@ plošinovka,skákání,plachtění,věž,zvon,kitebell,retro,arkáda,oddechová,
 
 **What's New** (max 4,000)
 ```
-Hvězdy na každém patře: zahraj si probuzené patro znovu na čas a získej až tři hvězdy.
+Celá věž je překreslená: každé patro, Wren, obyvatelé věže, ikony i nabídky.
 
-• Bouřková patra: na každém desátém patře stoupá zespodu bouře – vylez nahoru, než tě dožene
-• Sbírky: najdi deset ukrytých věcí ve čtyřech světech a v každém odemkni nový vzhled draka
-• Větrný řetěz: pírka za sebou bez přistání se počítají dvakrát a třikrát
-• Krátký průvodce v dílně ukáže, jak vylepšit draka
-• Vibrace při skocích, zvonech a pádech (lze vypnout v Nastavení)
-• Větší tlačítka s popisky, jasnější průvodce a jemnější nový začátek po pádu
+• Novinka: Zvonkohra, šestý svět s patry 51–60 a velkým zvonem úplně nahoře
+• Věž týdne: každé pondělí nová věž s vlastním žebříčkem
+• Zimní zvonky k nalezení během svátků
+• Závoď se svým vlastním duchem v denní věži
+• Každý krok průvodce teď ukazuje malou scénu z věže
 ```

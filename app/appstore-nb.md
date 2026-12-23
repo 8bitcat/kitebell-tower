@@ -50,12 +50,11 @@ plattformspill,hopp,gli,tårn,klokke,drage,kitebell,retro,arkade,daglig,offline,
 
 **What's New** (max 4,000)
 ```
-Stjerner på hver etasje: spill en vekket etasje på nytt mot klokka og få opptil tre stjerner.
+Hele tårnet er tegnet på nytt: hver etasje, Wren, tårnets beboere, ikoner og menyer.
 
-• Stormetasjer: på hver tiende etasje stiger en storm nedenfra – klatre før den tar deg igjen
-• Samlinger: finn ti skjulte ting i fire verdener og lås opp et nytt dragelook i hver
-• Vindkjede: fjær på rad uten å lande gir dobbelt og tredobbelt
-• En kort guide i verkstedet viser hvordan du oppgraderer dragen
-• Vibrasjon ved hopp, klokker og fall (kan slås av i Innstillinger)
-• Større knapper med tekst, en tydeligere guide og en mykere omstart etter et fall
+• Nytt: Klokkespillet, en sjette verden med etasje 51–60 og den store klokken helt øverst
+• Ukens tårn: et nytt tårn hver mandag med egen toppliste
+• Vinterklokker å finne i høytiden
+• Løp mot ditt eget spøkelse i dagens tårn
+• Hvert steg i veiledningen viser nå en liten scene fra tårnet
 ```

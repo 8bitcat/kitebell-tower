@@ -50,12 +50,11 @@ platformer,lompat,melayang,lonceng,kitebell,retro,arkade,kasual,harian,offline,a
 
 **What's New** (max 4,000)
 ```
-Bintang di setiap lantai: mainkan lagi lantai yang sudah bangun melawan waktu dan raih hingga tiga bintang.
+Seluruh menara digambar ulang: setiap lantai, Wren, penghuni menara, ikon, dan menu.
 
-• Lantai badai: di setiap lantai kesepuluh badai naik dari bawah – panjat sebelum badai menyusulmu
-• Koleksi: temukan sepuluh benda tersembunyi di empat dunia dan buka tampilan layangan baru di setiap dunia
-• Rantai angin: bulu berturut-turut tanpa mendarat dihitung dua dan tiga kali lipat
-• Panduan singkat di Bengkel menunjukkan cara meningkatkan layanganmu
-• Getaran saat melompat, membunyikan lonceng, dan jatuh (bisa dimatikan di Pengaturan)
-• Tombol lebih besar dengan teks, panduan yang lebih jelas, dan mulai ulang yang lebih halus setelah jatuh
+• Baru: Karilon, dunia keenam dengan lantai 51–60 dan lonceng besar di puncak
+• Menara mingguan: menara baru setiap Senin dengan papan peringkat sendiri
+• Lonceng musim dingin untuk ditemukan selama liburan
+• Balapan melawan hantumu sendiri di menara harian
+• Setiap langkah panduan kini menampilkan adegan kecil dari menara
 ```

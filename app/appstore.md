@@ -48,14 +48,13 @@ Mysig pixelgrafik och lugn musik. Ingen reklam, ingen spårning och inga prenume
 
 **What's New** (högst 4 000)
 ```
-Stjärnor på varje våning: spela om en väckt våning mot klockan och ta upp till tre stjärnor.
+Hela tornet är omritat: varje våning, Wren, tornets invånare, ikoner och menyer.
 
-• Stormvåningar: på var tionde våning stiger en storm underifrån – klättra innan den hinner ikapp
-• Samlingar: hitta tio gömda saker i fyra världar och få en ny drakstil i varje
-• Vindkedja: fjädrar i följd utan att landa ger dubbla och tredubbla fjädrar
-• En kort guide i ateljén visar hur du bygger ut draken
-• Vibration vid hopp, klockor och fall (kan stängas av i Inställningar)
-• Större knappar med text, en tydligare guide och mjukare omstart efter ett fall
+• Nytt: Klockspelet, en sjätte värld med våning 51–60 och den stora klockan högst upp
+• Veckans torn: ett nytt torn varje måndag med egen topplista
+• Vinterklockor att hitta under helgerna
+• Tävla mot ditt eget spöke i dagens torn
+• Varje steg i guiden visar nu en liten scen ur tornet
 ```
 
 **Keywords** (högst 100, kommatecken utan mellanslag)

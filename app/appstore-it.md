@@ -50,12 +50,11 @@ piattaforme,salto,planare,torre,campana,kitebell,retro,arcade,casual,offline,ril
 
 **What's New** (max 4,000)
 ```
-Stelle su ogni piano: rigioca un piano risvegliato contro il tempo e ottieni fino a tre stelle.
+Tutta la torre è stata ridisegnata: ogni piano, Wren, gli abitanti, le icone e i menu.
 
-• Piani della tempesta: ogni dieci piani una tempesta sale dal basso – arrampicati prima che ti raggiunga
-• Collezioni: trova dieci oggetti nascosti in quattro mondi e sblocca un nuovo stile di aquilone in ognuno
-• Catena di vento: piume di fila senza atterrare valgono doppio e triplo
-• Una breve guida nella Bottega mostra come migliorare l'aquilone
-• Vibrazione a salti, campane e cadute (si può disattivare nelle Impostazioni)
-• Pulsanti più grandi con testo, una guida più chiara e una ripartenza più morbida dopo una caduta
+• Novità: il Carillon, un sesto mondo con i piani 51–60 e la grande campana in cima
+• La torre della settimana: una nuova torre ogni lunedì con la sua classifica
+• Campane d'inverno da trovare durante le feste
+• Sfida il tuo fantasma nella torre del giorno
+• Ogni passo della guida mostra ora una piccola scena della torre
 ```

@@ -50,12 +50,11 @@ plataforma,pular,planar,torre,sino,kitebell,retrô,arcade,casual,offline,relaxan
 
 **What's New** (max 4,000)
 ```
-Estrelas em cada andar: jogue de novo qualquer andar acordado contra o relógio e ganhe até três estrelas.
+A torre inteira foi redesenhada: cada andar, Wren, os moradores, os ícones e os menus.
 
-• Andares de tempestade: a cada dez andares uma tempestade sobe por baixo – escale antes que ela te alcance
-• Coleções: encontre dez itens escondidos em quatro mundos e libere um novo visual de pipa em cada um
-• Corrente de vento: penas seguidas sem pousar valem o dobro e o triplo
-• Um guia curto na Oficina mostra como melhorar sua pipa
-• Vibração em saltos, sinos e quedas (pode ser desligada em Ajustes)
-• Botões maiores com texto, um guia mais claro e um recomeço mais suave depois de uma queda
+• Novo: o Carrilhão, um sexto mundo com os andares 51–60 e o grande sino no topo
+• A torre da semana: uma torre nova toda segunda-feira com ranking próprio
+• Sinos de inverno para encontrar durante as festas
+• Dispute com o seu próprio fantasma na torre do dia
+• Cada passo do guia agora mostra uma pequena cena da torre
 ```

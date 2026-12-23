@@ -50,12 +50,11 @@ platform,springen,zweven,toren,klok,kitebell,retro,arcade,casual,offline,gezelli
 
 **What's New** (max 4,000)
 ```
-Sterren op elke verdieping: speel een gewekte verdieping opnieuw tegen de klok en verdien tot drie sterren.
+De hele toren is opnieuw getekend: elke verdieping, Wren, de torenbewoners, iconen en menu's.
 
-• Stormverdiepingen: op elke tiende verdieping stijgt een storm van onderen op – klim voordat hij je inhaalt
-• Verzamelingen: vind tien verborgen voorwerpen in vier werelden en ontgrendel in elke een nieuwe vliegerlook
-• Windketting: veren achter elkaar zonder te landen tellen dubbel en driedubbel
-• Een korte uitleg in de Werkplaats laat zien hoe je je vlieger verbetert
-• Trillen bij sprongen, klokken en vallen (uit te zetten in Instellingen)
-• Grotere knoppen met tekst, een duidelijkere uitleg en een zachtere herstart na een val
+• Nieuw: het Carillon, een zesde wereld met verdieping 51–60 en de grote klok helemaal bovenin
+• De weektoren: elke maandag een nieuwe toren met een eigen ranglijst
+• Winterklokken om te vinden tijdens de feestdagen
+• Race tegen je eigen geest in de dagtoren
+• Elke stap van de uitleg toont nu een klein tafereel uit de toren
 ```

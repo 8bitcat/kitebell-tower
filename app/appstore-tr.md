@@ -50,12 +50,11 @@ platform,zıplama,süzülme,kule,çan,kitebell,retro,arcade,günlük,çevrimdı�
 
 **What's New** (max 4,000)
 ```
-Her katta yıldızlar: uyanmış bir katı zamana karşı yeniden oyna ve üç yıldıza kadar kazan.
+Bütün kule yeniden çizildi: her kat, Wren, kule sakinleri, simgeler ve menüler.
 
-• Fırtına katları: her onuncu katta aşağıdan bir fırtına yükselir – seni yakalamadan tırman
-• Koleksiyonlar: dört dünyada on gizli eşyayı bul ve her birinde yeni bir uçurtma görünümü aç
-• Rüzgâr zinciri: inmeden arka arkaya toplanan tüyler iki ve üç kat sayılır
-• Atölyedeki kısa rehber uçurtmanı nasıl geliştireceğini gösterir
-• Zıplama, çan ve düşüşlerde titreşim (Ayarlar'dan kapatılabilir)
-• Yazılı daha büyük düğmeler, daha net bir rehber ve düşüşten sonra daha yumuşak yeniden başlama
+• Yeni: Karyon, 51–60. katlar ve en tepedeki büyük çanla altıncı dünya
+• Haftanın kulesi: her pazartesi kendi sıralaması olan yeni bir kule
+• Tatil döneminde bulunacak kış çanları
+• Günün kulesinde kendi hayaletinle yarış
+• Rehberin her adımı artık kuleden küçük bir sahne gösteriyor
 ```

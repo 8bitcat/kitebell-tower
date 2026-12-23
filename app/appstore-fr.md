@@ -50,12 +50,11 @@ plateforme,saut,planer,tour,cloche,kitebell,rétro,arcade,casual,quotidien,hors 
 
 **What's New** (max 4,000)
 ```
-Des étoiles à chaque étage : rejoue un étage réveillé contre la montre et gagne jusqu'à trois étoiles.
+Toute la tour est redessinée : chaque étage, Wren, les habitants, les icônes et les menus.
 
-• Étages de tempête : tous les dix étages, une tempête monte d'en bas – grimpe avant qu'elle ne te rattrape
-• Collections : trouve dix objets cachés dans quatre mondes et débloque un nouveau style de cerf-volant dans chacun
-• Chaîne de vent : des plumes à la suite sans atterrir comptent double et triple
-• Un petit guide dans l'Atelier montre comment améliorer ton cerf-volant
-• Vibrations aux sauts, aux cloches et aux chutes (désactivables dans les Réglages)
-• Des boutons plus grands avec texte, un guide plus clair et un redémarrage plus doux après une chute
+• Nouveau : le Carillon, un sixième monde avec les étages 51 à 60 et la grande cloche tout en haut
+• La tour de la semaine : une nouvelle tour chaque lundi avec son propre classement
+• Des cloches d'hiver à trouver pendant les fêtes
+• Affronte ton propre fantôme dans la tour du jour
+• Chaque étape du guide montre maintenant une petite scène de la tour
 ```

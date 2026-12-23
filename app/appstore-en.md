@@ -48,14 +48,13 @@ Cozy pixel art and calm music. No ads, no tracking and no subscriptions. Every f
 
 **What's New** (max 4,000)
 ```
-Stars on every floor: replay any awake floor against the clock and earn up to three stars.
+The whole tower is redrawn: every floor, Wren, the tower folk, icons and menus.
 
-• Storm floors: on every tenth floor a storm rises from below – climb before it catches you
-• Collections: find ten hidden items in four worlds and unlock a new kite look in each
-• Wind chain: collect feathers in a row without landing for double and triple feathers
-• A short guide in the Workshop shows how to upgrade your kite
-• Vibration on jumps, bells and falls (can be turned off in Settings)
-• Bigger buttons with labels, a clearer guide and a smoother restart after a fall
+• New: The Carillon, a sixth world with floors 51–60 and the great bell at the very top
+• The weekly tower: a new tower every Monday with its own leaderboard
+• Winter bells to find during the holidays
+• Race your own ghost in the daily tower
+• Each step of the guide now shows a small scene from the tower
 ```
 
 **Keywords** (max 100, commas without spaces – words already in the name and subtitle are indexed anyway)

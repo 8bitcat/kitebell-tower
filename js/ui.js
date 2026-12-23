@@ -93,9 +93,9 @@ export function button(c, x, y, w, h, label, fn, o = {}) {
   if (!down) { rect(c, x + 1, y + h - 5, w - 2, 2, K.low); rect(c, x + 2, y + h - 3, w - 4, 1, K.low); }
   if (K.cloth && !o.disabled) for (let i = x + 5; i < x + w - 5; i += 5) { if (h < 18 || i > x + 4 + Math.min(10, w >> 2)) rect(c, i, y + 3 + dy, 3, 1, K.low); rect(c, i, y + h - 7 + dy, 3, 1, K.low); }
   if (K.plate && !o.disabled && h >= 18 && !o.noDeco) { rivet(c, x + 4, y + 5 + dy); rivet(c, x + w - 6, y + 5 + dy); }
-  const tw = textW(label) + (o.icon ? (label ? 20 : 16) : 0), tx = x + Math.round((w - tw) / 2), ty = y + Math.round((h - 8) / 2) + dy;
+  const ig = textW(label) + 26 > w ? 17 : 20, tw = textW(label) + (o.icon ? (label ? ig : 16) : 0), tx = x + Math.round((w - tw) / 2), ty = y + Math.round((h - 8) / 2) + dy;
   if (o.icon) icon(c, o.icon, tx, y + Math.round((h - 16) / 2) + dy);
-  if (label) text(c, label, tx + (o.icon ? 20 : 0), ty, { color: o.disabled ? PAL.st1 : K.ink, outline: o.disabled ? null : K.out });
+  if (label) text(c, label, tx + (o.icon ? ig : 0), ty, { color: o.disabled ? PAL.st1 : K.ink, outline: o.disabled ? null : K.out });
   if (o.dot) dot(c, x + w - 5, y - 2);
 }
 export function dot(c, x, y) { const e = selout(PAL.red2); rect(c, x + 1, y, 4, 6, e); rect(c, x, y + 1, 6, 4, e); rect(c, x + 1, y + 1, 4, 4, PAL.red1); rect(c, x + 1, y + 1, 2, 1, PAL.red0); rect(c, x + 4, y + 3, 1, 2, PAL.red2); }

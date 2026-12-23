@@ -50,12 +50,11 @@ plataformas,saltar,planear,campana,kitebell,retro,arcade,casual,diario,sin conex
 
 **What's New** (max 4,000)
 ```
-Estrellas en cada piso: vuelve a jugar cualquier piso despierto contra el reloj y consigue hasta tres estrellas.
+Toda la torre está redibujada: cada piso, Wren, los habitantes, los iconos y los menús.
 
-• Pisos de tormenta: cada diez pisos sube una tormenta desde abajo – escala antes de que te alcance
-• Colecciones: encuentra diez objetos ocultos en cuatro mundos y desbloquea un nuevo estilo de cometa en cada uno
-• Cadena de viento: plumas seguidas sin aterrizar valen el doble y el triple
-• Una breve guía en el Taller muestra cómo mejorar tu cometa
-• Vibración al saltar, tocar campanas y caer (se puede desactivar en Ajustes)
-• Botones más grandes con texto, una guía más clara y un reinicio más suave tras una caída
+• Nuevo: el Carillón, un sexto mundo con los pisos 51–60 y la gran campana en lo más alto
+• La torre semanal: una torre nueva cada lunes con su propia clasificación
+• Campanas de invierno para encontrar durante las fiestas
+• Compite contra tu propio fantasma en la torre diaria
+• Cada paso de la guía muestra ahora una pequeña escena de la torre
 ```

@@ -524,12 +524,12 @@ M.dagens = (c) => {
   // veckans torn (s8): ett eget torn hela veckan och en topplista i Game Center
   const wk = weeklyTower(today()), wr = S.veckan[wk.week];
   panel(c, r.x, y, r.w - 2, 30, 'cream', false);
-  icon(c, 'trophy', r.x + 3, y + 7);
+  icon(c, 'trophy', r.x + 2, y + 7);
   // raderna får inte gå in under knappen: för långa (italienska, franska …) byts mot en kortare form
-  const ledigt = r.w - 84, kort = (s, k) => (textW(s) <= ledigt ? s : k);
+  const ledigt = r.w - 86, kort = (s, k) => (textW(s) <= ledigt ? s : k);
   text(c, kort(L(['Weekly tower · week {0}', 'Veckans torn · vecka {0}'], wk.n), L(['Weekly tower', 'Veckans torn'])), r.x + 20, y + 5, { color: PAL.red2 });
   text(c, wr ? kort(L(['Best this week: {0} m', 'Bäst i veckan: {0} m'], fmt(wr.best)), L(['Best: {0}', 'Bäst: {0}'], fmt(wr.best) + ' m')) : L(['A new tower every Monday', 'Ett nytt torn varje måndag']), r.x + 20, y + 16, { color: PAL.ink3 });
-  button(c, r.x + r.w - 58, y + 4, 52, 22, L(['Climb', 'Klättra']), () => { G.close(); startWeekly(); }, { kind: 'green', icon: 'play' });
+  button(c, r.x + r.w - 61, y + 4, 55, 22, L(['Climb', 'Klättra']), () => { G.close(); startWeekly(); }, { kind: 'green', icon: 'play' });
   y += 36;
   // uppdragen
   text(c, L(['Tasks from the tower folk', 'Uppdrag från tornets invånare']), r.x + 2, y, { color: PAL.red2 }); y += 12;
