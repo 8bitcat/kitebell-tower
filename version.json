@@ -1,6 +1,6 @@
 {
-  "version": "1.2.0",
-  "title": "Hela spelet omritat",
-  "zip": "app-paket/kitebell-1.2.0.zip",
-  "sha256": "531ee1c6b1e2c45ad65893e8aede3891b400fffe42106983d011441a4e1a21a3"
+  "version": "1.4.0",
+  "title": "Rooms, doors and daily winds",
+  "zip": "app-paket/kitebell-1.4.0.zip",
+  "sha256": "dd5efbd0adb133d9f68a46e54268b907cf052f1223803d9dbb7a1a6aeb9b3749"
 }
