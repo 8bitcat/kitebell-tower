@@ -10,7 +10,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const STR = String.raw`'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|\x60(?:[^\x60\\$]|\\.)*\x60`;
 const PAR = new RegExp(String.raw`\[\s*(${STR})\s*,\s*(${STR})\s*\]`, 'g');
 const avkoda = (s) => { const q = s[0], inner = s.slice(1, -1); return q === '"' ? JSON.parse(s) : inner.replace(/\\(.)/g, (_, c) => (c === 'n' ? '\n' : c)); };
-const HOPPA = new Set(['i18n.js', 'font.js', 'sprites.js']);
+const HOPPA = new Set(['i18n.js', 'font.js', 'pix.js', 'figurer.js', 'ikoner.js', 'tornet.js']);
 const ut = {};
 for (const f of fs.readdirSync(path.join(ROOT, 'js')).filter((f) => f.endsWith('.js') && !HOPPA.has(f))) {
   const src = fs.readFileSync(path.join(ROOT, 'js', f), 'utf8');

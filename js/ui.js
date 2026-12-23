@@ -84,18 +84,18 @@ export function button(c, x, y, w, h, label, fn, o = {}) {
   const hh = Math.max(h + 2, MIN_HIT), hy = y - 2 - Math.floor((hh - h - 2) / 2);
   const down = hit(x, hy, w, hh, o.disabled ? o.onDisabled || null : fn, { quiet: o.quiet || (o.disabled && !o.onDisabled) }) && !o.disabled;
   const dy = down ? 2 : 0;
-  if (!down) rect(c, x + 2, y + h - 1, w - 2, 2, SHADE);
-  rect(c, x + 1, y + dy, w - 2, h - 1 - dy, K.edge); rect(c, x, y + 1 + dy, w, h - 3 - dy, K.edge);
-  rect(c, x + 1, y + 1 + dy, w - 2, h - 3 - dy, K.mid);
-  rect(c, x + 2, y + 1 + dy, w - 4, 1, K.top); rect(c, x + 1, y + 2 + dy, 1, h - 6 - dy, K.top);
-  if (!down) rect(c, x + 1, y + h - 4, w - 2, 2, K.low);
-  if (K.cloth && !o.disabled) {   // stygn längs kanten, som på draken
-    for (let i = x + 4; i < x + w - 4; i += 4) { rect(c, i, y + 3 + dy, 2, 1, K.low); rect(c, i, y + h - 6 + dy, 2, 1, K.top); }
-  }
-  if (K.plate && !o.disabled && h >= 18 && !o.noDeco) { rivet(c, x + 3, y + 3 + dy); rivet(c, x + w - 5, y + 3 + dy); }
-  const tw = textW(label) + (o.icon ? (label ? 18 : 16) : 0), tx = x + Math.round((w - tw) / 2), ty = y + Math.round((h - 8) / 2) + dy;
+  // rundad platta med ljus överkant, en blänk och en läpp som trycks in
+  if (!down) rect(c, x + 3, y + h - 1, w - 5, 2, SHADE);
+  rect(c, x + 2, y + dy, w - 4, h - 1 - dy, K.edge); rect(c, x + 1, y + 1 + dy, w - 2, h - 3 - dy, K.edge); rect(c, x, y + 2 + dy, w, h - 5 - dy, K.edge);
+  rect(c, x + 2, y + 1 + dy, w - 4, h - 3 - dy, K.mid); rect(c, x + 1, y + 2 + dy, w - 2, h - 5 - dy, K.mid);
+  rect(c, x + 2, y + 1 + dy, w - 4, 1, K.top); rect(c, x + 1, y + 2 + dy, 1, h - 7 - dy, K.top);
+  if (h >= 18) { rect(c, x + 4, y + 3 + dy, Math.min(10, w >> 2), 1, K.top); rect(c, x + w - 2, y + 3 + dy, 1, h - 8 - dy, K.low); }
+  if (!down) { rect(c, x + 1, y + h - 5, w - 2, 2, K.low); rect(c, x + 2, y + h - 3, w - 4, 1, K.low); }
+  if (K.cloth && !o.disabled) for (let i = x + 5; i < x + w - 5; i += 5) { if (h < 18 || i > x + 4 + Math.min(10, w >> 2)) rect(c, i, y + 3 + dy, 3, 1, K.low); rect(c, i, y + h - 7 + dy, 3, 1, K.low); }
+  if (K.plate && !o.disabled && h >= 18 && !o.noDeco) { rivet(c, x + 4, y + 5 + dy); rivet(c, x + w - 6, y + 5 + dy); }
+  const tw = textW(label) + (o.icon ? (label ? 20 : 16) : 0), tx = x + Math.round((w - tw) / 2), ty = y + Math.round((h - 8) / 2) + dy;
   if (o.icon) icon(c, o.icon, tx, y + Math.round((h - 16) / 2) + dy);
-  if (label) text(c, label, tx + (o.icon ? 18 : 0), ty, { color: o.disabled ? PAL.st1 : K.ink, outline: o.disabled ? null : K.out });
+  if (label) text(c, label, tx + (o.icon ? 20 : 0), ty, { color: o.disabled ? PAL.st1 : K.ink, outline: o.disabled ? null : K.out });
   if (o.dot) dot(c, x + w - 5, y - 2);
 }
 export function dot(c, x, y) { const e = selout(PAL.red2); rect(c, x + 1, y, 4, 6, e); rect(c, x, y + 1, 6, 4, e); rect(c, x + 1, y + 1, 4, 4, PAL.red1); rect(c, x + 1, y + 1, 2, 1, PAL.red0); rect(c, x + 4, y + 3, 1, 2, PAL.red2); }

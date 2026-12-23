@@ -11,6 +11,7 @@ import { newWren, step, glideTime, magnetR, K } from './sim.js';
 import { FLOOR_H, WORLDS, FOLK, HELLO, worldOf, LANTERNS, PX_PER_M, SAML, FROST, vinter } from './data.js';
 import { S, persist, kite, lookOf, featherMul, meters, checkpoint, questAdd, today, takeLantern, lanternCount, petOf, takeItem, itemCount, floorTime, starTimes, takeFrost, frostCount } from './state.js';
 import { drawItem, snow } from './items.js';
+import { himmel, molnBild, landskap, vaggBild, VAGGH, fonsterBild, FON, sakBild, vaggKugg, skyltBild, avsatsBild, AV, taggBild, repBild, golvBild, bjalkeBild, kuggBild } from './tornet.js';
 import { vanner } from './vanner.js';
 import { dailyTower, starsFor, weeklyTower } from './daily.js';
 
@@ -73,7 +74,7 @@ function drawGhost(c, X) {
   const i = Math.floor(R.t / GHOST_DT) * 3; if (i + 2 >= g.p.length) return;
   const gx = g.p[i], gy = g.p[i + 1], fl = g.p[i + 2], x = X + gx, y = sy0(gy);
   if (y < -20 || y > V.H + 20) return;
-  const f = fl & 1 ? Math.floor(G.t * 8) % 2 : fl & 2 ? 3 : 2;
+  const f = fl & 1 ? Math.floor(G.t * 10) % 4 : fl & 2 ? 5 : 4;
   spr(c, 'wren', x - 7, y - 17, { f, flip: !!(fl & 4), alpha: 0.42 });
 }
 function newRun(mode, T, floor) {
@@ -289,8 +290,11 @@ export function drawClimb(c) {
   const t = G.t, W = R.W, X = ox(), shake = R.shake > 0 ? Math.round((Math.random() - 0.5) * 4 * R.shake) : 0;
   const midF = Math.max(0, Math.floor((R.cam + 200) / FLOOR_H)), wo = worldOf(midF + 1);
   // himlen (syns genom fönstren och vid sidorna)
-  sky(c, 0, 0, V.W, V.H, wo.sky);
+  const wi = WORLDS.indexOf(wo);
+  himmel(c, V.W, V.H, wi);
   if (wo.id === 'lantern') for (let i = 0; i < 40; i++) { const sx = Math.floor(rnd(i * 13 + 5) * V.W), sy = Math.floor((rnd(i * 7 + 2) * V.H + R.cam * 0.05) % V.H); if (Math.floor(G.t * 2 + i) % 9) rect(c, sx, sy, 1, 1, PAL.cream0); }
+  // molnen utanför tornet driver och sjunker långsammare än väggen
+  for (let i = 0; i < 7; i++) { const k = molnBild(wi, i), mx = ((rnd(i * 7 + 1) * (V.W + 80) + t * (3 + i % 3 * 2)) % (V.W + 80)) - 50, my = ((rnd(i * 3 + 2) * (V.H + 60) + R.cam * (0.12 + (i % 3) * 0.05)) % (V.H + 60)) - 30; c.drawImage(k, Math.round(mx), Math.round(my)); }
   if (wo.id === 'chime') for (let i = 0; i < 26; i++) { const sx = Math.floor(rnd(i * 11 + 3) * V.W), sy = Math.floor(V.H - ((rnd(i * 5 + 1) * V.H + G.t * (6 + (i % 4) * 3) + R.cam * 0.05) % V.H)); rect(c, sx, sy, 1, 1, i % 3 ? PAL.gold0 : PAL.cream0); }
   wind(c, 0, 0, V.W, V.H, t, 0.25, PAL.cream0, R.cam * 0.2);
   c.save(); c.translate(shake, 0);
@@ -298,7 +302,7 @@ export function drawClimb(c) {
   const yTop = R.cam + (base() - 0) + 40, yBot = R.cam - 60;
   const f0 = Math.max(0, Math.floor(yBot / FLOOR_H)), f1 = Math.floor(yTop / FLOOR_H);
   const g0 = sy0(0);
-  if (g0 < V.H) grass(c, g0);
+  if (g0 < V.H) { c.save(); c.translate(0, g0 - V.H); landskap(c, V.W, V.H * 2, V.H, 0, true); c.restore(); }
   for (let f = f0; f <= f1; f++) drawWall(c, f, X);
   for (let f = f0; f <= f1; f++) drawFloor(c, f, X);
   if (R.mode === 'daily') recordLines(c, X);
@@ -322,101 +326,60 @@ export function drawClimb(c) {
   if (!window.__utanHud) drawHud(c);   // eventbilderna (tools/eventbilder.mjs) visar spelet utan text
 }
 
-// gräset vid tornets fot: mellangrön yta, glesa tuvor i ljusare och mörkare grönt, några gula och vita blomprickar
-export function grass(c, g0, seed = 0) {
-  rect(c, 0, g0, V.W, V.H - g0, PAL.grn2);
-  rect(c, 0, g0, V.W, 1, PAL.grn4); rect(c, 0, g0 + 1, V.W, 2, PAL.grn1); rect(c, 0, g0 + 3, V.W, 1, PAL.grn0);
-  const hgt = Math.max(1, V.H - g0 - 6);
-  for (let i = 0; i < 70; i++) {
-    const gx = Math.floor(rnd(seed + i * 5 + 3) * V.W), gy = g0 + 6 + Math.floor(rnd(seed + i * 7 + 1) * hgt), k = i % 7;
-    if (k < 3) { rect(c, gx, gy, 1, 2, PAL.grn3); rect(c, gx + 2, gy - 1, 1, 3, PAL.grn3); rect(c, gx + 1, gy, 1, 2, PAL.grn4); }
-    else if (k < 5) { rect(c, gx, gy, 1, 2, PAL.grn1); rect(c, gx + 1, gy - 1, 1, 2, PAL.grn0); }
-    else if (k === 5) { rect(c, gx, gy, 1, 1, PAL.gold1); rect(c, gx, gy + 1, 1, 1, PAL.grn3); }
-    else { rect(c, gx, gy, 1, 1, PAL.cream0); rect(c, gx, gy + 1, 1, 1, PAL.grn3); }
-  }
-}
 // invånaren står på klockavsatsen bredvid klockan (inte under den)
 const folkX = (F) => (Math.abs(F.folk.x - PW / 2) < 26 ? F.folk.x + (F.folk.x < PW / 2 ? -40 : 40) : F.folk.x);
-// bakväggen för våning f: stenblock och fönster; grå och sömnig tills dess klocka ringt, sedan varm och färgad
+// bakväggen för våning f: världens vägg, fönster och inredning. Dammig och dämpad tills dess klocka ringt; när den ringer
+// tonar den vakna väggen in uppifrån klockan och ned
 function drawWall(c, f, X) {
   const F = R.T.floor(f); if (!F) return;
-  const yA = sy0(F.top), yB = sy0(F.y0), w = WORLDS[F.world];
+  const yA = sy0(F.top), yB = sy0(F.y0);
+  if (yB < -2 || yA > V.H + 2) return;
   let awake = woke(f) ? 1 : 0;   // våning f vaknar när dess klocka (högst upp) ringer
   if (R.wake && R.wake.floor === f) awake = Math.min(1, (R.t - R.wake.t0) / 1.2);
-  // en sovande våning är dämpad mot varm mörk sten; den vaknar till sin egen färg
-  const stone = mix(darken(mix(w.wall, PAL.st3, 0.6), 0.12), w.wall, awake);
-  const hi = lighten(stone, 0.18), seam = darken(stone, 0.34), spot = darken(stone, 0.14);
-  const top = Math.max(yA, -2), bot = Math.min(yB, V.H + 2);
-  if (bot <= top) return;
-  rect(c, X, top, PW, bot - top, stone);
-  // stenrader: fog, ljus överkant och vänsterkant på varje sten, en och annan detaljpixel
-  for (let y = yB - 10, row = 0; y > yA - 1; y -= 10, row++) {
-    if (y < -12 || y > V.H + 10) continue;
-    rect(c, X, y, PW, 1, seam); rect(c, X, y + 1, PW, 1, hi);
-    for (let x = (row % 2 ? 8 : 20), k = 0; x < PW; x += 24, k++) {
-      rect(c, X + x, y + 1, 1, 9, seam); rect(c, X + x + 1, y + 2, 1, 8, hi);
-      const r0 = rnd(f * 977 + row * 31 + k);
-      if (r0 < 0.3) rect(c, X + x + 6 + Math.floor(r0 * 30), y + 4 + (k % 3), 2, 1, spot);
-    }
-  }
-  // fönster med spröjs, fönsterbräda och (i de två första världarna) en blomlåda
+  if (awake < 1) wallLayer(c, F, X, yA, yB, false);
+  if (awake > 0) { const h = Math.round((yB - yA) * awake); c.save(); if (awake < 1) { c.beginPath(); c.rect(X - 2, yA, PW + 4, h); c.clip(); } wallLayer(c, F, X, yA, yB, true); c.restore(); if (awake < 1) { rect(c, X, yA + h - 2, PW, 2, PAL.gold0); rect(c, X, yA + h, PW, 1, PAL.gold1); } }
+}
+function wallLayer(c, F, X, yA, yB, vaken) {
+  const w = F.world, f = F.f, vagg = vaggBild(w, vaken);
+  c.save(); c.beginPath(); c.rect(X, yA, PW, yB - yA); c.clip();
+  for (let y = yB - VAGGH; y > yA - VAGGH; y -= VAGGH) if (y < V.H && y + VAGGH > 0) c.drawImage(vagg, X, y);
+  // fönstren växlar sida; mitt emot varje fönster och mellan dem hänger världens inredning
   for (let i = 0; i < 3; i++) {
-    const wy = yA + 70 + i * 140, wx = X + (i % 2 ? PW - 52 : 22);
-    if (wy < -60 || wy > V.H + 10) continue;
-    const frame = darken(stone, 0.42), lit = awake > 0.5;
-    rect(c, wx - 2, wy + 4, 34, 42, frame); rect(c, wx + 2, wy, 26, 6, frame); rect(c, wx + 6, wy - 2, 18, 4, frame);
-    const pane = lit ? mix(w.sky[0], w.sky[1], 0.4) : mix(PAL.st5, PAL.ink1, 0.5);
-    rect(c, wx, wy + 6, 30, 38, pane); rect(c, wx + 4, wy + 2, 22, 4, pane); rect(c, wx + 8, wy, 14, 2, pane);
-    if (lit) { for (let k = 0; k < 4; k++) rect(c, wx + 3 + k, wy + 18 - k * 3, 1, 3, lighten(pane, 0.45)); rect(c, wx + 18, wy + 30, 1, 3, lighten(pane, 0.45)); }
-    rect(c, wx + 14, wy, 2, 44, PAL.tra3); rect(c, wx + 14, wy, 1, 44, PAL.tra2); rect(c, wx, wy + 22, 30, 2, PAL.tra3); rect(c, wx, wy + 22, 30, 1, PAL.tra2);
-    // fönsterbrädan
-    rect(c, wx - 4, wy + 44, 38, 4, darken(stone, 0.4)); rect(c, wx - 3, wy + 44, 36, 2, lighten(stone, 0.3)); rect(c, wx - 3, wy + 48, 37, 2, SHADE);
-    if (lit && F.world <= 1) {
-      rect(c, wx + 2, wy + 37, 26, 7, PAL.tra4); rect(c, wx + 3, wy + 38, 24, 5, PAL.tra2); rect(c, wx + 3, wy + 38, 24, 1, PAL.tra1);
-      for (let k = 0; k < 6; k++) { const fx = wx + 4 + k * 4; rect(c, fx, wy + 34, 3, 3, PAL.grn2); rect(c, fx + 1, wy + 33, 1, 1, PAL.grn0); rect(c, fx + 1, wy + 34, 1, 1, [PAL.red1, PAL.gold1, PAL.cream0][(k + f) % 3]); }
-    }
-  }
-  // världens dekor på väckta våningar: murgröna, blomkrukor, kugghjul i väggen, lyktor, skiffer
-  if (awake > 0.3) {
-    for (let i = 0; i < 6; i++) {
-      const dx = X + Math.floor(rnd(f * 31 + i) * (PW - 10)), dy = yA + 20 + Math.floor(rnd(f * 17 + i) * (FLOOR_H - 60));
-      if (dy < -10 || dy > V.H) continue;
-      if (F.world === 0) { for (let k = 0; k < 5; k++) spr(c, 'ivy', dx + (k % 2) * 3, dy + k * 4); }
-      else if (F.world === 1) spr(c, 'pot', dx, dy);
-      else if (F.world === 2) { const a = t0() * (i % 2 ? 1 : -1); disc(c, dx + 6, dy + 6, 8, selout(PAL.gold3)); disc(c, dx + 6, dy + 6, 7, PAL.gold2); disc(c, dx + 5, dy + 5, 5, PAL.gold1); rect(c, dx + 6 + Math.round(Math.cos(a) * 4), dy + 6 + Math.round(Math.sin(a) * 4), 2, 2, PAL.gold0); disc(c, dx + 6, dy + 6, 2, PAL.gold3); }
-      else if (F.world === 5) { if (i % 2) { rect(c, dx + 3, dy - 8, 1, 8, PAL.tra4); miniBell(c, dx, dy, Math.round(Math.sin(G.t * 2 + i) * 1.2)); } else { rect(c, dx, dy, 2, 1, PAL.gold1); rect(c, dx + 1, dy + 1, 1, 3, PAL.gold1); rect(c, dx - 1, dy + 3, 2, 2, PAL.gold1); } }
-      else if (F.world === 4) { if (i % 2) { glow(c, dx + 4, dy + 8, 10, PAL.lamp, 0.6); rect(c, dx + 4, dy - 6, 1, 6, PAL.tra4); spr(c, 'lykta', dx, dy, { alpha: 0.9 }); } else rect(c, dx, dy, 1, 1, PAL.gold0); }
-      else { rect(c, dx, dy, 14, 6, darken(stone, 0.3)); rect(c, dx + 1, dy + 1, 12, 4, lighten(stone, 0.12)); rect(c, dx + 1, dy + 1, 12, 1, lighten(stone, 0.3)); }
-    }
+    const wy = yA + 70 + i * 140, vh = i % 2, wx = X + (vh ? PW - 54 : 24);
+    if (wy > -70 && wy < V.H + 12) c.drawImage(fonsterBild(w, vaken), wx + FON.dx - 1, wy + FON.dy - 1);
+    const sx = X + (vh ? 20 : PW - 64) + Math.floor(rnd(f * 31 + i) * 14) - 7, sy = wy + 4 + Math.floor(rnd(f * 17 + i) * 20);
+    if (sy > -56 && sy < V.H) c.drawImage(sakBild(w, (i + f) % 3, vaken), sx, sy);
+    const mx = X + 74 + Math.floor(rnd(f * 13 + i * 5) * 28), my = wy + 72 + Math.floor(rnd(f * 7 + i) * 10);
+    if (my < -60 || my > V.H || i === 2) continue;
+    if (w === 2) { const a = vaken ? G.t * (i ? 0.8 : -0.8) : 0; c.drawImage(vaggKugg(13, a, w, vaken), mx, my); c.drawImage(vaggKugg(8, -a * 1.5 + 0.3, w, vaken), mx + 21, my + 14); }
+    else c.drawImage(sakBild(w, (i + f + 1) % 3, vaken), mx, my);
   }
   // våningsnumret på en träskylt vid golvet
-  const lab = String(f + 1), lw = textW(lab) + 8;
-  if (yB - 26 > -12 && yB - 26 < V.H) {
-    rect(c, X + 6, yB - 13, lw, 2, SHADE);
-    rect(c, X + 4, yB - 26, lw, 13, selout(PAL.tra2)); rect(c, X + 5, yB - 25, lw - 2, 11, awake ? PAL.tra1 : PAL.tra3); rect(c, X + 5, yB - 25, lw - 2, 1, awake ? PAL.tra0 : PAL.tra2);
-    text(c, lab, X + 4 + lw / 2, yB - 23, { align: 'c', color: awake ? PAL.ink1 : PAL.tra1 });
-  }
+  const lab = String(f + 1), lw = textW(lab) + 12, ly = yB - 30;
+  if (ly > -18 && ly < V.H) { c.drawImage(skyltBild(lw, vaken), X + 13, ly); text(c, lab, X + 14 + lw / 2, ly + 7, { align: 'c', color: vaken ? PAL.ink1 : PAL.cream3 }); }
+  c.restore();
 }
-const t0 = () => G.t;
 
 function drawFloor(c, f, X) {
   const F = R.T.floor(f); if (!F) return;
   const t = R.W.t;
-  // uppvindar
+  // uppvindar: ett ljust drag med virvlar och löv som stiger
   for (const z of F.winds) {
     const zx = X + z.x, zy = sy0(z.y + z.h), zh = z.h;
     if (zy > V.H || zy + zh < 0) continue;
-    c.save(); c.globalAlpha = 0.16; rect(c, zx, zy, z.w, zh, PAL.cream0); c.restore();
-    for (let k = 0; k < 4; k++) {
-      const py = zy + zh - ((G.t * 50 + k * zh / 4) % zh);
-      const cx = zx + z.w / 2;
-      for (let s = 0; s < 4; s++) { rect(c, cx - s - 1, py + s, 1, 1, PAL.cream0); rect(c, cx + s, py + s, 1, 1, PAL.cream0); }
+    c.save(); c.globalAlpha = 0.13; rect(c, zx, zy + 3, z.w, zh - 3, PAL.cream0); rect(c, zx + 4, zy, z.w - 8, zh, PAL.cream0); c.globalAlpha = 0.85;
+    for (let k = 0; k < 5; k++) {
+      const u = (G.t * 0.7 + k / 5) % 1, py = Math.round(zy + zh - u * zh), cx = Math.round(zx + z.w / 2 + Math.sin(u * 9 + k) * 3);
+      c.globalAlpha = Math.min(1, Math.min(u, 1 - u) * 6) * 0.85;
+      rect(c, cx - 3, py, 7, 1, PAL.cream0); rect(c, cx - 5, py + 1, 2, 1, PAL.cream0); rect(c, cx + 4, py + 1, 2, 1, PAL.cream0); rect(c, cx - 6, py + 2, 1, 2, PAL.cream0); rect(c, cx + 6, py + 2, 1, 2, PAL.cream0);
+      if (k % 2) { const lx = Math.round(zx + z.w / 2 + Math.sin(G.t * 4 + k * 2) * 8), l2 = py + 8; rect(c, lx, l2, 2, 1, PAL.grn0); rect(c, lx + 1, l2 + 1, 2, 1, PAL.grn2); }
     }
+    c.restore();
   }
   // avsatserna
   for (const l of F.ledges) {
     const lx = X + Math.round(ledgeX(l, t)), ly = sy0(l.y);
-    if (ly < -20 || ly > V.H + 20) continue;
+    if (ly < -26 || ly > V.H + 40) continue;
     if (l.base) drawBase(c, F, l, X, ly);
     else drawLedge(c, F, l, lx, ly);
   }
@@ -425,20 +388,17 @@ function drawFloor(c, f, X) {
   // det stora klockspelet (s6): klockan högst upp i Klockspelet är dubbelt så stor, med småklockor på bjälken
   if (f === 58 && R.mode === 'main' && by > -60 && by < V.H + 10) {
     const rung = woke(f), ringing = R.wake && R.wake.floor === f && R.t - R.wake.t0 < 4, swing = ringing ? [0, 1, 0, 2][Math.floor((R.t - R.wake.t0) * 5) % 4] : 0, gy = by - 2;
-    rect(c, bx - 42, gy - 8, 84, 7, selout(PAL.tra2)); rect(c, bx - 41, gy - 7, 82, 5, PAL.tra2); rect(c, bx - 41, gy - 7, 82, 1, PAL.tra0); rect(c, bx - 41, gy - 3, 82, 1, PAL.tra3);
-    rect(c, bx - 40, gy - 1, 81, 2, SHADE);
-    for (const dx of [-38, -27, 20, 31]) { rect(c, bx + dx + 3, gy - 2, 1, 5, PAL.tra4); if (rung) miniBell(c, bx + dx, gy + 3, ringing ? Math.round(Math.sin(R.t * 9 + dx) * 2) : 0); else { rect(c, bx + dx + 1, gy + 3, 5, 5, PAL.st3); rect(c, bx + dx, gy + 8, 7, 1, PAL.st4); } }
     if (rung) glow(c, bx, gy + 16, 36, PAL.lamp, 0.9);
-    spr(c, 'bigbell', bx - 12, gy, { f: swing, swap: { Y: rung ? PAL.gold1 : PAL.st3, u: rung ? PAL.gold0 : PAL.st2, z: rung ? PAL.gold3 : PAL.st4 } });
-    if (!rung && f === S.rung + 1 && Math.floor(G.t * 2) % 2) text(c, '!', bx + 18, gy + 6, { color: PAL.red1, outline: PAL.ink0 });
+    c.drawImage(bjalkeBild(92), bx - 50, gy - 13);
+    for (const dx of [-40, -29, 23, 34]) { rect(c, bx + dx + 3, gy - 3, 1, 5, PAL.tra4); miniBell(c, bx + dx, gy + 2, ringing ? Math.round(Math.sin(R.t * 9 + dx) * 2) : 0, !rung); }
+    spr(c, 'bigbell', bx - 12, gy, { f: swing, swap: { Y: rung ? PAL.gold1 : PAL.st3 } });
+    if (!rung && f === S.rung + 1 && Math.floor(G.t * 2) % 2) text(c, '!', bx + 20, gy + 6, { color: PAL.red1, outline: PAL.ink0 });
   } else if (by > -40 && by < V.H + 10) {
     const rung = woke(f), swing = R.wake && R.wake.floor === f && R.t - R.wake.t0 < 2.4 ? 1 + (Math.floor((R.t - R.wake.t0) * 6) % 2) : 0;
-    rect(c, bx - 25, by - 7, 50, 6, selout(PAL.tra2)); rect(c, bx - 24, by - 6, 48, 4, PAL.tra2); rect(c, bx - 24, by - 6, 48, 1, PAL.tra0); rect(c, bx - 24, by - 3, 48, 1, PAL.tra3);
-    rect(c, bx - 23, by - 1, 47, 2, SHADE);
-    rect(c, bx - 1, by - 2, 2, 4, PAL.tra4);
     if (rung) glow(c, bx, by + 8, 22, PAL.lamp, 0.8);
-    spr(c, 'bell', bx - 7, by + 1, { f: swing, swap: { Y: rung ? PAL.gold1 : PAL.st3, u: rung ? PAL.gold0 : PAL.st2, z: rung ? PAL.gold3 : PAL.st4 } });
-    if (!rung && R.mode === 'main' && f === S.rung + 1 && Math.floor(G.t * 2) % 2) text(c, '!', bx + 10, by + 2, { color: PAL.red1, outline: PAL.ink0 });
+    c.drawImage(bjalkeBild(52), bx - 30, by - 11);
+    spr(c, 'bell', bx - 7, by + 1, { f: swing, swap: { Y: rung ? PAL.gold1 : PAL.st3 } });
+    if (!rung && R.mode === 'main' && f === S.rung + 1 && Math.floor(G.t * 2) % 2) text(c, '!', bx + 12, by + 2, { color: PAL.red1, outline: PAL.ink0 });
   }
   // fjädrarna (magneten drar dem lite mot Wren)
   const mr = magnetR(R.W.kite), W = R.W;
@@ -454,9 +414,9 @@ function drawFloor(c, f, X) {
   // kugghjul
   for (const g of F.gears) { const p = gearPos(g, t); drawGear(c, X + p.x, sy0(p.y), g.r, p.a); }
   // kråkor
-  for (const cr of F.crows) { const p = crowPos(cr, t); const sx = X + p.x - 6, sy = sy0(p.y) - 5; if (sy > -12 && sy < V.H) spr(c, 'crow', sx, sy, { f: Math.floor(G.t * 6 + cr.ph) % 2, flip: p.dir < 0 }); }
+  for (const cr of F.crows) { const p = crowPos(cr, t); const sx = X + p.x - 6, sy = sy0(p.y) - 5; if (sy > -12 && sy < V.H) spr(c, 'crow', sx, sy, { f: Math.floor(G.t * 9 + cr.ph) % 4, flip: p.dir < 0 }); }
   // fladdermöss (1.1)
-  for (const b of F.bats || []) { const p = batPos(b, t); const sx = X + p.x - 6, sy = sy0(p.y) - 4; if (sy > -12 && sy < V.H) spr(c, 'bat', sx, sy, { f: Math.floor(G.t * 8 + b.ph) % 2, flip: p.dir < 0 }); }
+  for (const b of F.bats || []) { const p = batPos(b, t); const sx = X + p.x - 6, sy = sy0(p.y) - 4; if (sy > -12 && sy < V.H) spr(c, 'bat', sx, sy, { f: Math.floor(G.t * 11 + b.ph) % 4, flip: p.dir < 0 }); }
   // samlingens sak (s7): glimmar tills den är tagen
   if (F.item && R.mode !== 'daily' && !S.saml[F.item.w]?.[F.item.i] && !W.got.has('I' + F.f)) {
     const ix = X + F.item.x, iy = sy0(F.item.y) - 5 + Math.round(Math.sin(G.t * 2.5) * 1.5);
@@ -475,47 +435,22 @@ function drawFloor(c, f, X) {
   // invånaren på väckta våningar (står på golvet)
   if (woke(f)) { const sp = FOLK[FOLKS[F.world]].spr, fy = sy0(F.top) - 12; if (fy > -12 && fy < V.H) { shadow(c, X + folkX(F), fy + 12, 11, 3); spr(c, sp, X + folkX(F) - 6, fy, { f: Math.floor(G.t * 1.5 + f) % 4 === 0 ? 1 : 0, flip: folkX(F) > PW / 2 }); } }
 }
-// avsatsernas material (ljus, bas, skugga, mörk) per värld
-const MAT = {
-  stone: [PAL.st0, PAL.st2, PAL.st3, PAL.st4], cloud: [PAL.cream0, '#f0e4cc', '#d8c8ac', '#b0a898'],
-  brass: [PAL.gold0, PAL.gold1, PAL.gold2, PAL.gold3], slate: ['#8cb0c0', '#6a8ea4', '#4e6e86', '#364e68'],
-  lantern: [PAL.tra0, PAL.tra1, PAL.tra2, PAL.tra3], bronze: ['#e8b878', '#c98e52', '#a46a3a', '#7c4a2a'],
-};
-// en liten mässingsklocka (7×7) som dekor i Klockspelet (s6); sw = gungningen i bildpunkter
-function miniBell(c, x, y, sw = 0) {
-  x += sw;
-  rect(c, x + 2, y, 3, 1, PAL.gold3); rect(c, x + 1, y + 1, 5, 4, selout(PAL.gold2)); rect(c, x + 2, y + 1, 3, 4, PAL.gold1);
-  rect(c, x + 2, y + 2, 1, 2, PAL.gold0); rect(c, x, y + 5, 7, 1, PAL.gold3); rect(c, x + 3, y + 6, 1, 1, PAL.ink1);
+// en liten klocka (7×8) som dekor i Klockspelet (s6); sw = gungningen i bildpunkter
+function miniBell(c, x, y, sw = 0, sover = false) {
+  x += sw; const g = sover ? [PAL.st1, PAL.st2, PAL.st3, PAL.st4] : [PAL.gold0, PAL.gold1, PAL.gold2, PAL.gold3], e = selout(g[3]);
+  rect(c, x + 2, y - 1, 3, 1, e); rect(c, x, y + 1, 7, 5, e); rect(c, x + 1, y, 5, 1, e); rect(c, x - 1, y + 5, 9, 2, e);
+  rect(c, x + 2, y, 3, 2, g[1]); rect(c, x + 1, y + 2, 5, 3, g[1]); rect(c, x + 4, y + 1, 1, 1, g[2]); rect(c, x + 4, y + 2, 2, 3, g[2]); rect(c, x + 2, y + 1, 1, 3, g[0]); rect(c, x, y + 5, 7, 1, g[3]); rect(c, x + 1, y + 5, 2, 1, g[1]); rect(c, x + 3, y + 7, 1, 1, e);
 }
-function drawBase(c, F, l, X, ly) {
-  const awake = F.f === 0 || woke(F.f - 1), M = MAT[F.kind] || MAT.stone;
-  const m = awake ? M : M.map((col) => mix(col, PAL.st5, 0.55));
-  rect(c, X - 30, ly + 10, PW + 60, 3, SHADE);
-  rect(c, X - 30, ly, PW + 60, 10, selout(m[1]));
-  rect(c, X - 30, ly + 1, PW + 60, 8, m[1]);
-  rect(c, X - 30, ly + 1, PW + 60, 1, m[0]); rect(c, X - 30, ly + 7, PW + 60, 2, m[2]);
-  for (let x = 6; x < PW; x += 16) { rect(c, X + x, ly + 2, 1, 6, m[3]); rect(c, X + x + 1, ly + 2, 1, 5, m[0]); }
-}
+function drawBase(c, F, l, X, ly) { c.drawImage(golvBild(F.world, F.f === 0 || woke(F.f - 1)), X - 30, ly); }
 function drawLedge(c, F, l, lx, ly) {
-  const w = l.w, kind = F.kind, C = MAT[kind] || MAT.stone, edge = selout(C[1]);
-  if (l.mv) { rect(c, lx + 4, ly - 30, 1, 30, PAL.tra3); rect(c, lx + w - 5, ly - 30, 1, 30, PAL.tra3); rect(c, lx + 4, ly - 30, 1, 30, PAL.tra3); }
-  rect(c, lx + 1, ly + 8, w, 2, SHADE);
-  rect(c, lx, ly - 1, w, 9, edge); rect(c, lx - 1, ly, w + 2, 7, edge);
-  rect(c, lx, ly, w, 7, C[1]); rect(c, lx, ly, w, 1, C[0]); rect(c, lx, ly + 1, 1, 5, C[0]);
-  rect(c, lx, ly + 5, w, 2, C[2]); rect(c, lx + w - 1, ly + 1, 1, 5, C[2]);
-  if (kind === 'stone' || kind === 'slate') for (let x = 7; x < w - 2; x += 12) { rect(c, lx + x, ly + 1, 1, 5, C[3]); rect(c, lx + x + 1, ly + 1, 1, 4, C[0]); }
-  if (kind === 'brass') for (let x = 3; x < w - 2; x += 10) { rect(c, lx + x, ly + 2, 2, 2, C[2]); rect(c, lx + x, ly + 2, 1, 1, PAL.gold0); }
-  if (kind === 'cloud') { for (const [dx, dy, r] of [[4, 2, 4], [w - 4, 2, 4], [w / 2, 0, 5]]) disc(c, lx + dx, ly + dy, r + 1, edge); for (const [dx, dy, r] of [[4, 2, 4], [w - 4, 2, 4], [w / 2, 0, 5]]) { disc(c, lx + dx, ly + dy, r, C[1]); disc(c, lx + dx - 1, ly + dy - 1, r - 2, C[0]); } }
-  if (kind === 'stone' && F.world === 0 && w > 30) { spr(c, 'ivy', lx + 4, ly + 6); spr(c, 'ivy', lx + 6, ly + 10); }
-  if (kind === 'bronze') { for (let x = 5; x < w - 2; x += 9) { rect(c, lx + x, ly + 2, 2, 2, C[3]); rect(c, lx + x, ly + 2, 1, 1, C[0]); } if (l.chime) { rect(c, lx + w / 2, ly + 7, 1, 3, PAL.tra4); miniBell(c, lx + w / 2 - 3, ly + 10, Math.round(Math.sin(G.t * 3 + l.x) * 1.4)); } }
-  if (kind === 'lantern') { for (let x = 9; x < w - 2; x += 14) { rect(c, lx + x, ly + 1, 1, 5, C[3]); rect(c, lx + x + 1, ly + 1, 1, 4, C[0]); } if (l.lamp) { rect(c, lx + w / 2, ly + 7, 1, 3, PAL.tra4); glow(c, lx + w / 2, ly + 15, 9, PAL.lamp, 0.7); spr(c, 'lykta', lx + w / 2 - 4, ly + 9); } }
-  if (l.spike) {
-    const sx = lx + (l.spike[0] - l.x), sw = l.spike[1] - l.spike[0], se = selout(PAL.st3);
-    for (let x = 0; x + 5 <= sw; x += 5) {
-      rect(c, sx + x, ly - 1, 5, 1, se); rect(c, sx + x + 1, ly - 2, 3, 1, se); rect(c, sx + x + 2, ly - 5, 1, 3, se);
-      rect(c, sx + x + 1, ly - 1, 3, 1, PAL.st2); rect(c, sx + x + 2, ly - 3, 1, 2, PAL.st0); rect(c, sx + x + 3, ly - 1, 1, 1, PAL.st3);
-    }
-  }
+  const w = l.w, rep = l.mv ? repBild() : null;
+  if (rep) { c.drawImage(rep, lx + 3, ly - 33); c.drawImage(rep, lx + w - 8, ly - 33); }
+  // skuggan på väggen bakom
+  c.save(); c.globalAlpha = 0.2; rect(c, lx + 4, ly + 9, w, 4, PAL.ink0); c.restore();
+  c.drawImage(avsatsBild(F.kind, w), lx + AV.dx, ly + AV.dy);
+  if (l.chime) for (const u of [0.24, 0.5, 0.76]) { const bx = lx + Math.round(w * u) - 3; rect(c, bx + 3, ly + 8, 1, 2, PAL.ink2); miniBell(c, bx, ly + 11, Math.round(Math.sin(G.t * 3 + l.x + u * 6) * 1.4)); }
+  if (l.lamp) { glow(c, lx + w / 2, ly + 17, 14, PAL.lamp, 0.8); spr(c, 'lykta', lx + w / 2 - 4, ly + 10); }
+  if (l.spike) c.drawImage(taggBild(l.spike[1] - l.spike[0]), lx + (l.spike[0] - l.x) - 1, ly - 8);
 }
 // rekordlinjerna i dagens torn (m11): streckade linjer där jag och kompisarna nått i dag
 function recordLines(c, X) {
@@ -531,43 +466,46 @@ function recordLines(c, X) {
     rect(c, X + PW - tw - 2, y - 10, tw, 10, ln.col); text(c, t, X + PW - tw + 1, y - 8, { color: PAL.cream0 });
   }
 }
-// stormen (s5): ett mörkt moln med blixtar som stiger underifrån på stormvåningen
+// stormen (s5): ett bulligt mörkt moln med blixtar som stiger underifrån på stormvåningen
 function drawStorm(c, X) {
   const W = R.W; if (W.stormY == null) return;
   const y = sy0(W.stormY); if (y > V.H) return;
-  const top = Math.max(-4, y);
-  c.save(); c.globalAlpha = 0.82; rect(c, 0, top + 4, V.W, V.H - top, '#2e2440'); c.restore();
-  for (let x = 0; x < V.W; x += 6) { const h = 3 + Math.round((Math.sin(G.t * 3 + x * 0.3) + 1) * 2); rect(c, x, top + 4 - h, 6, h, '#4e3a5c'); rect(c, x + 1, top + 4 - h, 3, 1, '#6a5a7c'); }
-  if (Math.floor(G.t * 7) % 9 === 0) { let lx = X + Math.round(rnd(Math.floor(G.t * 7)) * PW); for (let k = 0; k < 6; k++) { rect(c, lx, top + 8 + k * 6, 2, 6, PAL.cream0); lx += k % 2 ? 3 : -3; } }
+  const top = Math.max(-4, y), lag = [['#74688c', 0, 3], ['#544868', 5, 2], ['#3a3050', 12, 1]];
+  for (const [col, dy, sp] of lag) {
+    for (let i = -1; i < V.W / 14 + 1; i++) { const x = i * 14 + ((G.t * 7 * sp) % 14), r = 9 + (((i % 3) + 3) % 3) * 2, by = top + 8 + dy + Math.round(Math.sin(G.t * 2 + i * 1.7 + dy) * 1.5); disc(c, x, by, r, col); if (dy < 12) disc(c, x - 2, by - 3, r - 5, lighten(col, 0.14)); }
+    rect(c, 0, top + 12 + dy, V.W, V.H - top, col);
+  }
+  if (Math.floor(G.t * 7) % 9 < 2) { let lx = X + 20 + Math.round(rnd(Math.floor(G.t * 7 / 9)) * (PW - 40)); for (let k = 0; k < 7; k++) { rect(c, lx - 1, top + 12 + k * 6, 5, 6, '#a898d0'); rect(c, lx, top + 12 + k * 6, 3, 6, PAL.gold0); lx += k % 2 ? 5 : -4; } }
 }
-// kugghjul: skiva + tänder som roterar
+// kugghjulet: färdigritade vridningar (js/tornet.js), med skugga på väggen
 function drawGear(c, x, y, r, a) {
   if (y < -20 || y > V.H + 20) return;
-  const e = selout(PAL.gold2);
-  shadow(c, x + 2, y + r + 3, r * 2, 3);
-  disc(c, x, y, r + 1, e);
-  for (let i = 0; i < 8; i++) { const an = a + i * Math.PI / 4, tx = x + Math.cos(an) * (r + 1), ty = y + Math.sin(an) * (r + 1); rect(c, tx - 2, ty - 2, 4, 4, e); rect(c, tx - 1, ty - 1, 2, 2, PAL.gold2); }
-  disc(c, x, y, r, PAL.gold2); disc(c, x - 1, y - 1, r - 2, PAL.gold1); disc(c, x, y, 3, PAL.gold3); rect(c, x - 1, y - 1, 1, 1, PAL.gold4);
-  rect(c, x + Math.round(Math.cos(a) * (r - 4)) - 1, y + Math.round(Math.sin(a) * (r - 4)) - 1, 2, 2, PAL.gold0);
+  const k = kuggBild(r, a), px = Math.round(x) - r - 4, py = Math.round(y) - r - 4;
+  c.save(); c.globalAlpha = 0.22; disc(c, x + 3, y + 4, r + 1, PAL.ink0); c.restore();
+  c.drawImage(k, px, py);
 }
 
+// drakens svans: ett snöre med rosetter i drakens färger
+export function kiteTail(c, x, y, dir, t, cols) {
+  for (let i = 0; i < 17; i++) { const px = Math.round(x - dir * (i * 1.3 + 1)), py = Math.round(y + i * 1.1 + Math.sin(t + i * 0.55) * 1.8); rect(c, px, py, 1, 1, PAL.tra3); if (i % 4 === 3) { const col = cols[(i >> 2) % cols.length], e = selout(col); rect(c, px - 2, py - 1, 5, 3, e); rect(c, px - 2, py - 2, 1, 5, e); rect(c, px + 2, py - 2, 1, 5, e); rect(c, px - 2, py - 1, 2, 3, lighten(col, 0.2)); rect(c, px + 1, py - 1, 2, 3, col); rect(c, px, py, 1, 1, PAL.cream0); } }
+}
 function drawWren(c, X) {
   const W = R.W, look = lookOf(), swap = { X: look.a, O: look.b };
   const x = X + Math.round(W.x), y = sy0(W.y), flip = W.dir < 0;
-  let f = W.ground ? Math.floor(G.t * 8) % 2 : W.gliding ? 3 : 2;
-  if (R.deadT != null) f = 4;
+  let f = W.ground ? Math.floor(G.t * 10) % 4 : W.gliding ? 5 : 4;
+  if (R.deadT != null) f = 6;
   const open = !W.ground && R.deadT == null;
   if (open) {
     // draken öppen ovanför, linorna till händerna och svansen fladdrar bakom
-    const kx = x - 6 - W.dir * 3, ky = y - 40 - (W.gliding ? 2 : 0);
+    const kx = x - 6 - W.dir * 3, ky = y - 44 - (W.gliding ? 2 : 0);
     const tail = look.tail;
-    for (let i = 0; i < 9; i++) rect(c, kx + 6 - W.dir * (i * 2 + 2), ky + 12 + i * 2 + Math.round(Math.sin(G.t * 10 + i) * 1.5), 2, 2, tail[i % tail.length]);
-    line(c, kx + 6, ky + 12, x - 6, y - 14, PAL.tra3); line(c, kx + 6, ky + 12, x + 5, y - 14, PAL.tra3);
+    kiteTail(c, kx + 6, ky + 13, W.dir, G.t * 10, tail);
+    line(c, kx + 6, ky + 12, x - 6 + (flip ? 0 : -1), y - 20, PAL.tra4); line(c, kx + 6, ky + 12, x + 6 + (flip ? 1 : 0), y - 20, PAL.tra4);
     spr(c, 'kite', kx, ky, { swap });
   } else if (R.deadT == null) spr(c, 'kitepack', x - 3 - W.dir * 6, y - 17, { swap });
   // landningen (a5): en bildruta där Wren trycks ned en bildpunkt och skuggan blir bredare
   const squash = W.ground && R.t - R.landT < 0.09 ? 1 : 0;
-  if (W.ground && R.deadT == null) shadow(c, x, y, 12 + squash * 4, 3);
+  if (W.ground && R.deadT == null) shadow(c, x, y, 14 + squash * 4, 3);
   spr(c, 'wren', x - 7, y - 17 + squash, { f, flip });
   // guiden (u2): en ring runt Wren de första sekunderna, så att man ser vem man styr
   if (R.tut === 'hopp' && R.t < 6) { const rr = 15 + Math.round(Math.sin(G.t * 6) * 2); for (let i = 0; i < 24; i++) { const a = i * Math.PI / 12 + G.t; rect(c, x + Math.round(Math.cos(a) * rr) - 1, y - 8 + Math.round(Math.sin(a) * rr) - 1, 2, 2, i % 3 === 0 ? PAL.red1 : PAL.cream0); } }
@@ -586,7 +524,7 @@ function drawWren(c, X) {
 const fmtM = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 function drawHud(c) {
   const W = R.W, y = V.top + 4, x = V.cx + 4, w = V.cw - 8;
-  panel(c, x, y, w, 23, 'cream');
+  panel(c, x, y, w, 23, 'cream', false);
   const fl = Math.floor(W.y / FLOOR_H) + 1, m = R.mode === 'daily' ? meters(W.best - R.startY) : meters(W.y);
   if (R.mode === 'floor') {
     // stjärnloppet: våningen, tiden och vilka stjärnor som fortfarande går att få
@@ -600,7 +538,7 @@ function drawHud(c) {
   // räknaren visar fjädrarna när de har flugit fram, och studsar då (a7)
   const pend = R.fly.reduce((n, f) => n + f.n, 0), popd = R.t - R.pop < 0.14 ? 1 : 0;
   icon(c, 'feather', x + w - 82, y + 3 - popd);
-  text(c, String((R.mode === 'daily' ? R.feathers : S.feathers) - pend), x + w - 64, y + 8 - popd, { color: popd ? PAL.red2 : PAL.ink1 });
+  text(c, String((R.mode === 'daily' ? R.feathers : S.feathers) - pend), x + w - 62, y + 8 - popd, { color: popd ? PAL.red2 : PAL.ink1 });
   iconButton(c, x + w - 24, y + 1, 'pause', () => G.show('pause'), { size: 20, kind: 'stone' });
   // samlingen i världen man är i: lyktorna i Lyktloftet, annars världens tio saker (s7)
   const wid = worldOf(Math.floor(W.y / FLOOR_H + 1)).id;

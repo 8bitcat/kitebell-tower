@@ -1,5 +1,5 @@
 // Ritytan och grafiken för Kitebell Tower. Canvas i heltalsskala, logisk bredd 216–264 px, stående.
-// All grafik är handpixlad i koden (js/sprites.js) – inga bildfiler behövs, så spelet startar direkt och utan nät.
+// All grafik är handpixlad i koden (js/figurer.js, js/ikoner.js, js/tornet.js) – inga bildfiler behövs, så spelet startar direkt och utan nät.
 // Formspråket följer Drömgården-stilen (D:\GamesProjects\grafikstilar\dromgarden\README.md): varm, grov pixelgrafik,
 // ljus uppifrån vänster, sel-out-kontur i brunlila (aldrig svart), platta ytor med ljus kant och skuggkant,
 // trä och pergament i gränssnittet, mjuka platta markskuggor.
@@ -200,27 +200,34 @@ const PANEL = {
 export function panel(c, x, y, w, h, kind = 'stone', deco = true) {
   x = Math.round(x); y = Math.round(y); w = Math.round(w); h = Math.round(h);
   const K = PANEL[kind] || PANEL.stone;
-  rect(c, x + 2, y + h, w - 2, 2, SHADE);
-  rect(c, x + 1, y, w - 2, h, K.edge); rect(c, x, y + 1, w, h - 2, K.edge);
-  rect(c, x + 1, y + 1, w - 2, h - 2, K.a);
-  if (K.wood) {   // brädor med fogar och en ljus överkant per bräda
-    for (let py = y + 9, row = 0; py < y + h - 3; py += 9, row++) {
-      rect(c, x + 1, py, w - 2, 1, K.b); rect(c, x + 2, py + 1, w - 4, 1, K.hi);
-      for (let px = x + (row % 2 ? 22 : 48); px < x + w - 6; px += 56) { rect(c, px, py - 8, 1, 8, K.b); rect(c, px + 1, py - 8, 1, 8, K.hi); }
+  rect(c, x + 2, y + h, w - 3, 2, SHADE);
+  rect(c, x + 2, y, w - 4, h, K.edge); rect(c, x + 1, y + 1, w - 2, h - 2, K.edge); rect(c, x, y + 2, w, h - 4, K.edge);
+  rect(c, x + 2, y + 1, w - 4, h - 2, K.a); rect(c, x + 1, y + 2, w - 2, h - 4, K.a);
+  if (K.wood) {   // brädor: ljus överkant, mörk fog, ådring och spik i skarvarna
+    for (let py = y + 1, row = 0; py < y + h - 2; py += 11, row++) {
+      const bh = Math.min(11, y + h - 2 - py), tone = row % 3 === 1 ? mix(K.a, K.hi, 0.18) : row % 3 === 2 ? mix(K.a, K.b, 0.14) : K.a;
+      rect(c, x + 1, py, w - 2, bh, tone); rect(c, x + 2, py, w - 4, 1, K.hi); if (bh > 9) rect(c, x + 1, py + bh - 1, w - 2, 1, K.b);
+      for (let i = 0; i < w / 34; i++) { const gx = x + 6 + Math.floor(rnd(row * 31 + i * 7 + w) * (w - 26)), gy = py + 3 + (i * 3 + row) % 5; if (gy < py + bh - 2) { rect(c, gx, gy, 9 + (i % 3) * 4, 1, mix(tone, K.b, 0.45)); if (i % 3 === 0) rect(c, gx + 3, gy + 1, 4, 1, mix(tone, K.b, 0.45)); } }
+      for (let px = x + (row % 2 ? 26 : 62); px < x + w - 8 && bh > 6; px += 72) { rect(c, px, py, 1, bh, K.b); rect(c, px + 1, py + 1, 1, bh - 2, K.hi); rect(c, px - 3, py + 4, 1, 1, K.b); rect(c, px + 3, py + 4, 1, 1, K.b); }
     }
   }
   rect(c, x + 2, y + 1, w - 4, 1, K.hi); rect(c, x + 1, y + 2, 1, h - 4, K.hi);
   rect(c, x + 2, y + h - 2, w - 4, 1, K.lo); rect(c, x + w - 2, y + 2, 1, h - 4, K.lo);
-  if (deco && K.wood) { corner(c, x, y, 1, 1); corner(c, x + w, y, -1, 1); corner(c, x, y + h, 1, -1); corner(c, x + w, y + h, -1, -1); }
-  else if (deco && kind === 'brass') { rivet(c, x + 3, y + 3); rivet(c, x + w - 5, y + 3); rivet(c, x + 3, y + h - 5); rivet(c, x + w - 5, y + h - 5); }
-  else if (deco && kind === 'cream' && w > 30 && h > 20) { rect(c, x + 2, y + 2, 2, 1, PAL.cream4); rect(c, x + 2, y + 2, 1, 2, PAL.cream4); rect(c, x + w - 4, y + h - 3, 2, 1, PAL.cream4); rect(c, x + w - 3, y + h - 4, 1, 2, PAL.cream4); }
+  if (kind === 'cream' || kind === 'muted') { rect(c, x + 2, y + h - 3, w - 4, 1, mix(K.a, K.lo, 0.6)); }
+  if (kind === 'brass') { rect(c, x + 3, y + h - 4, w - 6, 1, K.lo); rect(c, x + 3, y + 3, w - 6, 1, mix(K.a, K.lo, 0.45)); rect(c, x + 3, y + 3, 1, h - 6, mix(K.a, K.lo, 0.45)); rect(c, x + w - 4, y + 3, 1, h - 6, K.hi); rect(c, x + 3, y + h - 4, w - 6, 1, K.hi); }
+  if (deco && K.wood) { const q = h < 60 ? 6 : 9; corner(c, x, y, 1, 1, q); corner(c, x + w, y, -1, 1, q); corner(c, x, y + h, 1, -1, q); corner(c, x + w, y + h, -1, -1, q); }
+  else if (deco && kind === 'brass') { rivet(c, x + 5, y + 5); rivet(c, x + w - 7, y + 5); rivet(c, x + 5, y + h - 7); rivet(c, x + w - 7, y + h - 7); }
+  else if (deco && (kind === 'cream' || kind === 'muted') && w > 30 && h > 20) for (const [px, py, sx, sy] of [[x + 3, y + 3, 1, 1], [x + w - 4, y + 3, -1, 1], [x + 3, y + h - 5, 1, -1], [x + w - 4, y + h - 5, -1, -1]]) { const e = kind === 'cream' ? PAL.cream4 : PAL.st1; rect(c, px, py, 1, 1, e); rect(c, px + (sx > 0 ? 1 : -2), py, 2, 1, e); rect(c, px, py + (sy > 0 ? 1 : -2), 1, 2, e); }
 }
-// guldhörn som på bokens pärm (sx/sy = riktning in mot rutan)
-function corner(c, x, y, sx, sy) {
+// guldbeslag i hörnen, som på bokens pärm (sx/sy = riktning in mot rutan)
+function corner(c, x, y, sx, sy, q = 9) {
   const px = (dx, dy, col) => rect(c, sx > 0 ? x + dx : x - 1 - dx, sy > 0 ? y + dy : y - 1 - dy, 1, 1, col);
-  for (let i = 0; i < 6; i++) { px(i, 0, PAL.gold4); px(0, i, PAL.gold4); }
-  for (let i = 1; i < 5; i++) { px(i, 1, i === 1 ? PAL.gold0 : PAL.gold1); px(1, i, PAL.gold1); }
-  for (let i = 2; i < 4; i++) { px(i, 2, PAL.gold2); px(2, i, PAL.gold2); }
+  for (let j = 0; j < q; j++) for (let i = 0; i < q; i++) {
+    if (i + j > q || i + j < 1) continue;
+    const kant = i + j === q || i === 0 || j === 0;
+    px(i, j, kant ? PAL.gold4 : j === 1 || (i === 1 && sx > 0) ? PAL.gold0 : i + j > q - 3 ? PAL.gold2 : PAL.gold1);
+  }
+  if (q > 8) { px(3, 3, PAL.gold4); px(4, 3, PAL.gold3); }
 }
 export function rivet(c, x, y) { rect(c, x, y, 2, 2, PAL.gold3); rect(c, x, y, 1, 1, PAL.gold0); }
 // en tygvimpel (som en drakes svans) med text, t.ex. rubriker

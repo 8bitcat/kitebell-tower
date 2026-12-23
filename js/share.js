@@ -1,6 +1,7 @@
 // Delningsbilden för dagens torn: tornet med höjden och stjärnorna, utan att visa banan.
 // I appen delas bilden med iOS delningsruta (Filesystem + Share) om de finns, annars texten via flerspel8.dela.
-import { PAL, rect, spr, sky, selout, lighten, darken, shadow } from './gfx.js';
+import { PAL, rect, spr, shadow, panel } from './gfx.js';
+import { himmel, molnBild, landskap, hemVaning, takBild, HB } from './tornet.js';
 import { text } from './font.js';
 import { L } from './i18n.js';
 import { streakNow, lookOf } from './state.js';
@@ -16,25 +17,23 @@ const dela = (text) => window.flerspel8?.dela({ id: APP_STORE_ID, text, titel: '
 export function shareCanvas(r) {
   const W = 216, H = 216, k = document.createElement('canvas'); k.width = W; k.height = H;
   const c = k.getContext('2d'); c.imageSmoothingEnabled = false;
-  sky(c, 0, 0, W, H, ['#f2b88a', '#f2dca0', '#fff4dc']);
-  // tornet: en stenpelare som fylls med guld upp till höjden
-  const tx = 84, tw = 48, base = 196, top = 46, frac = Math.min(1, r.m / 1000), hy = Math.round(base - (base - top) * frac);
-  shadow(c, tx + tw / 2 + 4, base + 2, tw + 24, 6);
-  rect(c, tx - 1, top - 1, tw + 2, base - top + 2, selout(PAL.st2));
-  rect(c, tx, top, tw, base - top, PAL.st2);
-  for (let y = top + 6; y < base; y += 8) { rect(c, tx, y, tw, 1, darken(PAL.st2, 0.34)); rect(c, tx, y + 1, tw, 1, lighten(PAL.st2, 0.18)); for (let x = tx + ((y / 8) % 2 ? 4 : 12); x < tx + tw; x += 16) { rect(c, x, y - 7, 1, 7, darken(PAL.st2, 0.34)); rect(c, x + 1, y - 6, 1, 6, lighten(PAL.st2, 0.18)); } }
-  rect(c, tx + 2, hy, tw - 4, base - hy, 'rgba(246,208,80,0.45)');
-  rect(c, tx - 6, hy, tw + 12, 2, PAL.red1); rect(c, tx - 6, hy, tw + 12, 1, PAL.red0);
-  spr(c, 'wren', tx + tw / 2 - 7, hy - 17, { f: 5 });
-  spr(c, 'kite', tx + tw / 2 - 6, hy - 34, { swap: { X: lookOf().a, O: lookOf().b } });
-  spr(c, 'bell', tx + tw / 2 - 7, top - 16, { swap: { Y: PAL.gold1 } });
-  text(c, 'KITEBELL TOWER', W / 2, 6, { align: 'c', scale: 2, color: PAL.cream0, outline: PAL.tra4 });
-  text(c, L(["Today's tower #{0}", 'Dagens torn #{0}'], r.n), W / 2, 26, { align: 'c', color: PAL.ink1 });
-  text(c, `${r.m} m`, 40, 90, { align: 'c', scale: 2, color: PAL.red2, outline: PAL.cream0 });
-  for (let i = 0; i < 3; i++) text(c, i < r.stars ? '★' : '☆', 26 + i * 12, 112, { color: i < r.stars ? PAL.gold2 : PAL.st2, outline: PAL.ink0 });
-  const sn = streakNow();
-  if (sn > 1) text(c, L(['{0} days in a row', '{0} dagar i rad'], sn), 176, 96, { align: 'c', color: PAL.red2 });
-  text(c, L(['Can you climb higher?', 'Klättrar du högre?']), 176, 110, { align: 'c', color: PAL.ink1 });
+  himmel(c, W, H, 0); c.drawImage(molnBild(0, 1), 8, 40); c.drawImage(molnBild(0, 0), 168, 52); landskap(c, W, H, 184, 0, true);
+  // tornet: fem våningar; de som ligger under höjden är väckta
+  const tw = HB, base = 188, top = base - 4 * 34, frac = Math.min(1, r.m / 1000), hy = Math.round(base - (base - top) * frac);
+  shadow(c, W / 2 + 4, base + 2, tw + 30, 7);
+  c.drawImage(takBild(3, frac >= 1), W / 2 - 72, top - 47);
+  for (let i = 0; i < 4; i++) { const y = base - (i + 1) * 34; c.drawImage(hemVaning(i, y >= hy - 17, y >= hy - 17), W / 2 - HB / 2 - 5, y); spr(c, 'bell', W / 2 - 7, y + 12, { swap: { Y: y >= hy - 17 ? PAL.gold1 : PAL.st3 } }); }
+  rect(c, W / 2 - 66, hy, 132, 2, PAL.red1); rect(c, W / 2 - 66, hy, 132, 1, PAL.red0);
+  spr(c, 'wren', W / 2 + 34, hy - 17, { f: 7 });
+  spr(c, 'kite', W / 2 + 35, hy - 44, { swap: { X: lookOf().a, O: lookOf().b } });
+  text(c, 'KITEBELL TOWER', W / 2, 6, { align: 'c', scale: 2, color: PAL.cream0, color2: PAL.gold1, outline: PAL.tra4 });
+  text(c, L(["Today's tower #{0}", 'Dagens torn #{0}'], r.n), W / 2, 26, { align: 'c', color: PAL.cream0, outline: PAL.tra4 });
+  const sn = streakNow(), rad = L(['Can you climb higher?', 'Klättrar du högre?']);
+  panel(c, 6, 168, W - 12, 42, 'cream');
+  text(c, `${r.m} m`, 14, 176, { scale: 2, color: PAL.red2 });
+  for (let i = 0; i < 3; i++) text(c, i < r.stars ? '★' : '☆', 14 + i * 12, 196, { color: i < r.stars ? PAL.gold2 : PAL.st2 });
+  if (sn > 1) text(c, L(['{0} days in a row', '{0} dagar i rad'], sn), W - 14, 178, { align: 'r', color: PAL.red2 });
+  text(c, rad, W - 14, 194, { align: 'r', color: PAL.ink1 });
   const big = document.createElement('canvas'); big.width = W * 5; big.height = H * 5;
   const b = big.getContext('2d'); b.imageSmoothingEnabled = false; b.drawImage(k, 0, 0, W * 5, H * 5);
   return big;

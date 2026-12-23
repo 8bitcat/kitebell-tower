@@ -19,7 +19,8 @@ import { buy, restore, priceText, canBuy, offered } from './shop.js';
 import { askOnce, declineAsk, notisOn, setNotis } from './notify.js';
 import { vanner } from './vanner.js';
 import { VERSION, WEB, APP_STORE_ID } from './config.js';
-import { startClimb, startDaily, startFloor, startWeekly, fmtT, current, grass } from './climb.js';
+import { startClimb, startDaily, startFloor, startWeekly, fmtT, current, kiteTail } from './climb.js';
+import { himmel, molnBild, landskap, hemVaning, takBild, HB, vaggBild, fonsterBild, FON, sakBild, golvBild, bjalkeBild, avsatsBild, AV } from './tornet.js';
 import { dayNo, STARS, weeklyTower } from './daily.js';
 import { shareResult } from './share.js';
 
@@ -30,13 +31,6 @@ function bar(c, x, y, w, f, col = PAL.grn1) { rect(c, x, y, w, 7, PAL.tra4); rec
 // «Nytt»-märket (1.1): en liten röd lapp
 function nyTag(c, x, y) { const t = L(['NEW', 'NY']), w = textW(t) + 6; rect(c, x, y, w, 10, selout(PAL.red2)); rect(c, x + 1, y + 1, w - 2, 8, PAL.red1); text(c, t, x + w / 2, y + 2, { align: 'c', color: PAL.cream0 }); }
 const nyOsedd = () => S.nySett !== NY;
-// ett moln: gräddvita bollar med sel-out-kontur och en skuggad underkant
-function cloud(c, x, y) {
-  const B = [[0, 0, 7], [8, -3, 8], [16, 0, 6]], e = selout(PAL.cream3);
-  for (const [dx, dy, r] of B) disc(c, x + dx, y + dy, r + 1, e);
-  for (const [dx, dy, r] of B) disc(c, x + dx, y + dy, r, PAL.cream2);
-  for (const [dx, dy, r] of B) disc(c, x + dx - 1, y + dy - 1, r - 1, PAL.cream0);
-}
 function stars(c, n, x, y) { for (let i = 0; i < 3; i++) text(c, i < n ? '★' : '☆', x + i * 9, y, { color: i < n ? PAL.gold2 : PAL.st2 }); }
 export const productName = (k) => L(PTEXT[k].name);
 export function goHome() { G.go('home'); music('meny'); ambience('amb_torn'); }
@@ -44,63 +38,52 @@ export function playDaily() { G.show('dagens'); }
 
 // ---------- startskärmen ----------
 export function drawHome(c) {
-  const t = G.t, cp = checkpoint(), w = worldOf(cp + 1);
-  sky(c, 0, 0, V.W, V.H, w.sky);
+  const t = G.t, cp = checkpoint(), w = worldOf(cp + 1), wi = WORLDS.indexOf(w);
+  const fh = 34, baseY = V.H - V.bot - 112, tx = Math.round(V.W / 2 - HB / 2) - 5, lo = Math.max(0, cp - 3);
+  himmel(c, V.W, V.H, wi);
+  if (wi === 4) for (let i = 0; i < 46; i++) if (Math.floor(t * 2 + i) % 9) rect(c, Math.floor(rnd(i * 13 + 5) * V.W), Math.floor(rnd(i * 7 + 2) * V.H * 0.7), 1, 1, PAL.cream0);
+  // solen (månen i Lyktloftet, dold i ovädret) och molnen som driver förbi
+  if (wi !== 3) { const sx = V.W - 34, sy = V.top + 112; glow(c, sx, sy, 34, PAL.lamp, 1.2); disc(c, sx, sy, 13, wi === 4 ? '#e8dcb8' : PAL.gold1); disc(c, sx - 1, sy - 1, 11, wi === 4 ? '#fff4d0' : PAL.gold0); if (wi === 4) { disc(c, sx + 3, sy + 3, 2, '#e8dcb8'); disc(c, sx - 5, sy - 1, 1.5, '#e8dcb8'); } }
+  for (let i = 0; i < 6; i++) { const k = molnBild(wi, i), x = ((rnd(i * 7 + 1) * (V.W + 70) + t * (2 + i)) % (V.W + 70)) - 54, y = V.top + 82 + Math.floor(rnd(i * 3 + 2) * Math.max(40, baseY - V.top - 190)); c.drawImage(k, Math.round(x), y); }
   wind(c, 0, 0, V.W, V.H, t, 0.35, PAL.cream0, t * 8);
-  // moln som driver förbi
-  for (let i = 0; i < 6; i++) { const x = ((rnd(i * 7 + 1) * V.W + t * (4 + i)) % (V.W + 60)) - 30, y = V.top + 60 + rnd(i * 3 + 2) * (V.H * 0.55); cloud(c, x, y); }
+  landskap(c, V.W, V.H, baseY, wi, lo === 0);
 
-  // ---- tornet: våningarna runt kontrollpunkten, väckta lyser ----
-  const tw = 96, tx = Math.round(V.W / 2 - tw / 2), fh = 34, baseY = V.H - V.bot - 112;
-  const lo = Math.max(0, cp - 3);
-  grass(c, baseY, 11);
-  shadow(c, V.W / 2 + 6, baseY + 3, tw + 34, 7);
-  for (let i = 0; i < 9; i++) {
-    const f = lo + i, y = baseY - (i + 1) * fh;
-    if (y < V.top + 74) break;
-    const W2 = WORLDS[worldIdx(f + 1)], awake = f <= S.rung;
-    const stone = awake ? W2.wall : mix(W2.wall, PAL.st3, 0.6), hi = lighten(stone, 0.18), seam = darken(stone, 0.34);
-    rect(c, tx - 1, y, tw + 2, fh, selout(stone));
-    rect(c, tx, y, tw, fh - 1, stone);
-    rect(c, tx, y, 1, fh - 1, hi);
-    for (let yy = y + 8, row = 0; yy < y + fh - 2; yy += 8, row++) { rect(c, tx, yy, tw, 1, seam); rect(c, tx, yy + 1, tw, 1, hi); for (let xx = tx + (row % 2 ? 6 : 14); xx < tx + tw; xx += 16) { rect(c, xx, yy - 7, 1, 7, seam); rect(c, xx + 1, yy - 6, 1, 6, hi); } }
-    // två fönster med spröjs och fönsterbräda
-    for (const wx of [tx + 14, tx + tw - 30]) {
-      rect(c, wx - 1, y + 9, 18, 18, darken(stone, 0.45));
-      const lit = awake ? (Math.floor(t + f) % 7 ? PAL.lamp : PAL.gold1) : mix(PAL.st5, PAL.ink1, 0.5);
-      rect(c, wx, y + 10, 16, 16, lit);
-      if (awake) { rect(c, wx + 1, y + 11, 2, 1, PAL.cream0); rect(c, wx + 1, y + 12, 1, 2, PAL.cream0); }
-      rect(c, wx + 7, y + 10, 2, 16, PAL.tra3); rect(c, wx, y + 17, 16, 2, PAL.tra3); rect(c, wx + 7, y + 10, 1, 16, PAL.tra2); rect(c, wx, y + 17, 16, 1, PAL.tra2);
-      rect(c, wx - 2, y + 26, 20, 2, lighten(stone, 0.3)); rect(c, wx - 2, y + 28, 20, 1, SHADE);
-      if (awake) glow(c, wx + 8, y + 18, 12, PAL.lamp, 0.5);
-    }
-    // golvlist (trä på väckta våningar) + klocka i mitten
-    rect(c, tx - 5, y + fh - 4, tw + 10, 4, selout(awake ? PAL.tra2 : PAL.st3)); rect(c, tx - 4, y + fh - 3, tw + 8, 2, awake ? PAL.tra1 : PAL.st3); rect(c, tx - 4, y + fh - 3, tw + 8, 1, awake ? PAL.tra0 : PAL.st2);
-    const bellY = y + 4, rung = awake, next = f === cp;
-    spr(c, 'bell', V.W / 2 - 7, bellY + 6, { swap: { Y: rung ? PAL.gold1 : PAL.st3, u: rung ? PAL.gold0 : PAL.st2, z: rung ? PAL.gold3 : PAL.st4 }, f: next && Math.floor(t * 3) % 2 ? 1 : 0 });
-    if (next && Math.floor(t * 2) % 2) text(c, '!', V.W / 2 + 8, bellY + 6, { color: PAL.red1, outline: PAL.ink0 });
-    text(c, String(f + 1), tx + tw + 6, y + 12, { color: PAL.cream0, outline: PAL.tra4 });
-    // invånaren i fönstret på väckta våningar
-    if (awake && i % 2 === 0) spr(c, FOLK[FOLKS[worldIdx(f + 1)]].spr, tx + 16, y + 14, { f: Math.floor(t * 1.2 + f) % 5 === 0 ? 1 : 0 });
+  // ---- tornet: våningarna runt kontrollpunkten i sina egna material, väckta lyser. Taket överst ----
+  const antal = Math.max(3, Math.min(8, Math.floor((baseY - V.top - 74 - 62) / fh)));
+  if (lo === 0) shadow(c, V.W / 2 + 6, baseY + 3, HB + 44, 9);
+  const ty0 = baseY - antal * fh;
+  c.drawImage(takBild(worldIdx(lo + antal), true), Math.round(V.W / 2) - 72, ty0 - 47);
+  { const fx = Math.round(V.W / 2), fy = ty0 - 43, e = selout(PAL.red2); rect(c, fx, fy - 15, 1, 14, PAL.tra4); for (let i = 0; i < 13; i++) { const o = Math.round(Math.sin(t * 6 - i * 0.6) * Math.min(2, i * 0.3)), hh = 7 - Math.floor(i / 3); rect(c, fx + 1 + i, fy - 15 + o + Math.floor(i / 6), 1, hh, i > 11 ? e : i % 6 < 3 ? PAL.red1 : PAL.cream0); } }
+  for (let i = antal - 1; i >= 0; i--) {
+    const f = lo + i, y = baseY - (i + 1) * fh, wn = worldIdx(f + 1), awake = f <= S.rung;
+    c.drawImage(hemVaning(wn, awake, awake && Math.floor(t * 0.7 + f * 3) % 7 !== 0), tx, y);
+    if (awake) for (const gx of [tx + 32, tx + 90]) glow(c, gx, y + 15, 14, PAL.lamp, 0.45);
+    // invånaren i fönstret på väckta våningar, beskuren av karmen
+    if (awake && i % 2 === 0) { c.save(); c.beginPath(); c.rect(tx + 23, y + 6, 18, 18); c.clip(); spr(c, FOLK[FOLKS[wn]].spr, tx + 26, y + 15, { f: Math.floor(t * 1.2 + f) % 5 === 0 ? 1 : 0 }); c.restore(); }
+    const next = f === cp;
+    if (awake) glow(c, V.W / 2, y + 17, 16, PAL.lamp, 0.6);
+    spr(c, 'bell', V.W / 2 - 7, y + 12, { swap: { Y: awake ? PAL.gold1 : PAL.st3 }, f: next ? [0, 1, 0, 2][Math.floor(t * 4) % 4] : 0 });
+    if (next && Math.floor(t * 2) % 2) text(c, '!', V.W / 2 + 13, y + 10, { color: PAL.red1, outline: PAL.cream0 });
+    text(c, String(f + 1), tx - 3, y + 12, { align: 'r', color: PAL.cream0, outline: PAL.tra4 });
   }
-  // grunden: sten med ljus överkant
-  rect(c, tx - 8, baseY - 2, tw + 16, 6, selout(PAL.st3)); rect(c, tx - 7, baseY - 1, tw + 14, 4, PAL.st2); rect(c, tx - 7, baseY - 1, tw + 14, 1, PAL.st0);
-  // Wren med draken ovanför tornet på kontrollpunktens våning
-  const wy = baseY - (cp - lo) * fh - 12, bob = Math.round(Math.sin(t * 2) * 2), look = lookOf();
-  const kx = V.W / 2 + 30, ky = wy - 46 + bob;
-  for (let i = 0; i < 9; i++) rect(c, kx + 6 - i * 2 - 2, ky + 12 + i * 2 + Math.round(Math.sin(t * 6 + i) * 1.5), 2, 2, look.tail[i % look.tail.length]);
-  line(c, kx + 6, ky + 13, V.W / 2 + 24, wy + 1, PAL.tra3);
+  // grunden: en trappa i huggen sten när tornets fot syns
+  if (lo === 0) for (let k = 0; k < 2; k++) { const x = tx - 4 - k * 5, ww = HB + 18 + k * 10, y = baseY - 1 + k * 4; rect(c, x, y, ww, 5, selout(PAL.st3)); rect(c, x + 1, y, ww - 2, 4, PAL.st2); rect(c, x + 1, y, ww - 2, 1, PAL.st0); for (let q = x + 10 + k * 6; q < x + ww - 4; q += 16) rect(c, q, y + 1, 1, 3, PAL.st4); }
+  // Wren med draken på balkongen vid kontrollpunktens våning
+  const wy = baseY - (cp - lo) * fh - 5, look = lookOf(), hx = V.W / 2 + 25;
+  const kx = Math.round(V.W / 2 + 46 + Math.sin(t * 0.8) * 4), ky = Math.round(wy - 58 + Math.sin(t * 1.7) * 3);
+  kiteTail(c, kx + 6, ky + 13, -1, t * 6, look.tail);
+  line(c, kx + 6, ky + 13, hx + 7, wy - 8, PAL.tra4);
   spr(c, 'kite', kx, ky, { swap: { X: look.a, O: look.b } });
-  shadow(c, V.W / 2 + 19, wy + 10, 12, 3);
-  spr(c, 'wren', V.W / 2 + 12, wy - 7, { f: Math.floor(t * 0.6) % 4 === 0 ? 5 : 0 });
+  shadow(c, hx, wy, 14, 3);
+  spr(c, 'wren', hx - 7, wy - 17, { f: Math.floor(t * 0.4) % 5 === 4 ? 7 : Math.floor(t * 4) % 13 === 0 ? 9 : 8 });
   const pet = petOf();
-  if (pet) spr(c, pet, V.W / 2 - 2, wy - 16 + Math.round(Math.sin(t * 4) * 2), { f: Math.floor(t * 6) % 2 });
+  if (pet) spr(c, pet, V.W / 2 + 2, wy - 30 + Math.round(Math.sin(t * 4) * 2), { f: Math.floor(t * 6) % 2 });
 
   // ---- toppen: loggan och de runda knapparna ----
   if (vinter()) snow(c, 0, V.W, V.H, t);   // Vinterklockorna (s1)
   const ty = V.top + 6;
   panel(c, V.cx + 4, ty, V.cw - 8, 46, 'stone');
-  text(c, 'KITEBELL', V.W / 2, ty + 7, { align: 'c', color: PAL.cream0, outline: PAL.tra4, scale: 2 });
+  text(c, 'KITEBELL', V.W / 2, ty + 7, { align: 'c', color: PAL.cream0, color2: PAL.gold1, outline: PAL.tra4, scale: 2 });
   text(c, 'TOWER', V.W / 2, ty + 27, { align: 'c', color: PAL.gold1, outline: PAL.tra4 });
   // de runda knapparna har ett ord under sig (u3, rapporten 18 dec: ikonerna ensamma var svåra att förstå).
   // Ytterorden får gå ut mot kanten och de inre flyttar in mot loggan när grannen är bred (Vrienden, Arkadaşlar).
@@ -121,10 +104,10 @@ export function drawHome(c) {
   const iy = ty + 52;
   panel(c, V.cx + 8, iy, V.cw - 16, 17, 'cream', false);
   icon(c, 'feather', V.cx + 10, iy);
-  text(c, fmt(S.feathers), V.cx + 28, iy + 5, { color: PAL.ink1 });
+  text(c, fmt(S.feathers), V.cx + 30, iy + 5, { color: PAL.ink1 });
   const best = L(['Best {0} m', 'Bäst {0} m'], fmt(bestM())), bestX = V.cx + V.cw - 12 - textW(best);
   text(c, best, V.cx + V.cw - 12, iy + 5, { align: 'r', color: PAL.red2 });
-  const atX = V.cx + 28 + textW(fmt(S.feathers)) + 8, at = L(['Workshop »', 'Ateljé »']);
+  const atX = V.cx + 30 + textW(fmt(S.feathers)) + 8, at = L(['Workshop »', 'Ateljé »']);
   text(c, atX + textW(at) < bestX - 6 ? at : '»', atX, iy + 5, { color: PAL.ink3 });
   hit(V.cx + 8, iy, Math.max(V.cw / 2, atX + textW(at) - V.cx - 4), 16, () => G.show('atelier'));
 
@@ -250,7 +233,7 @@ M.map = (c) => {
   if (!G.mapScrolled) { G.mapScrolled = true; }
   for (const row of rows) {
     if (row.f == null) {
-      if (yy > y0 - 16 && yy < r.y + r.h) { const W2 = WORLDS[row.world]; rect(c, r.x, yy + 2, r.w - 4, 12, W2.wall); text(c, L(W2.name), r.x + (r.w - 4) / 2, yy + 4, { align: 'c', color: PAL.cream0 }); if (W2.id === 'lantern' || SAML[W2.id]) { drawItem(c, W2.id, r.x + r.w - 40, yy + 3); text(c, `${W2.id === 'lantern' ? lanternCount() : itemCount(W2.id)}/${LANTERNS}`, r.x + r.w - 8, yy + 4, { align: 'r', color: PAL.gold1 }); } if (W2.ny === NY) nyTag(c, r.x + 3, yy + 3); }
+      if (yy > y0 - 16 && yy < r.y + r.h) { const W2 = WORLDS[row.world]; rect(c, r.x, yy + 2, r.w - 4, 12, W2.wall); text(c, L(W2.name), r.x + (r.w - 4) / 2, yy + 4, { align: 'c', color: PAL.cream0, outline: PAL.ink1 }); if (W2.id === 'lantern' || SAML[W2.id]) { drawItem(c, W2.id, r.x + r.w - 40, yy + 3); text(c, `${W2.id === 'lantern' ? lanternCount() : itemCount(W2.id)}/${LANTERNS}`, r.x + r.w - 8, yy + 4, { align: 'r', color: PAL.gold0, outline: PAL.ink1 }); } if (W2.ny === NY) nyTag(c, r.x + 3, yy + 3); }
       yy += 16; continue;
     }
     const f = row.f, awake = f <= S.rung, here = f === cp, open = f <= cp;
@@ -305,7 +288,7 @@ M.atelier = (c) => {
   if (owns('nyckel')) text(c, L(['Feathers ×2', 'Fjädrar ×2']), r.x + r.w - 4, r.y + 4, { align: 'r', color: PAL.grn3 });
   // draken i mitten snurrar och glittrar när en del sätts på (a9)
   { const u = (G.t - (G.kiteSpin ?? -9)) / 0.7, look = lookOf(), kx = r.x + r.w / 2 - 6, spin = u >= 0 && u < 1;
-    const ky = r.y - 5 - (spin ? Math.round(Math.sin(u * Math.PI) * 5) : 0);
+    const ky = r.y + 1 - (spin ? Math.round(Math.sin(u * Math.PI) * 5) : 0);
     spr(c, 'kite', kx, ky, { swap: { X: look.a, O: look.b }, flip: spin && Math.floor(u * 10) % 2 === 1 });
     if (spin) for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + u * 4, d = 6 + u * 12; rect(c, kx + 6 + Math.cos(a) * d, ky + 7 + Math.sin(a) * d, 1 + (i % 2), 1 + (i % 2), i % 2 ? PAL.gold1 : PAL.cream0); } }
   // två flikar (1.1): drakdelarna och utseendet (duk + följeslagare)
@@ -361,7 +344,7 @@ function atelierLooks(c, r) {
     spr(c, 'kite', x + kw / 2 - 6, yy + 4, { swap: { X: Lk.a, O: Lk.b }, alpha: have ? 1 : 0.4 });
     for (let j = 0; j < 4; j++) rect(c, x + kw / 2 - 1 - j * 2, yy + 18 + j * 2, 2, 2, Lk.tail[j % Lk.tail.length]);
     if (!have) icon(c, 'lock', x + kw - 16, yy + 2);
-    if (!have && Lk.cost) { icon(c, 'feather', x + 2, yy + 20); text(c, String(Lk.cost), x + 18, yy + 24, { color: PAL.ink3 }); }
+    if (!have && Lk.cost) { icon(c, 'feather', x + 1, yy + 1); text(c, String(Lk.cost), x + kw / 2 + 4, yy + 23, { color: PAL.ink1, outline: PAL.cream0 }); }
     text(c, L(Lk.short), x + kw / 2, yy + 33, { align: 'c', color: PAL.ink1 });
     hit(x, yy, kw, 44, () => {
       if (have) { S.look = k; persist(); play('klick'); return; }
@@ -462,16 +445,17 @@ const WNEW = [
 M.world = (c, d) => {
   const w = WORLDS[d.world] || WORLDS[0], fl = d.fl | 0;
   const r = modal(c, 224, 238, null, G.close);
-  // väggen: stenrader, ett fönster mot världens himmel och invånaren framför
-  const wx = r.x, wy = r.y + 4, ww = r.w, wh = 78, stone = w.wall, hi = lighten(stone, 0.18), seam = darken(stone, 0.34);
-  rect(c, wx - 1, wy - 1, ww + 2, wh + 2, selout(stone)); rect(c, wx, wy, ww, wh, stone);
-  for (let y = wy + 9, row = 0; y < wy + wh; y += 9, row++) { rect(c, wx, y, ww, 1, seam); rect(c, wx, y + 1, ww, 1, hi); for (let x = wx + (row % 2 ? 6 : 16); x < wx + ww; x += 20) { rect(c, x, y - 8, 1, 8, seam); rect(c, x + 1, y - 7, 1, 7, hi); } }
-  const fx = wx + ww - 52, fy = wy + 12;
-  rect(c, fx - 2, fy - 2, 38, 48, darken(stone, 0.45)); sky(c, fx, fy, 34, 44, w.sky); rect(c, fx + 16, fy, 2, 44, PAL.tra3); rect(c, fx, fy + 20, 34, 2, PAL.tra3);
-  glow(c, wx + 44, wy + wh - 22, 28, PAL.lamp, 0.9);
-  shadow(c, wx + 44, wy + wh - 6, 16, 3);
-  spr(c, FOLK[FOLKS[d.world | 0]].spr, wx + 38, wy + wh - 18, { f: Math.floor(G.t * 2) % 2 });
-  rect(c, wx, wy + wh - 6, ww, 6, selout(PAL.tra2)); rect(c, wx, wy + wh - 5, ww, 4, PAL.tra1); rect(c, wx, wy + wh - 5, ww, 1, PAL.tra0);
+  // väggen: världens egen vägg, fönster och inredning, med invånaren framför
+  const wx = r.x, wy = r.y + 4, ww = r.w, wh = 78, wi = d.world | 0;
+  rect(c, wx - 1, wy - 1, ww + 2, wh + 2, selout(w.wall));
+  c.save(); c.beginPath(); c.rect(wx, wy, ww, wh); c.clip();
+  c.drawImage(vaggBild(wi, true), wx + Math.round((ww - 208) / 2), wy);
+  c.drawImage(fonsterBild(wi, true), wx + ww - 60, wy + 1); c.drawImage(sakBild(wi, 1, true), wx + ww - 108, wy + 12);
+  glow(c, wx + 44, wy + wh - 26, 30, PAL.lamp, 0.9);
+  c.drawImage(golvBild(wi, true), wx - 20, wy + wh - 11);
+  shadow(c, wx + 44, wy + wh - 10, 16, 3);
+  spr(c, FOLK[FOLKS[wi]].spr, wx + 38, wy + wh - 22, { f: Math.floor(G.t * 2) % 4 === 0 ? 1 : 0 });
+  c.restore();
   for (let i = 0; i < 10; i++) { const a = G.t * 2 + i * 0.63; rect(c, wx + 44 + Math.cos(a) * 30, wy + 34 + Math.sin(a) * 18, 2, 2, [PAL.red1, PAL.gold1, PAL.grn1, PAL.sky0][i % 4]); }
   const pennY = wy + wh + 4;
   pennant(c, r.x + r.w / 2, pennY, L(w.name));
@@ -486,18 +470,19 @@ M.world = (c, d) => {
 M.slut = (c, d) => {
   const r = modal(c, 224, 312, null, null), el = G.t - (d.t0 ?? (d.t0 = G.t)), w = WORLDS[5];
   const sx = r.x, sy = r.y + 4, sw = r.w, sh = 150, cx = sx + sw / 2;
-  rect(c, sx - 1, sy - 1, sw + 2, sh + 2, selout(w.wall)); sky(c, sx, sy, sw, sh, w.sky);
+  rect(c, sx - 1, sy - 1, sw + 2, sh + 2, selout(w.wall)); c.drawImage(vaggBild(5, true), 0, 0, Math.min(208, sw), sh, sx + Math.max(0, (sw - 208) >> 1), sy, Math.min(208, sw), sh);
   // solstrålar bakom klockan
   for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6 + el * 0.25; for (let k = 18; k < 70; k += 3) { const px = Math.round(cx + Math.cos(a) * k), py = Math.round(sy + 58 + Math.sin(a) * k * 0.8); if (px > sx && px < sx + sw - 1 && py > sy && py < sy + sh - 1) rect(c, px, py, 1, 1, PAL.gold0); } }
   // bjälken och den stora klockan, som svänger när den ringer
-  rect(c, sx + 30, sy + 14, sw - 60, 5, selout(PAL.tra2)); rect(c, sx + 31, sy + 15, sw - 62, 3, PAL.tra1); rect(c, sx + 31, sy + 15, sw - 62, 1, PAL.tra0);
+  c.drawImage(bjalkeBild(120), Math.round(cx) - 64, sy + 8);
   const ring = el > 0.6, bf = ring ? [0, 1, 0, 2][Math.floor(el * 5) % 4] : 0;
   glow(c, cx, sy + 52, ring ? 46 : 30, PAL.lamp, ring ? 1.1 : 0.6);
   spr(c, 'bigbell', Math.round(cx - 12), sy + 20, { f: bf, swap: { Y: PAL.gold1, u: PAL.gold0, z: PAL.gold3 } });
   // ljudvågor
   if (ring) for (let k = 0; k < 3; k++) { const rr = ((el * 30 + k * 14) % 42) + 20; for (let a = -0.9; a <= 0.9; a += 0.15) { rect(c, Math.round(cx + Math.sin(a) * rr), Math.round(sy + 50 - Math.cos(a) * rr * 0.6), 1, 1, PAL.cream0); rect(c, Math.round(cx - Math.sin(a) * rr), Math.round(sy + 50 - Math.cos(a) * rr * 0.6), 1, 1, PAL.cream0); } }
   // golvet med invånarna, som hoppar fram en i taget
-  rect(c, sx, sy + sh - 22, sw, 22, darken(w.wall, 0.1)); rect(c, sx, sy + sh - 22, sw, 1, lighten(w.wall, 0.3)); rect(c, sx, sy + sh - 21, sw, 1, darken(w.wall, 0.35));
+  rect(c, sx, sy + sh - 22, sw, 22, PAL.tra2); for (let k = 0; k < 3; k++) { rect(c, sx, sy + sh - 14 + k * 7, sw, 1, PAL.tra3); rect(c, sx, sy + sh - 13 + k * 7, sw, 1, PAL.tra1); }
+  c.save(); c.beginPath(); c.rect(sx, sy, sw, sh); c.clip(); c.drawImage(golvBild(5, true), sx - 20, sy + sh - 22); c.restore();
   for (let i = 0; i < 6; i++) {
     const t = el - 1.2 - i * 0.45; if (t < 0) continue;
     const fx = sx + 14 + i * Math.floor((sw - 40) / 5), hop = t < 0.4 ? Math.round(Math.sin(t / 0.4 * Math.PI) * 8) : Math.max(0, Math.round(Math.sin(el * 5 + i) * 2));
@@ -505,7 +490,7 @@ M.slut = (c, d) => {
     spr(c, FOLK[FOLKS[i]].spr, fx, sy + sh - 34 - hop, { f: Math.floor(el * 2 + i) % 2 });
   }
   // Wren jublar framför
-  if (el > 4) { shadow(c, cx, sy + sh - 6, 8, 2); spr(c, 'wren', cx - 7, sy + sh - 23 - Math.max(0, Math.round(Math.sin(el * 6) * 3)), { f: 5 }); }
+  if (el > 4) { shadow(c, cx, sy + sh - 6, 8, 2); spr(c, 'wren', cx - 7, sy + sh - 23 - Math.max(0, Math.round(Math.sin(el * 6) * 3)), { f: 7 }); }
   // konfetti
   if (ring) for (let i = 0; i < 26; i++) { const px = sx + Math.floor(rnd(i * 7 + 1) * sw), py = sy + Math.floor(((rnd(i * 3 + 2) * sh) + el * (14 + (i % 5) * 6)) % (sh - 22)); rect(c, px, py, 2, 2, [PAL.red1, PAL.gold1, PAL.grn1, PAL.sky0, PAL.cream0][i % 5]); }
   hit(sx, sy, sw, sh, () => { d.t0 -= 1.5; });
@@ -781,14 +766,30 @@ const GUIDE = [
   ['lantern', ['Lanterns and companions', 'Lyktor och följeslagare'], ['High up in the Lantern Loft hang ten paper lanterns. Find them all for a new kite and a little moth that flies with you. Pick kites and companions under Looks in the Workshop.', 'Högt upp i Lyktloftet hänger tio papperslyktor. Hitta alla för en ny drake och en liten mal som flyger med dig. Välj drake och följeslagare under Utseende i Ateljén.']],
   ['daily', ['Every day', 'Varje dag'], ["Today's tower is the same for everyone: climb as high as you can and compare with friends. Take the daily gift and the tasks too.", 'Dagens torn är samma för alla: klättra så högt du kan och jämför med kompisar. Ta också dagens gåva och uppdragen.']],
 ];
+// en liten scen ur tornet för varje steg i guiden
+function guideBild(c, x, y, w, h, i) {
+  x = Math.round(x); y = Math.round(y); w = Math.round(w);
+  panel(c, x - 2, y - 2, w + 4, h + 4, 'brass', false);
+  c.save(); c.beginPath(); c.rect(x + 1, y + 1, w - 2, h - 2); c.clip();
+  const v = i === 4 ? 4 : i === 2 ? 0 : i === 1 ? 1 : 0, by = y + h - 9, cx = x + (w >> 1), t = G.t;
+  c.drawImage(vaggBild(v, i !== 2 || Math.floor(t / 1.6) % 2 === 1), x - 4, y - 60);
+  const avs = (ax, ay, aw) => c.drawImage(avsatsBild(['stone', 'cloud', 'brass', 'slate', 'lantern'][v], aw), ax + AV.dx, ay + AV.dy);
+  const wren = (fi, wx, wy, flip) => spr(c, 'wren', Math.round(wx) - 7, Math.round(wy) - 17, { f: fi, flip });
+  if (i === 0) { const u = (t * 0.7) % 1; avs(x + 24, by, 60); avs(x + 104, by - 16, 60); const jx = x + 40 + u * 84, a = u < 0.3 ? 0 : u < 0.75 ? (u - 0.3) / 0.45 : 1; wren(a > 0 && a < 1 ? 4 : Math.floor(t * 10) % 4, jx, by - 16 * a - Math.sin(a * Math.PI) * 10); }
+  if (i === 1) { const u = (t * 0.35) % 1, gx = x + 30 + u * (w - 70), gy = by - 6 + u * 6; avs(x + 2, by - 4, 34); avs(x + w - 40, by + 2, 36); const Lk = lookOf(); spr(c, 'kite', gx - 6, gy - 32, { swap: { X: Lk.a, O: Lk.b } }); wren(5, gx, gy); }
+  if (i === 2) { avs(cx - 40, by, 80); spr(c, 'bigbell', cx + 4, by - 26); wren(7, cx - 18, by); }
+  if (i === 3) { avs(cx - 60, by, 120); const Lk = lookOf(); icon(c, 'atelier', cx + 18, by - 17); icon(c, 'feather', cx + 38, by - 17); spr(c, 'kite', cx - 6, by - 22, { swap: { X: Lk.a, O: Lk.b } }); wren(8, cx - 28, by); }
+  if (i === 4) { avs(cx - 60, by, 120); for (const d of [-44, 6, 38]) { glow(c, cx + d + 6, y + 14, 14); icon(c, 'lantern', cx + d - 2, y + 5); } spr(c, 'mal', cx - 2, by - 26 + Math.round(Math.sin(t * 4) * 2)); wren(8, cx - 18, by); }
+  if (i === 5) { avs(cx - 60, by, 120); icon(c, 'daily', cx - 44, by - 17); wren(7, cx - 6, by); icon(c, 'gift', cx + 14, by - 17); icon(c, 'quest', cx + 34, by - 17); }
+  c.restore();
+}
 M.guide = (c) => {
-  const n = GUIDE.length, i = Math.max(0, Math.min(n - 1, G.guideStep | 0)), [ic, t, body] = GUIDE[i];
+  const n = GUIDE.length, i = Math.max(0, Math.min(n - 1, G.guideStep | 0)), [, t, body] = GUIDE[i];
   const done = () => { G.close(); G.st8('guide_klar'); };
-  const r = modal(c, 220, 214, L(['How to play', 'Så spelar du']), done);
-  panel(c, r.x + r.w / 2 - 22, r.y + 2, 44, 36, 'brass', false);
-  icon(c, ic, r.x + r.w / 2 - 8, r.y + 12);
-  text(c, L(t), r.x + r.w / 2, r.y + 46, { align: 'c', color: PAL.red2 });
-  para(c, L(body), r.x + 6, r.y + 60, r.w - 12, { color: PAL.ink1 });
+  const r = modal(c, 220, 236, L(['How to play', 'Så spelar du']), done);
+  guideBild(c, r.x + 6, r.y, r.w - 12, 66, i);
+  text(c, L(t), r.x + r.w / 2, r.y + 74, { align: 'c', color: PAL.red2 });
+  para(c, L(body), r.x + 6, r.y + 88, r.w - 12, { color: PAL.ink1 });
   for (let k = 0; k < n; k++) { const dx = Math.round(r.x + r.w / 2 - (n - 1) * 5 + k * 10 - 3); rect(c, dx, r.y + r.h - 40, 6, 6, PAL.ink0); rect(c, dx + 1, r.y + r.h - 39, 4, 4, k === i ? PAL.red1 : PAL.cream2); }
   const bw = (r.w - 8) / 2, by = r.y + r.h - 26;
   if (i > 0) button(c, r.x, by, bw, 22, L(['Back', 'Tillbaka']), () => { G.guideStep = i - 1; }, { kind: 'cream' });

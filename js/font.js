@@ -115,24 +115,42 @@ export function textW(s, scale = 1) {
   for (const ch of String(s)) w += (ch === ' ' ? SPACE : (glyphs[ch] || glyphs['?']).w + 1);
   return Math.max(0, w - 1) * scale;
 }
+// Stor text (scale 2): tecknen dubblas med Scale2x, så att kanterna får samma pixelstorlek som resten av grafiken
+const big = new Map();
+function atlas2(color) {
+  let a = big.get(color); if (a) return a;
+  a = document.createElement('canvas'); a.width = atlasW * 2; a.height = AH * 2;
+  const c = a.getContext('2d'); c.fillStyle = color;
+  for (const g of Object.values(glyphs)) {
+    const on = (x, y) => g.rows[y]?.[x] === '#';
+    for (let y = 0; y < AH; y++) for (let x = 0; x < g.w; x++) {
+      const p = on(x, y), A = on(x, y - 1), B = on(x + 1, y), C = on(x - 1, y), D = on(x, y + 1);
+      const q = [C === A && C !== D && A !== B ? A : p, A === B && A !== C && B !== D ? B : p, D === C && D !== B && C !== A ? C : p, B === D && B !== A && D !== C ? D : p];
+      q.forEach((v, i) => { if (v) c.fillRect((g.x + x) * 2 + (i & 1), y * 2 + (i >> 1), 1, 1); });
+    }
+  }
+  big.set(color, a); return a;
+}
 function raw(c, s, x, y, color, scale) {
-  const a = atlas(color);
+  const a = scale > 1 ? atlas2(color) : atlas(color);
   for (const ch of String(s)) {
     if (ch === ' ') { x += SPACE * scale; continue; }
     const g = glyphs[ch] || glyphs['?'];
-    c.drawImage(a, g.x, 0, g.w, AH, x, y - TOP * scale, g.w * scale, AH * scale);
+    c.drawImage(a, g.x * scale, 0, g.w * scale, AH * scale, x, y - TOP * scale, g.w * scale, AH * scale);
     x += (g.w + 1) * scale;
   }
 }
 // o: { color, scale, align: 'l'|'c'|'r', shadow: färg, outline: färg }
 export function text(c, s, x, y, o = {}) {
-  const scale = o.scale || 1, color = o.color || '#fff4dc';
+  const scale = Math.min(2, o.scale || 1), color = o.color || '#fff4dc';
   s = String(s);
   if (o.align === 'c') x -= Math.round(textW(s, scale) / 2); else if (o.align === 'r') x -= textW(s, scale);
   x = Math.round(x); y = Math.round(y);
-  if (o.outline) for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, -1], [-1, 1], [1, 1]]) raw(c, s, x + dx * scale, y + dy * scale, o.outline, scale);
+  if (o.outline) for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, -1], [-1, 1], [1, 1]]) raw(c, s, x + dx, y + dy, o.outline, scale);
   if (o.shadow) raw(c, s, x, y + scale, o.shadow, scale);
   raw(c, s, x, y, color, scale);
+  // color2: nedre halvan i en mörkare ton (loggan)
+  if (o.color2) { c.save(); c.beginPath(); c.rect(x, y + 4 * scale, textW(s, scale), 8 * scale); c.clip(); raw(c, s, x, y, o.color2, scale); c.restore(); }
 }
 export function wrap(s, maxW, scale = 1) {
   const out = [];

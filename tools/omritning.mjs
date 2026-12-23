@@ -19,7 +19,7 @@ async function sida() {
   return pg;
 }
 // klättringen: bara våningarna upp till "vaken" är väckta, Wren läggs på ett läge en bit upp
-const KL = [['ivy', 3, 5], ['ivy-sover', 4, 3], ['moln', 13, 15], ['urverk', 23, 25], ['storm', 33, 35], ['storm-sover', 34, 33], ['lykta', 43, 45], ['klockspel', 53, 55], ['stora-klockan', 58, 59], ['stormvaning', 28, 27]];
+const KL = [['start', 0, -1], ['ivy', 3, 5], ['ivy-sover', 4, 3], ['moln', 13, 15], ['urverk', 23, 25], ['storm', 33, 35], ['storm-sover', 34, 33], ['lykta', 43, 45], ['klockspel', 53, 55], ['stora-klockan', 58, 59], ['stormvaning', 28, 27]];
 async function klattring() {
   const pg = await sida();
   for (const [n, f, rung] of KL) {
@@ -33,7 +33,7 @@ async function klattring() {
 }
 async function hem() {
   const pg = await sida();
-  for (const [n, rung] of [['ivy', 4], ['moln', 13], ['urverk', 24], ['storm', 34], ['lykta', 44], ['klockspel', 55]]) {
+  for (const [n, rung] of [['start', -1], ['ivy', 4], ['moln', 13], ['urverk', 24], ['storm', 34], ['lykta', 44], ['klockspel', 55]]) {
     if (!vill('h-' + n)) continue;
     await pg.evaluate((r) => { const k = window.__kb; k.S.rung = r; k.G.queue = []; k.G.modal = null; k.goHome(); }, rung);
     await pg.waitForTimeout(350); await pg.screenshot({ path: `${UT}/h-${n}-${typ}.png` });
