@@ -1,5 +1,13 @@
 # Kitebell Tower – överlämning (2026-12-18)
 
+## Läget 23 dec: hela spelet omritat (Opus 5.6)
+- **Ute:** självuppdatering 1.2.0. Appversion 1.2 är READY_FOR_SALE sedan 18 dec.
+- **1.3 (ny ikon, startbild, App Store-bilder på 15 språk):** se BESLUT.md 23 dec för bygge och inskick.
+- **Så ritas allt:** `js/pix.js` (bufferten), `js/figurer.js` (`FIG`), `js/ikoner.js` (`IKON`), `js/tornet.js` (världarna). `gfx.js build()` lägger konturen. `dx`/`dy` i FIG håller de större bilderna på de gamla fästena.
+- **Före och efter:** `node tools/omritning.mjs efter [k-,h-,r-]` och `node tools/omritning-extra.mjs` (guiden, delningsbilden, andra skärmmått). Bilderna hamnar i `tools/out/`, som inte checkas in.
+- **När 1.3 är godkänd:** byt Game Center-medaljerna (`app/store/gc/`, redan ritade): `node app/tools/asc-gc.mjs bilder app/store/gc --byt`, i ett eget inskick. Läs `user-hour-rem` först (minst 1 500).
+- **Eventet Lyktloftet** (till 3 jan) har kvar bilder med den gamla grafiken. Rita nya med `tools/eventbilder.mjs` till nästa event.
+
 ## Läget 18 dec: rapportens 35 förslag byggs (Carl 17 dec: «genomför allt»)
 - Rapporten: https://kingensdator.taildec823.ts.net/rapport/kitebell-tower/ (framsteg: `framsteg.mjs --rapport kitebell-tower`).
 - **Ute som självuppdatering:** 1.1.2 (språkrutan), 1.1.3 (UX, guide, animationer, erbjudanden efter klättringen) och

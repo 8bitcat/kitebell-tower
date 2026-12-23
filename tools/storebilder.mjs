@@ -44,6 +44,8 @@ for (const lang of SPRAK) for (const enh of ENHETER) {
       best: 1490, gift: { i: 3, last: idag }, streak: { n: 6, last: idag, best: 6, freeze: '' }, daily: { [idag]: { done: true, best: 612, stars: 2, tries: 3 } },
       quests: { d: '', list: [] }, days: [idag], nick: 'Swift Wren', seen: { first: 1, tut: 1, offerNyckel: 1, offerSilke: 1, atGuide: 1, kedja: 1 }, sessions: 9,
       fstars: Object.fromEntries([3, 3, 2, 3, 1, 2, 3, 3, 2, 3, 2, 3, 1, 3, 2, 2, 3, 3, 1, 2, 3, 2, 3].map((v, i) => [i, v])), fallsAt: {}, falls: 4,
+      // prestationerna är redan tagna, annars lägger sig deras ruta över rubrikerna
+      ach: Object.fromEntries(['forsta', 'v10', 'v20', 'v30', 'v40', 'v50', 'v60', 'drake', 'glid300', 'svit7', 'dagens3', 'lyktor'].map((k) => [k, 1])),
       tot: { bells: 24, feathers: 1900, glide: 300 }, t0: Date.now() - 6 * 864e5 }));
     localStorage.setItem('kitebell.ljud', JSON.stringify({ music: false, sfx: false }));
   });
