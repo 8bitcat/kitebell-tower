@@ -2,7 +2,7 @@
 
 ## Läget 23 dec: hela spelet omritat (Opus 5.6)
 - **Ute:** självuppdatering 1.2.0. Appversion 1.2 är READY_FOR_SALE sedan 18 dec.
-- **1.3 (ny ikon, startbild, App Store-bilder på 15 språk):** se BESLUT.md 23 dec för bygge och inskick.
+- **1.3 (ny ikon, startbild, App Store-bilder på 15 språk):** bygge 5 inskickat 23 dec (inskick b56b0531, WAITING_FOR_REVIEW, AFTER_APPROVAL). Avslag: rätta och skicka in igen utan att fråga. Butiksbilderna och ikonen byts den dag 1.3 går ut, så jämför inte visningar före och efter rakt av. Så länge 1.3 granskas går nya ändringar ut som bygge i TestFlight, inte som självuppdatering. Tar Apples timkvot slut mitt i ett bygge: `bygg.sh kitebell 1.3 --bygge <nr> --fran-signering`.
 - **Så ritas allt:** `js/pix.js` (bufferten), `js/figurer.js` (`FIG`), `js/ikoner.js` (`IKON`), `js/tornet.js` (världarna). `gfx.js build()` lägger konturen. `dx`/`dy` i FIG håller de större bilderna på de gamla fästena.
 - **Före och efter:** `node tools/omritning.mjs efter [k-,h-,r-]` och `node tools/omritning-extra.mjs` (guiden, delningsbilden, andra skärmmått). Bilderna hamnar i `tools/out/`, som inte checkas in.
 - **När 1.3 är godkänd:** byt Game Center-medaljerna (`app/store/gc/`, redan ritade): `node app/tools/asc-gc.mjs bilder app/store/gc --byt`, i ett eget inskick. Läs `user-hour-rem` först (minst 1 500).
