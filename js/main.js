@@ -4,7 +4,7 @@ import { cv, ctx, V, resize } from './gfx.js';
 import { initInput, begin, end } from './ui.js';
 import { G, drawToast, say1 } from './app.js';
 import { L } from './i18n.js';
-import { S, isNew, persist, markDay, bumpStreak, owns, today, streakNow, questAdd, floorsWoken, newAchievements, givePet, queueOffer } from './state.js';
+import { S, isNew, persist, markDay, bumpStreak, owns, today, streakNow, questAdd, floorsWoken, newAchievements, givePet, queueOffer, checkpoint, dorr } from './state.js';
 import { WORLDS, worldIdx, PETS, SAML, LOOKS, FROST, vinter, vinterNyckel } from './data.js';
 import { gcStart, gcPoang, gcPrestation } from './gamecenter.js';
 import { drawHome, drawModal, noModal, goHome, productName, initPaste } from './screens.js';
@@ -36,7 +36,7 @@ G.onBell = (k) => {
   markDay();
   const st = bumpStreak(), fl = k + 1;
   questDone(questAdd('klockor', 1));
-  if (MILES.has(fl)) G.st8('vaning_' + fl);
+  if (MILES.has(fl)) { G.st8('vaning_' + fl); window.balans8?.niva(fl); }
   if (S.tot.bells === 1) { G.st8('forsta_vinst'); if (canAsk()) G.show('notis'); }
   // slutet (s6): klockan högst upp i Klockspelet (våningsindex 58, sedan står man på våning 60) ringer det stora klockspelet. Klockspelsdraken + 500 fjädrar
   if (fl === 59) {
@@ -57,13 +57,17 @@ G.onBell = (k) => {
   if (fl === 10 && !owns('startpaket') && !S.seen.offerStart) { S.seen.offerStart = 1; queueOffer('startpaket', 72 * 3600e3); G.st8('erbj_startpaket'); }
   // Klockringarens nyckel erbjuds när Urverket nås (våning 20)
   if (fl === 20 && !owns('nyckel') && !S.seen.offerNyckel) { S.seen.offerNyckel = 1; queueOffer('nyckel'); G.st8('erbj_nyckel'); }
-  if (st.milestone) { play('streak'); G.show('reward', { icon: 'streak', title: L(['{0} days in a row!', '{0} dagar i rad!'], st.milestone), body: L(['The bells ring for you. Keep the streak going!', 'Klockorna ringer för dig. Håll sviten vid liv!']) }); }
+  if (st.milestone) { play('streak'); G.show('reward', { icon: 'streak', title: L(['{0} days with bells!', '{0} dagar med klockor!'], st.milestone), body: L(['The bells ring for you. See you another day!', 'Klockorna ringer för dig. Vi ses en annan dag!']) }); }
   // 1.1: Lyktloftet ger sparven, och Norrskenspaketet erbjuds en gång lite längre upp
   if (fl === 40 && givePet('sparv')) { G.show('reward', { pet: 'sparv', title: L(PETS.sparv.name), body: L(['A new companion flies with you! Change it under Looks in the Workshop.', 'En ny följeslagare flyger med dig! Byt under Utseende i Ateljén.']) }); G.st8('pet_sparv'); }
   if (fl === 43 && !owns('norrsken') && !S.seen.offerNorrsken) { S.seen.offerNorrsken = 1; queueOffer('norrsken'); G.st8('erbj_norrsken'); }
   gcPoang('vaningar', fl);
   ach();
 };
+// en klocka som redan är väckt (man klättrar om medan dörren är stängd): dagen och uppdragen räknas ändå
+G.onOldBell = () => { markDay(); bumpStreak(); questDone(questAdd('klockor', 1)); };
+// dörren till nästa värld är stängd (1.4): klättringen slutar vid klockan och rutan säger vad som saknas
+G.onDoor = (d) => { const m = [G.modal, G.mdata]; goHome(); if (m[0]) G.show(...m); G.show('dorr', d); G.st8('dorr_' + (d.w + 1)); };
 // en lykta i Lyktloftet (1.1); alla tio = lyktdraken, lilla malen och 300 fjädrar
 G.onLantern = (alla) => {
   G.st8('lykta');
@@ -115,7 +119,7 @@ G.onDailyOver = (o) => {
   if (record) vanner.rapportera({ dag: t, stjarnor: S.daily[t].stars, tips: best, ledtradar: S.daily[t].tries, streak: streakNow(), rang: floorsWoken() });
   goHome();
   G.show('dresult', { ...o, best, record: record && !!prev?.done, bestStars: S.daily[t].stars });
-  if (st.milestone) { play('streak'); G.show('reward', { icon: 'streak', title: L(['{0} days in a row!', '{0} dagar i rad!'], st.milestone), body: L(['The bells ring for you. Keep the streak going!', 'Klockorna ringer för dig. Håll sviten vid liv!']) }); }
+  if (st.milestone) { play('streak'); G.show('reward', { icon: 'streak', title: L(['{0} days with bells!', '{0} dagar med klockor!'], st.milestone), body: L(['The bells ring for you. See you another day!', 'Klockorna ringer för dig. Vi ses en annan dag!']) }); }
   if (record && prev?.done) { play('rekord'); happyMoment('rekord', S.days.length); }
   if (o.stars === 3) G.st8('dagens_3');
   gcPoang('dagens', best);
@@ -150,7 +154,7 @@ function boot() {
   startNotify((djup) => { if (G.screen !== 'climb') { if (djup === 'dagens') G.show('dagens'); } });
   ambience('amb_torn'); music('meny');
   // p6: när en session slutar (appen läggs undan)
-  document.addEventListener('visibilitychange', () => { if (document.hidden) G.st8('session_slut'); });
+  let borta = 0; document.addEventListener('visibilitychange', () => { if (document.hidden) { borta = Date.now(); G.st8('session_slut'); } else if (borta && Date.now() - borta > 18e5) G._slot = null; });
   gcStart().then(ach).catch(() => {});
   // 1.1: berätta om det nya för den som spelat förut (en gång). Nya spelare hittar det själva
   // s6: Klockspelet, den sjätte världen. Den som redan klättrat förbi våning 60 får slutet direkt (och draken)
@@ -163,6 +167,8 @@ function boot() {
     }
   }
   if (!S.seen.ny11) { S.seen.ny11 = 1; persist(); if (!isNew && S.sessions > 1) { G.show('reward', { icon: 'lantern', title: L(['New: the Lantern Loft', 'Nytt: Lyktloftet']), body: L(['A fifth world at the top of the tower, ten lanterns to find, companions, new kites and achievements.', 'En femte värld högst upp i tornet, tio lyktor att hitta, följeslagare, nya drakar och prestationer.']) }); G.st8('nytt_11'); } }
+  // 1.4: rummen, åtta drakar och dagens vind. Den som spelat förut har alla dörrar öppna (S.fri)
+  if (!S.seen.ny14) { S.seen.ny14 = 1; persist(); if (S.fri) { G.show('reward', { icon: 'atelier', title: L(['New: the rooms', 'Nytt: rummen']), body: L(["Furnish the tower folk's rooms in the Workshop, find eight new kites, and meet a new wind in today's tower every day.", 'Inred invånarnas rum i Ateljén, hitta åtta nya drakar och möt en ny vind i dagens torn varje dag.']) }); G.st8('nytt_14'); } }
   // Vinterklockorna (s1): en gång per vinter, inte vid allra första starten (då går spelet rakt in i guiden)
   const vk = vinterNyckel();
   if (vinter() && !S.seen[vk] && !isNew) { S.seen[vk] = 1; persist(); G.show('reward', { icon: 'bell', title: L(['Winter Bells', 'Vinterklockorna']), body: L(['Snow has reached the tower! Find the twelve frost bells on floors 2, 6, 10 … 46 before February to earn the Winter kite.', 'Snön har nått tornet! Hitta de tolv frostklockorna på våning 2, 6, 10 … 46 före februari och få Vinterdraken.']) }); G.st8('vinter_start'); }
@@ -180,7 +186,7 @@ let last = performance.now();
 // ?fart=4 snabbar upp tiden (bara för proven)
 const FART = (() => { try { const f = Number(new URLSearchParams(location.search).get('fart')); return f > 0 && f <= 10 ? f : 1; } catch { return 1; } })();
 function frame(now) {
-  const dt = Math.min(0.05, (now - last) / 1000) * FART; last = now; G.t += dt;
+  const dt = Math.min(0.05, (now - last) / 1000) * FART; last = now; G.t += dt; if (!document.hidden) window.balans8?.tick(dt / FART);
   ctx.imageSmoothingEnabled = false;
   begin();
   if (G.screen === 'climb') { updateClimb(dt); drawClimb(ctx); } else drawHome(ctx);
@@ -191,4 +197,4 @@ function frame(now) {
 }
 requestAnimationFrame(frame);
 // för proven (tools/*.mjs)
-window.__kb = { G, S, V, current, startClimb, startDaily, startFloor, goHome, persist, MAIN, dailyTower, today, get ready() { return ready; } };
+window.__kb = { G, S, V, current, startClimb, startDaily, startFloor, goHome, persist, MAIN, dailyTower, today, checkpoint, dorr, get ready() { return ready; } };

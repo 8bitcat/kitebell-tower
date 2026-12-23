@@ -1,11 +1,11 @@
 // Notiserna (grundreglerna: lokala påminnelser + push från vår egen server kitebell.8bitcat.io).
 // - Lokalt, schemalagt när appen går i bakgrunden: dagens torn nästa dag vid den tid man brukar spela (texterna
-//   roterar), en räddning för sviten på kvällen, och en sista efter 3 och 7 dagar. Högst 2 per dag,
+//   roterar), och en sista efter 3 och 7 dagar. Ingen varning om sviten: en missad dag tar inte bort något. Högst 2 per dag,
 //   aldrig 21–08, och ingenting efter 14 dagar utan appen.
 // - Frågan ställs efter första ringda klockan: först spelets egen ruta (screens.js «notis»), sedan Apples.
 // - Pushkoden går till servern via vanner.reg({ token }) – servern skickar «din kompis klättrade 1 450 m i dagens torn».
 import { L, LANG } from './i18n.js';
-import { S, streakNow, today, nick, floorsWoken } from './state.js';
+import { S, streakNow, nick, floorsWoken } from './state.js';
 import { vanner } from './vanner.js';
 import { worldOf } from './data.js';
 
@@ -36,9 +36,8 @@ const at = (daysAhead, h, m = 0) => { const d = new Date(); d.setDate(d.getDate(
 
 // alla notiser som borde ligga i kö just nu: [{ id, prio, t, body }]
 export function plan(now = Date.now()) {
-  const out = [], done = S.streak.last === today(), sn = streakNow(), h = Math.min(20, Math.max(9, N.hour | 0));
+  const out = [], h = Math.min(20, Math.max(9, N.hour | 0));
   const dayNo = Math.floor(now / DAY);
-  if (sn >= 2) out.push({ id: IDS.streak, prio: 0, t: at(done ? 1 : 0, 19, 30), body: L(['Your streak of {0} days has 2 hours left. One bell is enough to keep it.', 'Din svit på {0} dagar räcker 2 timmar till. En klocka räcker för att hålla den.'], sn) });
   out.push({ id: IDS.knock, prio: 1, t: at(1, h, 5), body: L(KNOCKS[(dayNo + 1) % KNOCKS.length]) });
   const w = worldOf(floorsWoken() + 1);
   out.push({ id: IDS.back3, prio: 2, t: at(3, h, 5), body: L(['The bells in {0} are still asleep. Wren\'s kite is ready.', 'Klockorna i {0} sover fortfarande. Wrens drake är redo.'], L(w.name)) });

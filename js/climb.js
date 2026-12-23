@@ -9,11 +9,12 @@ import { play, music, ambience, loopOn, loopOff } from './sound.js';
 import { PW, makeTower, ledgeX, crowPos, gearPos, batPos } from './world.js';
 import { newWren, step, glideTime, magnetR, K } from './sim.js';
 import { FLOOR_H, WORLDS, FOLK, HELLO, worldOf, LANTERNS, PX_PER_M, SAML, FROST, vinter } from './data.js';
-import { S, persist, kite, lookOf, featherMul, meters, checkpoint, questAdd, today, takeLantern, lanternCount, petOf, takeItem, itemCount, floorTime, starTimes, takeFrost, frostCount } from './state.js';
+import { S, persist, kite, lookOf, featherMul, meters, startVaning, dorr, rumLista, questAdd, today, takeLantern, lanternCount, petOf, takeItem, itemCount, floorTime, starTimes, takeFrost, frostCount } from './state.js';
 import { drawItem, snow } from './items.js';
 import { himmel, molnBild, landskap, vaggBild, VAGGH, fonsterBild, FON, sakBild, vaggKugg, skyltBild, avsatsBild, AV, taggBild, repBild, golvBild, bjalkeBild, kuggBild } from './tornet.js';
 import { vanner } from './vanner.js';
 import { dailyTower, starsFor, weeklyTower } from './daily.js';
+import { mobelBild, vimpelBild, MH } from './mobler.js';
 
 export const MAIN = makeTower('kitebell');
 let R = null;                         // pågående klättring
@@ -21,7 +22,7 @@ export const current = () => R;
 const FOLKS = ['ivy', 'cloud', 'clock', 'storm', 'lantern', 'chime'];
 
 // ---------- start ----------
-export function startClimb(floor = checkpoint()) {
+export function startClimb(floor = startVaning()) {
   R = newRun('main', MAIN, floor);
   G.go('climb');
   G.st8('klattra');
@@ -34,9 +35,11 @@ export function startFloor(f) {
 }
 export function startDaily() {
   const d = dailyTower(today());
-  R = newRun('daily', d.T, 0); R.day = d; R.ghost = loadGhost(d); ghostHint();
+  R = newRun('daily', d.T, 0); R.day = d; R.ghost = loadGhost(d);
+  // dagens vind (1.4): namnet på vimpeln och regeln på raden
+  R.banner = { txt: L(d.vind.name), t0: 0 }; say1(L(d.vind.about)); ghostHint();
   G.go('climb');
-  G.st8('dagens_start');
+  G.st8('dagens_start'); G.st8('vind_' + d.vind.id);
 }
 // veckans torn (s8): samma regler som dagens torn (ett liv, höjden räknas), R.day.week skiljer dem åt
 export function startWeekly() {
@@ -77,8 +80,10 @@ function drawGhost(c, X) {
   const f = fl & 1 ? Math.floor(G.t * 10) % 4 : fl & 2 ? 5 : 4;
   spr(c, 'wren', x - 7, y - 17, { f, flip: !!(fl & 4), alpha: 0.42 });
 }
+// dagens vind kan låna ut dubbelhopp, magnet eller ett längre glid
+const dragKite = (T) => { const k = kite(), v = T.vind?.kite; return v ? { ...k, ...v, magnet: Math.max(k.magnet, v.magnet | 0) } : k; };
 function newRun(mode, T, floor) {
-  const W = newWren(T, floor, kite());
+  const W = newWren(T, floor, dragKite(T));
   const run = { mode, T, W, floor0: floor, cp: floor, cam: Math.max(-26, W.y - 60), t: 0, feathers: 0, bells: 0, deadT: null, parts: [], wake: null, flash: 0, shake: 0, press: false, glideOn: false, tut: null, fallsHere: 0, startY: W.y,
     fly: [], pop: -9, banner: null, landT: -9, respawnT: null, softUntil: 0, softBase: null, fT0: 0, fIdx: floor, chain: 0 };
   setMusicFor(run, floor);
@@ -146,7 +151,7 @@ function onEvent(e) {
     R.lastLand = R.t; R.chain = 0;
   }
   else if (e.t === 'vind') { play('vind', 0.6); questAdd('vind', 1); }
-  else if (e.t === 'storm') { play('vind', 0.9, 0.7); R.flash = 0.9; R.banner = { txt: L(['The storm is rising! Climb!', 'Stormen stiger! Klättra!']), t0: R.t, storm: true }; G.st8('storm_' + (Math.floor(W.y / FLOOR_H) + 1)); }
+  else if (e.t === 'storm') { play('vind', 0.9, 0.7); if (R.mode === 'daily') return; R.flash = 0.9; R.banner = { txt: L(['The storm is rising! Climb!', 'Stormen stiger! Klättra!']), t0: R.t, storm: true }; G.st8('storm_' + (Math.floor(W.y / FLOOR_H) + 1)); }
   else if (e.t === 'samla') {
     // samlingarna (s7): murgrönsblad, molntussar, kugghjul och skifferbitar
     if (R.mode === 'daily') return;
@@ -172,7 +177,7 @@ function onEvent(e) {
     if (!W.ground) R.chain++;
     const mul = R.chain >= 7 ? 3 : R.chain >= 4 ? 2 : 1;
     if (mul > 1 && !S.seen.kedja) { S.seen.kedja = 1; say1(L(['Wind chain! Feathers in a row without landing count double.', 'Vindkedja! Fjädrar i följd utan att landa räknas dubbelt.'])); G.st8('vindkedja'); }
-    const n = featherMul() * mul; R.feathers += n; S.feathers += n; S.tot.feathers += n; questAdd('fjadrar', n);
+    const n = featherMul() * mul * (R.T.vind?.f || 1); R.feathers += n; S.feathers += n; S.tot.feathers += n; questAdd('fjadrar', n);
     play('fjader', 0.6, 0.95 + Math.min(0.3, (R.combo = (R.t - (R.lastF || 0) < 0.6 ? (R.combo || 0) + 1 : 0)) * 0.05)); R.lastF = R.t;
     R.parts.push({ x: e.x, y: e.y, vx: 0, vy: 30, life: 0.6, t: 0, kind: 'plus', txt: '+' + n });
     // fjädern flyger upp till räknaren (m3, a7), som studsar när den kommer fram
@@ -217,15 +222,19 @@ function onBell(k) {
   // en vimpel glider in med nästa våning och världen (a8)
   R.banner = { txt: L(['Floor {0} · {1}', 'Våning {0} · {1}'], k + 2, L(worldOf(k + 2).name)), t0: R.t };
   G.buzz('heavy');
-  if (k <= S.rung) return;   // redan väckt (man startade längre ned)
+  if (k <= S.rung) { G.onOldBell?.(k); raknaRum(); stangd(k); return; }   // redan väckt (man startade längre ned)
   S.rung = k; S.tot.bells++; R.bells++;
   const n = 10 * featherMul(); S.feathers += n; R.feathers += n;
   play('klocka'); setTimeout(() => play('vakna', 0.8), 500);
   wakeFx(k);
   persist();
   if (R.tut === 'klocka' || R.tut === 'fjader' || R.tut === 'glid') { R.tut = null; S.seen.tut = 1; persist(); G.st8('intro_klar'); }
-  G.onBell?.(k, R);
+  G.onBell?.(k, R); raknaRum(); stangd(k);
 }
+// första gången i klättringen som fjädrarna räcker till ett rum: en rad om det
+function raknaRum() { if (R.rumSagt || !S.seen.tut || !(S.feathers >= rumLista()[0]?.c)) return; R.rumSagt = 1; say1(L(['You can furnish a room! Go to the Workshop when you like.', 'Du har råd med ett rum! Gå till Ateljén när du vill.'])); }
+// dörren till nästa värld (1.4): är den stängd slutar klättringen här
+function stangd(k) { const d = dorr(k + 1), run = R; if (!d) return; persist(); R.done = true; loopOff(); setTimeout(() => { if (R === run) G.onDoor?.(d); }, 900); }
 function wakeFx(k) {
   R.wake = { floor: k, t0: R.t };
   const y = (k + 1) * FLOOR_H;
@@ -288,7 +297,7 @@ const woke = (f) => (R.mode !== 'daily' ? f <= S.rung : (R.wake && f <= R.wake.f
 export function drawClimb(c) {
   if (!R) return;
   const t = G.t, W = R.W, X = ox(), shake = R.shake > 0 ? Math.round((Math.random() - 0.5) * 4 * R.shake) : 0;
-  const midF = Math.max(0, Math.floor((R.cam + 200) / FLOOR_H)), wo = worldOf(midF + 1);
+  const midF = Math.max(0, Math.floor((R.cam + 200) / FLOOR_H)), wo = R.T.vind?.gen?.varld != null ? WORLDS[R.T.vind.gen.varld] : worldOf(midF + 1);
   // himlen (syns genom fönstren och vid sidorna)
   const wi = WORLDS.indexOf(wo);
   himmel(c, V.W, V.H, wi);
@@ -319,6 +328,7 @@ export function drawClimb(c) {
     else if (p.kind === 'text' && !window.__utanHud) { c.save(); c.globalAlpha = Math.min(1, a * 2); const sc = p.scale && p.t < 0.12 ? p.scale + 1 : p.scale || 1; text(c, p.txt, Math.max(V.cx + 30, Math.min(V.cx + V.cw - 30, px)), py, { align: 'c', color: p.scale ? PAL.red0 : PAL.cream0, outline: PAL.ink0, scale: sc }); c.restore(); }
   }
   c.restore();
+  if (R.T.vind?.natt) morker(c, X + W.x, sy0(W.y) - 8);
   if (vinter() && R.mode !== 'daily') snow(c, 0, V.W, V.H, G.t);   // Vinterklockorna (s1)
   if (R.flash > 0.6) rect(c, 0, 0, V.W, V.H, `rgba(255,248,236,${(R.flash - 0.6) * 1.2})`);
   if (R.bubbleFloor != null) { const F = R.T.floor(R.bubbleFloor); if (F) moveBubble(X + folkX(F), sy0(F.top) - 14); }
@@ -326,6 +336,21 @@ export function drawClimb(c) {
   if (!window.__utanHud) drawHud(c);   // eventbilderna (tools/eventbilder.mjs) visar spelet utan text
 }
 
+// Nattornet (dagens vind): mörkt utom i ljuset från Wrens lykta, i hela bildpunkter
+function morker(c, x, y) {
+  x = Math.round(x); y = Math.round(y);
+  for (const [r, a] of [[92, 0.5], [76, 0.72]]) {
+    const col = `rgba(26,18,40,${a})`; rect(c, 0, 0, V.W, y - r, col); rect(c, 0, y + r, V.W, V.H - y - r, col);
+    for (let d = -r; d < r; d += 2) { const b = Math.round(Math.sqrt(r * r - (d + 1) * (d + 1))); rect(c, 0, y + d, x - b, 2, col); rect(c, x + b, y + d, V.W - x - b, 2, col); }
+  }
+}
+// möbeln och vimplarna i invånarens rum (1.4)
+function drawRum(c, F, X) {
+  const lv = S.rum[F.f] | 0, y = sy0(F.top); if (!lv || y < -20 || y > V.H + 50) return;
+  const fx = folkX(F), mx = X + (fx >= 38 ? fx - 32 : fx + 8);
+  shadow(c, mx + 13, y, 22, 3); c.drawImage(mobelBild(F.f, F.world), mx, y - MH + 1);
+  if (lv > 1) { const b = PW / 2 - 30; c.drawImage(vimpelBild(b, F.world), X + 2, y - 47); c.drawImage(vimpelBild(b, F.world), X + PW - b - 2, y - 47); }
+}
 // invånaren står på klockavsatsen bredvid klockan (inte under den)
 const folkX = (F) => (Math.abs(F.folk.x - PW / 2) < 26 ? F.folk.x + (F.folk.x < PW / 2 ? -40 : 40) : F.folk.x);
 // bakväggen för våning f: världens vägg, fönster och inredning. Dammig och dämpad tills dess klocka ringt; när den ringer
@@ -432,7 +457,8 @@ function drawFloor(c, f, X) {
     const lx = X + F.lantern.x, ly = sy0(F.lantern.y) - 6 + Math.round(Math.sin(G.t * 2.5) * 1.5);
     if (ly > -20 && ly < V.H + 10) { glow(c, lx, ly + 6, 16, PAL.lamp, 0.9 + Math.sin(G.t * 4) * 0.2); spr(c, 'lykta', lx - 4, ly); }
   }
-  // invånaren på väckta våningar (står på golvet)
+  // invånaren på väckta våningar (står på golvet), med sin möbel
+  if (R.mode !== 'daily' && woke(f)) drawRum(c, F, X);
   if (woke(f)) { const sp = FOLK[FOLKS[F.world]].spr, fy = sy0(F.top) - 12; if (fy > -12 && fy < V.H) { shadow(c, X + folkX(F), fy + 12, 11, 3); spr(c, sp, X + folkX(F) - 6, fy, { f: Math.floor(G.t * 1.5 + f) % 4 === 0 ? 1 : 0, flip: folkX(F) > PW / 2 }); } }
 }
 // en liten klocka (7×8) som dekor i Klockspelet (s6); sw = gungningen i bildpunkter

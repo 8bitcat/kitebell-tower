@@ -49,8 +49,8 @@ export function makeTower(seedStr, o = {}) {
 }
 
 // Tre våningar gick inte att klara utan dubbelhopp (tools/klarbar.mjs, 23 dec): 51 och 59 har en uppvind mitt i enda vägen
-// och 57 en glipa som är 4 px för bred. I andra varvet gällde det 61, 82 och 89. Våningsindex → avsats att flytta, eller uppvind/kråka att ta bort.
-const RATTA = { 50: { vind: 0 }, 56: { avsats: 2, dx: 16 }, 58: { vind: 0 }, 60: { vind: 0 }, 81: { kraka: 1 }, 88: { avsats: 2, dx: -16 } };
+// och 57 en glipa som är 4 px för bred. I andra varvet gällde det 61, 82 och 89. Våningsindex → avsats att flytta, eller uppvind att ta bort.
+const RATTA = { 50: { vind: 0 }, 56: { avsats: 2, dx: 16 }, 58: { vind: 0 }, 60: { avsats: 3, dx: 16 }, 81: { avsats: 5, dx: -16 }, 88: { avsats: 2, dx: -16 } };
 const HUVUD = hashStr('kitebell');
 // så långt i sidled ett hopp med grundglidet räcker när nästa avsats ligger h px högre (hoppets topp är 75 px)
 const racker = (h) => 23 + 2.18 * Math.max(0, 75 - h);
@@ -184,7 +184,7 @@ function genFloor(seed, f, daily, gen = null) {
   while (top - prev.y > D.row * 1.12) row(prev.y + Math.min(D.row, (top - prev.y) / 2), { safe: true, gap: false });
   F.bellX = PW / 2;
   const ra = !daily && seed === HUVUD && RATTA[f];
-  if (ra) { if (ra.vind != null) F.winds.splice(ra.vind, 1); if (ra.kraka != null) F.crows.splice(ra.kraka, 1); if (ra.avsats) { const l = F.ledges[ra.avsats], x0 = l.x; l.x += ra.dx; for (const fe of F.feathers) if (fe.y > l.y && fe.y < l.y + 26 && fe.x >= x0 && fe.x <= x0 + l.w) fe.x += ra.dx; } }
+  if (ra) { if (ra.vind != null) F.winds.splice(ra.vind, 1); if (ra.avsats) { const l = F.ledges[ra.avsats], x0 = l.x; l.x += ra.dx; for (const fe of F.feathers) if (fe.y > l.y && fe.y < l.y + 26 && fe.x >= x0 && fe.x <= x0 + l.w) fe.x += ra.dx; } }
   // en invånare bor på våningen (syns när klockan har ringt)
   F.folk = { x: Math.round(20 + r() * (PW - 40)), say: Math.floor(r() * 8) };
   // lyktan (1.1): en per våning i Lyktloftet, på en avsats som står still, en bit upp i våningen. Inte i dagens torn

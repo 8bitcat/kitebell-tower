@@ -60,6 +60,17 @@ export const LOOKS = {
   // s6: slutet (det stora klockspelet på våning 60)
   klockspel: { name: ['Carillon kite', 'Klockspelsdraken'], short: ['Carillon', 'Klockspel'], a: '#f6d050', b: '#c8503e', tail: ['#fff0a0', '#f6d050', '#d8a030', '#c8503e'], slut: 1 },
 };
+// 1.4: åtta drakar till för fjädrar (bara utseende)
+Object.assign(LOOKS, {
+  korall: { name: ['Coral kite', 'Koralldraken'], short: ['Coral', 'Korall'], a: '#f48a78', b: '#fff0d8', tail: ['#f48a78', '#fff0d8', '#c8503e'], cost: 250 },
+  mynta: { name: ['Mint kite', 'Myntadraken'], short: ['Mint', 'Mynta'], a: '#8adcc4', b: '#fff8ec', tail: ['#4cb8a0', '#fff8ec', '#8adcc4'], cost: 300 },
+  bar: { name: ['Berry kite', 'Bärdraken'], short: ['Berry', 'Bär'], a: '#a03a6c', b: '#f8c0d0', tail: ['#a03a6c', '#f8c0d0', '#4e3070'], cost: 350 },
+  hav: { name: ['Ocean kite', 'Havsdraken'], short: ['Ocean', 'Hav'], a: '#284a88', b: '#8adcc4', tail: ['#284a88', '#5a90dc', '#8adcc4'], cost: 400 },
+  host: { name: ['Autumn kite', 'Höstdraken'], short: ['Autumn', 'Höst'], a: '#b86c38', b: '#f6d050', tail: ['#b86c38', '#f6d050', '#a03a32'], cost: 450 },
+  glod: { name: ['Ember kite', 'Glöddraken'], short: ['Ember', 'Glöd'], a: '#762a2a', b: '#ffb858', tail: ['#ffb858', '#f08a3c', '#762a2a'], cost: 500 },
+  manljus: { name: ['Moon kite', 'Måndraken'], short: ['Moon', 'Måne'], a: '#4e3070', b: '#fff4d0', tail: ['#fff4d0', '#a06cc8', '#4e3070'], cost: 600 },
+  kunglig: { name: ['Royal kite', 'Kungadraken'], short: ['Royal', 'Kung'], a: '#744a9c', b: '#f6d050', tail: ['#744a9c', '#f6d050', '#fff8ec', '#f6d050'], cost: 700 },
+});
 // samlingarna (s7): tio saker per värld, som lyktorna i Lyktloftet. Alla tio = en drake och 200 fjädrar
 export const SAML = {
   ivy: { name: ['Ivy leaves', 'Murgrönsblad'], look: 'murgrona', how: ['Find all ten ivy leaves in the Ivy Halls (floors 1–9).', 'Hitta alla tio murgrönsblad i Murgrönssalarna (våning 1–9).'] },
@@ -81,6 +92,8 @@ export const PETS = {
   sparv: { name: ['Sparrow', 'Sparven'], how: ['Wake the Lantern Loft (floor 40).', 'Väck Lyktloftet (våning 40).'] },
   mal: { name: ['Little moth', 'Lilla malen'], how: ['Find all ten lanterns.', 'Hitta alla tio lyktor.'] },
   uggla: { name: ['Owlet', 'Ugglungen'], how: ['In the Aurora Pack.', 'I Norrskenspaketet.'] },
+  // 1.4: invånaren i varje värld när alla världens rum är pyntade (RUMFOLK i balans.js)
+  ...Object.fromEntries([['pim', 'Pim'], ['nimbus', 'Nimbus'], ['kuggis', 'Kuggis'], ['tova', 'Tova'], ['lumi', 'Lumi'], ['tilda', 'Tilda']].map(([k, n], w) => [k, { name: [n, n], w }])),
 };
 
 // dagens gåva: sju kort, ett per dag man kommer. Dag 7 = en drakdel (gratis nivå) och första gången solskinnsdraken
@@ -114,7 +127,7 @@ export const ACH = [
   { id: 'v60', p: 100, icon: 'bell', name: ['The great carillon', 'Det stora klockspelet'], how: ['Ring the great carillon at the top (floor 60).', 'Ring i det stora klockspelet högst upp (våning 60).'] },
   { id: 'lyktor', p: 80, icon: 'lantern', name: ['Lantern collector', 'Lyktsamlaren'], how: ['Find all ten lanterns.', 'Hitta alla tio lyktor.'] },
   { id: 'glid300', p: 30, icon: 'kite', name: ['Sky dancer', 'Himlens dansare'], how: ['Glide for 5 minutes in total.', 'Glid i sammanlagt 5 minuter.'] },
-  { id: 'svit7', p: 40, icon: 'streak', name: ['A week of bells', 'En vecka med klockor'], how: ['Keep a 7-day streak.', 'Håll sviten i 7 dagar.'] },
+  { id: 'svit7', p: 40, icon: 'streak', name: ['A week of bells', 'En vecka med klockor'], how: ['Ring a bell on 7 different days.', 'Ring i en klocka 7 olika dagar.'] },
   { id: 'dagens3', p: 50, icon: 'daily', name: ['Three stars', 'Tre stjärnor'], how: ["Get three stars in today's tower.", 'Få tre stjärnor i dagens torn.'] },
   { id: 'drake', p: 30, icon: 'atelier', name: ['Master kite maker', 'Mästerlig drakbyggare'], how: ['Fill one kite part in the workshop.', 'Fyll en drakdel i ateljén.'] },
 ];

@@ -3,6 +3,7 @@
 // Engångsköpen (nyckel, silke) går att återställa. Fjäderkorgen är förbrukningsbar och bokförs per
 // transaktions-id, så samma köp aldrig ger fjädrar två gånger. Webben har inga köp ("Finns i appen"). ?testkop=1 låtsas köpa (testerna).
 import { known } from './font.js';
+import { LANG } from './i18n.js';
 import { kop, persistKop, grantProduct, PRODUCTS } from './state.js';
 
 const PFX = 'io.eightbitcat.kitebelltower.';
@@ -10,9 +11,15 @@ const consumable = (k) => !PRODUCTS[k]?.once;
 const TEST = (() => { try { return new URLSearchParams(location.search).has('testkop'); } catch { return false; } })();
 const plug = () => { try { return window.Capacitor?.isNativePlatform?.() ? window.Capacitor.Plugins?.NativePurchases || null : null; } catch { return null; } };
 export const canBuy = () => !!plug() || TEST;
-const prices = {};
+const prices = {}, tal = {};   // tal: korgens pris som siffra och valuta (för «100 fjädrar ≈ …»)
 const st8 = (h) => { try { window.stats8?.h(h); } catch { /* ingen statistik */ } };
 let kopPagar = false;                                    // ett köp via buy() pågår (statistiken räknar det där)
+// vad n fjädrar kostar i riktiga pengar, räknat på fjäderkorgen (800 st), i spelarens valuta
+export function fjaderPris(n) {
+  const [v, cur] = tal.fjaderkorg || [1.49, 'USD'], x = v * n / 800;
+  try { const s = new Intl.NumberFormat(LANG, { style: 'currency', currency: cur, currencyDisplay: 'narrowSymbol', maximumFractionDigits: x < 10 ? 2 : 0 }).format(x).replace(/[\u00a0\u202f\u2009]/g, ' '); if (known(s)) return s; } catch { /* okänd valuta */ }
+  return `${x.toFixed(2)} ${cur}`;
+}
 export const priceText = (k) => prices[k] || PRODUCTS[k].usd;
 // nya köp (1.1) visas i appen först när App Store har svarat med ett pris (annars är de inte godkända än)
 export const offered = (k) => !PRODUCTS[k]?.ny || !plug() || !!prices[k] || !!kop.own[k];
@@ -69,7 +76,7 @@ export function startShop(onBought) {
   if (!NP) return;
   try { NP.addListener?.('transactionUpdated', (tx) => { const k = book(tx); if (k) { if (!kopPagar) st8('kop'); onBought?.(k); } }); } catch { /* ok */ }
   NP.getProducts({ productIdentifiers: Object.keys(PRODUCTS).map((k) => PFX + k), productType: 'inapp' })
-    .then((r) => { for (const pr of r?.products || []) { const k = String(pr.identifier || pr.productIdentifier || '').slice(PFX.length); if (PRODUCTS[k] && pr.priceString) { const ps = String(pr.priceString).replace(/[\u00a0\u202f\u2009]/g, ' '); prices[k] = known(ps) ? ps : (pr.price != null && pr.currencyCode ? `${pr.price} ${pr.currencyCode}` : ps.replace(/[^0-9.,' ]/g, '').trim() || PRODUCTS[k].usd); } } onBought?.(null); })
+    .then((r) => { for (const pr of r?.products || []) { const k = String(pr.identifier || pr.productIdentifier || '').slice(PFX.length); if (PRODUCTS[k] && pr.price > 0 && pr.currencyCode) tal[k] = [+pr.price, pr.currencyCode]; if (PRODUCTS[k] && pr.priceString) { const ps = String(pr.priceString).replace(/[\u00a0\u202f\u2009]/g, ' '); prices[k] = known(ps) ? ps : (pr.price != null && pr.currencyCode ? `${pr.price} ${pr.currencyCode}` : ps.replace(/[^0-9.,' ]/g, '').trim() || PRODUCTS[k].usd); } } onBought?.(null); })
     .catch(() => {});
   setTimeout(() => { restore(true).then((n) => { if (n > 0) onBought?.(null); }).catch(() => {}); }, 3000);
 }

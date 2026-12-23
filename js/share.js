@@ -32,7 +32,7 @@ export function shareCanvas(r) {
   panel(c, 6, 168, W - 12, 42, 'cream');
   text(c, `${r.m} m`, 14, 176, { scale: 2, color: PAL.red2 });
   for (let i = 0; i < 3; i++) text(c, i < r.stars ? '★' : '☆', 14 + i * 12, 196, { color: i < r.stars ? PAL.gold2 : PAL.st2 });
-  if (sn > 1) text(c, L(['{0} days in a row', '{0} dagar i rad'], sn), W - 14, 178, { align: 'r', color: PAL.red2 });
+  if (sn > 1) text(c, L(['{0} days with bells', '{0} dagar med klockor'], sn), W - 14, 178, { align: 'r', color: PAL.red2 });
   text(c, rad, W - 14, 194, { align: 'r', color: PAL.ink1 });
   const big = document.createElement('canvas'); big.width = W * 5; big.height = H * 5;
   const b = big.getContext('2d'); b.imageSmoothingEnabled = false; b.drawImage(k, 0, 0, W * 5, H * 5);

@@ -11,6 +11,8 @@ export const G = {
   // rutor som ska visas efter varandra (belöning, erbjudande …): nästa visas när den förra stängs
   show(modal, data = null) { if (G.modal) G.queue.push([modal, data]); else { G.modal = modal; G.mdata = data; play('oppna'); } },
   close() { G.modal = null; G.mdata = null; const n = G.queue.shift(); if (n) { G.modal = n[0]; G.mdata = n[1]; play('oppna'); } else play('stang', 0.6); },
+  // ett självvisande erbjudande per spelpass, över alla sorter (kortet på startskärmen, nyckeln efter stjärnloppet). Nytt pass = 30 min borta
+  slot(id) { if (G._slot == null) G._slot = id; return G._slot === id; },
   st8(h) { try { window.stats8?.h(h); } catch { /* ingen statistik */ } },
   // vibration (a10): lätt vid hopp, stark vid klockan och vid fall. Kräver Capacitor Haptics i bygget (1.2); annars inget
   buzz(kind = 'light') {
