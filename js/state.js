@@ -1,6 +1,7 @@
 // Sparläget (kitebell.save) och köpen (kitebell.kop, för sig så att inget i spelet kan ta bort ett köp).
 import { PARTS, LOOKS, GIFTS, QUESTS, NICK_A, NICK_B, FLOOR_H, PX_PER_M, LANTERNS, ACH } from './data.js';
 import { rng, hashStr } from './world.js';
+import { RUM, rumPris, DORRAR, RUMFOLK } from './balans.js';
 
 const KEY = 'kitebell.save', KOP_KEY = 'kitebell.kop';
 const fresh = () => ({
@@ -13,9 +14,11 @@ const fresh = () => ({
   offers: [],
   // 1.1.4: samlingarna (s7, världens id → index → 1) och stjärnorna per våning (s2: våningsindex → stjärnor / bästa tid)
   saml: {}, fstars: {}, ftime: {}, frost: {}, veckan: {},
+  // 1.4 (balansen 23 dec): rummen (våningsindex → 1 inrett, 2 pyntat). fri = den som spelade före dörrarna har alla världar öppna
+  rum: {}, fri: 0,
 });
 function read() {
-  try { const f = fresh(), s = { ...f, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; s.parts = { ...f.parts, ...s.parts }; s.tot = { ...f.tot, ...s.tot }; for (const k of ['lyktor', 'pets', 'ach', 'seen', 'looks', 'saml', 'fstars', 'ftime', 'frost', 'veckan']) s[k] = s[k] || {}; if (!Array.isArray(s.offers)) s.offers = []; return s; } catch { return fresh(); }
+  try { const f = fresh(), g = JSON.parse(localStorage.getItem(KEY) || 'null'), s = { ...f, ...(g || {}) }; if (g && !g.rum) s.fri = 1; s.parts = { ...f.parts, ...s.parts }; s.tot = { ...f.tot, ...s.tot }; for (const k of ['lyktor', 'pets', 'ach', 'seen', 'looks', 'saml', 'fstars', 'ftime', 'frost', 'veckan', 'rum']) s[k] = s[k] || {}; if (!Array.isArray(s.offers)) s.offers = []; return s; } catch { return fresh(); }
 }
 export const S = read();
 export const isNew = !localStorage.getItem(KEY);
@@ -46,7 +49,7 @@ export const hasLook = (k) => !!S.looks[k] || (k === 'regnbage' && !!kop.own.sil
 // nattdraken köps för fjädrar i ateljén
 export function buyLook(k) { const c = LOOKS[k]?.cost; if (!c || hasLook(k) || S.feathers < c) return false; S.feathers -= c; S.looks[k] = 1; S.look = k; persist(); return true; }
 // följeslagarna (1.1)
-export const hasPet = (k) => !!S.pets[k] || (k === 'uggla' && !!kop.own.norrsken) || (k === 'sparv' && !!kop.own.startpaket);
+export const hasPet = (k) => !!S.pets[k] || (k === 'uggla' && !!kop.own.norrsken) || (k === 'sparv' && !!kop.own.startpaket) || (RUMFOLK.includes(k) && rumKlar(RUMFOLK.indexOf(k)));
 export const petOf = () => (S.pet && hasPet(S.pet) ? S.pet : null);
 export function givePet(k) { if (S.pets[k]) return false; S.pets[k] = 1; if (!S.pet) S.pet = k; persist(); return true; }
 // lyktsamlingen (1.1)
@@ -81,23 +84,35 @@ export function newAchievements() {
   return out;
 }
 
-// ---------- sviten (dagar i rad med minst en ringd klocka eller dagens torn). Förlåtande: ett frysskydd i veckan ----------
-export function streakNow() {
-  const t = today(), s = S.streak;
-  if (!s.last) return 0;
-  if (s.last === t || s.last === addDays(t, -1)) return s.n;
-  if (s.last === addDays(t, -2) && s.freeze !== weekOf(t)) return s.n;
-  return 0;
+// ---------- rummen (1.4): invånaren på varje väckt våning vill ha en möbel (nivå 1) och pynt (nivå 2) ----------
+export const rumLv = (f) => S.rum[f] | 0;
+export const rumKost = (f) => (f < RUM.n && rumLv(f) < 2 ? rumPris(f, rumLv(f) + 1) : null);
+// de rum som går att inreda nu (väckta våningar), billigast först
+export function rumLista() { const l = []; for (let f = 0; f <= Math.min(S.rung, RUM.n - 1); f++) { const c = rumKost(f); if (c != null) l.push({ f, lv: rumLv(f) + 1, c }); } return l.sort((a, b) => a.c - b.c || a.f - b.f); }
+export function buyRum(f) { const c = rumKost(f); if (c == null || f > S.rung || S.feathers < c) return false; S.feathers -= c; S.rum[f] = rumLv(f) + 1; persist(); return true; }
+export const rumAntal = () => Object.keys(S.rum).length;
+export const rumPynt = () => Object.values(S.rum).filter((v) => v > 1).length;
+// våningarna i värld w (0–5) som har rum
+const rumVan = (w) => Array.from({ length: RUM.n }, (_, f) => f).filter((f) => Math.floor((f + 1) / 10) === w);
+export const rumKlar = (w) => rumVan(w).every((f) => (S.rum[f] | 0) >= 2);
+// dörren till nästa värld: öppnas när så många rum är inredda. → { w, har, krav } när den är stängd framför våning f, annars null
+export function dorr(f = checkpoint()) {
+  if (S.fri || f <= S.rung || (f + 1) % 10 !== 0) return null;
+  const w = (f + 1) / 10, krav = DORRAR[w - 1];
+  return krav == null || rumAntal() >= krav ? null : { w, har: rumAntal(), krav };
 }
+// här börjar KLÄTTRA: vid klockan, eller från världens första våning när dörren ovanför är stängd
+export const startVaning = () => { const f = checkpoint(), d = dorr(f); return d ? Math.max(0, d.w * 10 - 11) : f; };
+
+// ---------- sviten: antal dagar med minst en ringd klocka eller dagens torn. En missad dag tar aldrig bort något (1.4) ----------
+export const streakNow = () => (S.streak.last ? S.streak.n : 0);
 export const playedToday = () => S.streak.last === today();
 export function bumpStreak() {
   const t = today(), s = S.streak;
   if (s.last === t) return { n: s.n };
-  let froze = false;
-  if (s.last === addDays(t, -1)) s.n++;
-  else if (s.last === addDays(t, -2) && s.freeze !== weekOf(t)) { s.n++; s.freeze = weekOf(t); froze = true; } else s.n = 1;
+  s.n++;
   s.last = t; s.best = Math.max(s.best, s.n); persist();
-  return { n: s.n, froze, milestone: [3, 7, 14, 30, 50, 100].includes(s.n) ? s.n : 0 };
+  return { n: s.n, milestone: [3, 7, 14, 30, 50, 100].includes(s.n) ? s.n : 0 };
 }
 
 // ---------- dagens gåva: sju kort, ett per dag man kommer. En missad dag tar inte bort något ----------
@@ -173,7 +188,7 @@ export const PRODUCTS = {
   norrsken: { once: true, usd: '$1.99', icon: 'kite', ny: true },
   startpaket: { once: true, usd: '$0.99', icon: 'gift', ny: true },
 };
-export const ORDER = ['nyckel', 'silke', 'norrsken', 'startpaket', 'fjaderkorg'];
+export const ORDER = ['startpaket', 'nyckel', 'silke', 'norrsken', 'fjaderkorg'];   // startpaket, permanent, valuta
 function readKop() { try { const k = JSON.parse(localStorage.getItem(KOP_KEY) || '{}'); return { own: k.own || {}, tx: k.tx || [] }; } catch { return { own: {}, tx: [] }; } }
 export const kop = readKop();
 export function persistKop() { try { localStorage.setItem(KOP_KEY, JSON.stringify(kop)); } catch { /* ok */ } }

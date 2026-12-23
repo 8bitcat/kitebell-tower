@@ -5,6 +5,7 @@
 // Koordinater: x = 0..PW (tornets inre bredd i pixlar), y uppåt. Våning f (0 = första) går från y = f*FLOOR_H.
 // Varje våning börjar på en hel avsats (förra våningens klockavsats) och slutar vid nästa, där klockan hänger.
 import { FLOOR_H, WORLDS, vinter, frostFloor } from './data.js';
+// dagens vind (balans.js VINDAR) följer med tornet: gen ändrar banan, mod fysiken och kite draken
 
 export const PW = 208;              // tornets inre bredd
 export const ROW_MIN = 46;          // lodrätt avstånd mellan raderna (växer med höjden)
@@ -37,29 +38,37 @@ export function difficulty(f, daily = false) {
 
 // ett torn = en generator med eget frö. Huvudtornet har samma frö för alla; dagens torn har datumet som frö
 export function makeTower(seedStr, o = {}) {
-  const seed = hashStr(seedStr), daily = !!o.daily, cache = new Map();
+  const seed = hashStr(seedStr), daily = !!o.daily, cache = new Map(), v = o.vind || null;
   const floor = (f) => {
     if (f < 0) return null;
     let F = cache.get(f);
-    if (!F) { F = genFloor(seed, f, daily); cache.set(f, F); if (cache.size > 12) cache.delete(cache.keys().next().value); }
+    if (!F) { F = genFloor(seed, f, daily, v?.gen); cache.set(f, F); if (cache.size > 12) cache.delete(cache.keys().next().value); }
     return F;
   };
-  return { seed, daily, floor };
+  return { seed, daily, floor, vind: v, mod: v?.mod || null };
 }
 
-function genFloor(seed, f, daily) {
+// Tre våningar gick inte att klara utan dubbelhopp (tools/klarbar.mjs, 23 dec): 51 och 59 har en uppvind mitt i enda vägen
+// och 57 en glipa som är 4 px för bred. I andra varvet gällde det 61, 82 och 89. Våningsindex → avsats att flytta, eller uppvind/kråka att ta bort.
+const RATTA = { 50: { vind: 0 }, 56: { avsats: 2, dx: 16 }, 58: { vind: 0 }, 60: { vind: 0 }, 81: { kraka: 1 }, 88: { avsats: 2, dx: -16 } };
+const HUVUD = hashStr('kitebell');
+// så långt i sidled ett hopp med grundglidet räcker när nästa avsats ligger h px högre (hoppets topp är 75 px)
+const racker = (h) => 23 + 2.18 * Math.max(0, 75 - h);
+
+function genFloor(seed, f, daily, gen = null) {
   const r = rng(seed ^ Math.imul(f + 1, 0x9E3779B1));
   const D = difficulty(f, daily);
-  const floor1 = f + 1, wIdx = Math.floor(floor1 / 10) % WORLDS.length, kind = KIND[wIdx];
+  if (gen) for (const k of ['crow', 'gear', 'wind', 'move', 'spike', 'crowV']) if (gen[k] != null) D[k] = k === 'crowV' ? D[k] * gen[k] : Math.min(0.75, D[k] * gen[k]);
+  const floor1 = f + 1, wIdx = gen?.varld ?? Math.floor(floor1 / 10) % WORLDS.length, kind = KIND[wIdx];
   const y0 = f * FLOOR_H, top = y0 + FLOOR_H;
   const F = { f, y0, top, world: wIdx, kind, ledges: [], crows: [], gears: [], bats: [], winds: [], feathers: [], spikesN: 0, folk: null, lantern: null, item: null, frost: null,
     // stormvåningen (s5): sista våningen i varje värld, där stormen stiger underifrån. Inte i dagens torn
-    storm: !daily && floor1 % 10 === 9 };
+    storm: (!daily && floor1 % 10 === 9) || !!gen?.storm, stormV: gen?.storm || 0 };
   const LYKT = wIdx === 4;             // Lyktloftet (1.1): fladdermöss, lyktgången och en lykta att samla per våning
   const KLOCK = wIdx === 5;            // Klockspelet (s6): klockbalkar som gungar, och allt man mött på vägen upp
   // golvet (förra våningens klockavsats) – hela bredden
   F.ledges.push({ x: 0, y: y0, w: PW, kind, base: true });
-  let prev = { x: 0, w: PW }, y = y0 + Math.round(D.row * 0.9), n = 0, fid = 0;
+  let prev = { x: 0, y: y0, w: PW }, y = y0 + Math.round(D.row * 0.9), n = 0, fid = 0;
   const feather = (x, yy) => F.feathers.push({ x: Math.round(clamp(x, 8, PW - 8)), y: Math.round(yy), i: fid++ });
   const arc = (l, k = 3) => { const c = l.x + l.w / 2; for (let i = 0; i < k; i++) feather(c + (i - (k - 1) / 2) * 11, l.y + 16 + (i === Math.floor(k / 2) ? 6 : 0)); };
 
@@ -68,7 +77,8 @@ function genFloor(seed, f, daily) {
     const w = Math.round(D.wMin + r() * (D.wMax - D.wMin));
     const gap = opts.gap ?? (r() < D.gap);
     // räckvidden: hopp utan glid ~40 px från kanten, med grundglidet ~75 px. Glipor läggs 46–64 px ut.
-    const reach = gap ? 46 + r() * 18 : -w * 0.4 + r() * (w * 0.4 + 34);
+    let reach = gap ? 46 + r() * 18 : -w * 0.4 + r() * (w * 0.4 + 34);
+    if (daily || f >= 60) reach = Math.min(reach, racker(yy - prev.y));   // de sextio första våningarna ser ut som förut
     const right = prev.x + prev.w + reach, left = prev.x - reach - w;
     const canR = right + w <= PW - 6, canL = left >= 6;
     let x;
@@ -173,6 +183,8 @@ function genFloor(seed, f, daily) {
   // sista raden ska nå klockavsatsen (hela bredden): fyll på med lugna rader tills avståndet är ett vanligt hopp
   while (top - prev.y > D.row * 1.12) row(prev.y + Math.min(D.row, (top - prev.y) / 2), { safe: true, gap: false });
   F.bellX = PW / 2;
+  const ra = !daily && seed === HUVUD && RATTA[f];
+  if (ra) { if (ra.vind != null) F.winds.splice(ra.vind, 1); if (ra.kraka != null) F.crows.splice(ra.kraka, 1); if (ra.avsats) { const l = F.ledges[ra.avsats], x0 = l.x; l.x += ra.dx; for (const fe of F.feathers) if (fe.y > l.y && fe.y < l.y + 26 && fe.x >= x0 && fe.x <= x0 + l.w) fe.x += ra.dx; } }
   // en invånare bor på våningen (syns när klockan har ringt)
   F.folk = { x: Math.round(20 + r() * (PW - 40)), say: Math.floor(r() * 8) };
   // lyktan (1.1): en per våning i Lyktloftet, på en avsats som står still, en bit upp i våningen. Inte i dagens torn

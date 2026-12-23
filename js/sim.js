@@ -9,7 +9,7 @@ export const K = {
   STORM_V: 18, STORM_START: 90,      // stormvåningen (s5): stormen stiger 18 px/s och börjar 90 px under golvet
 };
 // kite = { glide: 0..5, dubbel: 0|1, magnet: 0..3, silk: bool }
-export const glideTime = (k) => (1.0 + 0.3 * (k.glide || 0)) * (k.silk ? 1.3 : 1);
+export const glideTime = (k) => (1.0 + 0.3 * (k.glide || 0)) * (k.silk ? 1.3 : 1) * (k.stam || 1);
 export const magnetR = (k) => [0, 26, 40, 56][k.magnet || 0];
 
 export function newWren(T, floor, kite) {
@@ -30,11 +30,12 @@ export function step(W, inp, dt) {
   const ev = [];
   if (W.dead) return ev;
   W.t += dt;
+  const M = W.T.mod, RUN = K.RUN * (M?.run || 1), GRAV = K.GRAV * (M?.grav || 1);   // dagens vind
   const t = W.t, floors = near(W);
   if (W.ground) {
     const l = W.ground, lx = ledgeX(l, t);
     W.x += ledgeDX(l, t, dt);
-    W.x += W.dir * K.RUN * dt;
+    W.x += W.dir * RUN * dt;
     // vänd vid kanten (och vid spikar: Wren är försiktig när hon springer)
     let a = lx + 3, b = lx + l.w - 3;
     if (l.spike) { const s0 = l.spike[0] + (lx - l.x), s1 = l.spike[1] + (lx - l.x); if (W.x < s0) b = Math.min(b, s0 - 4); else a = Math.max(a, s1 + 4); }
@@ -45,7 +46,7 @@ export function step(W, inp, dt) {
     if (inp.press) { W.vy = K.JUMP; W.ground = null; W.jumps = 1; ev.push({ t: 'hopp' }); }
   } else {
     if (inp.press && W.jumps < 1 + (W.kite.dubbel ? 1 : 0)) { W.vy = K.JUMP2; W.jumps++; ev.push({ t: 'dubbelhopp' }); }
-    W.vy -= K.GRAV * dt;
+    W.vy -= GRAV * dt;
     W.gliding = !!(inp.hold && W.vy < 0 && W.stam > 0);
     if (W.gliding) { W.vy = Math.max(W.vy, -K.GLIDE_FALL); W.stam = Math.max(0, W.stam - dt); W.glideT += dt; }
     // uppvindar
@@ -56,7 +57,7 @@ export function step(W, inp, dt) {
         const key = F.f + ':' + i; if (!W.winds.has(key)) { W.winds.add(key); ev.push({ t: 'vind' }); }
       }
     }
-    const sp = W.gliding ? K.GLIDE_RUN : K.RUN;
+    const sp = W.gliding ? K.GLIDE_RUN * (M?.run || 1) : RUN;
     W.x += W.dir * sp * dt;
     if (W.x > PW - 5) { W.x = PW - 5; W.dir = -1; } else if (W.x < 5) { W.x = 5; W.dir = 1; }
     const py = W.y;
@@ -83,7 +84,7 @@ export function step(W, inp, dt) {
   const sf = Math.floor(W.y / FLOOR_H), SF = W.T.floor(sf);
   if (SF?.storm) {
     if (W.stormF !== sf) { W.stormF = sf; W.stormY = SF.y0 - K.STORM_START; ev.push({ t: 'storm' }); }
-    else W.stormY = Math.min(SF.top - 20, W.stormY + K.STORM_V * dt);
+    else W.stormY = Math.min(SF.top - 20, W.stormY + (SF.stormV || K.STORM_V) * dt);
     if (W.y < W.stormY) { hit(W, 'storm', ev); return ev; }
   } else if (W.stormF != null && sf > W.stormF) { W.stormF = null; W.stormY = null; }
   // faror: kråkor och kugghjul
