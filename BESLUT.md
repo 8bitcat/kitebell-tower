@@ -88,3 +88,10 @@
 - 2026-12-23 Appversion 1.3: ny appikon, startbild och App Store-bilder på 15 språk. Ingen version granskades (1.2 är READY_FOR_SALE). Game Center-medaljerna byts efter godkännandet, eftersom Apples timkvot delas av alla spel.
 - 2026-12-23 `app/build.mjs` tar bara med ljud som är incheckat i git (29 filer i paketet, samma som `git ls-files audio`). `tools/kop-prov.mjs` är en kvarglömd kopia från ett annat spel (`__qm`) och har aldrig fungerat här.
 - 2026-12-23 12:22 1.3 (bygge 5) inskickad till App Review, inskick b56b0531, AFTER_APPROVAL. TestFlight: IN_BETA_TESTING, Carl INSTALLED. Inskickskoll 0 fel, likhet högst 19 % (Pebblepond). Bilderna byttes på alla 15 språk samma dag.
+
+## 23 dec – balansen (grenen `balans`, blir 1.4.0)
+- 2026-12-23 Mätningen: alla världar öppna och allt köpt dag 2–3, fjädrarna hade inget att gå till och efter dag 7 kom inget nytt. Därför rummen, dörrarna, åtta drakar, sex följeslagare och fjorton dagliga vindar.
+- 2026-12-23 Priserna på det som redan fanns (drakdelar, Nattdraken, köpen) är oförändrade. Rummen kostar 40–440 fjädrar för möbeln och 300–1 170 för vimplarna.
+- 2026-12-23 Den som spelade före 1.4 behåller alla världar öppna (`fri`), och den brutna sviten räknas vidare.
+- 2026-12-23 Våning 51, 57 och 59 gick inte att klara utan dubbelhopp, och inte heller 61, 82 och 89 i andra varvet. Rättade i `world.js` (`RATTA`) och provade med `tools/klarbar.mjs`.
+- 2026-12-23 Startpaketet står först i butiken, sedan de permanenta köpen och sist fjäderkorgen. Högst ett erbjudande per spelpass.

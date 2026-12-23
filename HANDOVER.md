@@ -1,5 +1,13 @@
 # Kitebell Tower – överlämning (2026-12-18)
 
+## Balansen (grenen `balans`, 23 dec, blir 1.4.0): inte släppt än
+- **Allt som styr tempot ligger i `js/balans.js`:** rummens priser (`rumPris`), dörrarna mellan världarna (`DORRAR`) och dagens fjorton vindar (`VINDAR`). Ändra där och mät om i `C:/GamesProjects/balansagenten` (`node agent.mjs kitebelltower --fron 3 --samtidigt 2`, `node krav.mjs kitebelltower`).
+- **Rummen:** varje väckt våning har en invånare som vill ha en möbel och sedan vimplar (59 × 2 köp för fjädrar, ateljéns flik Rum, ritade i `js/mobler.js`). En värld med alla rum pyntade ger en följeslagare.
+- **Dörrarna:** värld 2–6 öppnas vid 4, 13, 23, 34 och 45 inredda rum. Den som spelade före 1.4 har `S.fri = 1` och ser aldrig en stängd dörr.
+- **Sviten** räknar dagar och nollas aldrig. Notisen om att den tar slut är borttagen.
+- **Prov:** `prov-balans.mjs <språk> [kort]`, `prov-sparfil.mjs` (sparfiler från 1.0, 1.2.0 och 1.3), `prov-ny.mjs <minuter>` (ny spelare i verklig tid) och `klarbar.mjs <från> <till>` (hittar en väg genom varje våning).
+- **Släpp:** när 1.3 är godkänd, från balansagenten: `node slapp-gren.mjs C:/GamesProjects/_balans/kitebelltower 1.4.0 main "Rooms, doors and daily winds"`.
+
 ## Läget 23 dec: hela spelet omritat (Opus 5.6)
 - **Ute:** självuppdatering 1.2.0. Appversion 1.2 är READY_FOR_SALE sedan 18 dec.
 - **1.3 (ny ikon, startbild, App Store-bilder på 15 språk):** bygge 5 inskickat 23 dec (inskick b56b0531, WAITING_FOR_REVIEW, AFTER_APPROVAL). Avslag: rätta och skicka in igen utan att fråga. Butiksbilderna och ikonen byts den dag 1.3 går ut, så jämför inte visningar före och efter rakt av. Så länge 1.3 granskas går nya ändringar ut som bygge i TestFlight, inte som självuppdatering. Tar Apples timkvot slut mitt i ett bygge: `bygg.sh kitebell 1.3 --bygge <nr> --fran-signering`.

@@ -5,7 +5,7 @@
 export const RUM = { n: 59 };
 const jamn = (v) => (v < 200 ? Math.round(v / 5) * 5 : Math.round(v / 10) * 10);
 // våningsindex f, nivå 1 eller 2 → fjädrar
-export const rumPris = (f, lv) => jamn(lv === 1 ? 40 + 3.2 * f : 90 + 3.4 * f);
+export const rumPris = (f, lv) => jamn(lv === 1 ? 40 + 4 * f + 0.05 * f * f : 300 + 15 * f);
 // möblerna i ordning efter våningens sista siffra (ritas i js/mobler.js)
 export const MOBLER = [
   { id: 'matta', name: ['Rug and stool', 'Matta och pall'] }, { id: 'sang', name: ['Cozy bed', 'Mysig säng'] }, { id: 'bord', name: ['Tea table', 'Tebord'] },
@@ -14,7 +14,7 @@ export const MOBLER = [
   { id: 'staffli', name: ['Painter\'s easel', 'Staffli'] },
 ];
 // så många inredda rum (nivå 1) som behövs för dörren till värld 2, 3, 4, 5 och 6
-export const DORRAR = [4, 13, 23, 33, 43];
+export const DORRAR = [4, 13, 23, 34, 45];
 // när alla rum i en värld är pyntade flyger dess invånare med Wren (samma ordning som världarna)
 export const RUMFOLK = ['pim', 'nimbus', 'kuggis', 'tova', 'lumi', 'tilda'];
 
