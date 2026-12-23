@@ -5,7 +5,9 @@
 <script type="module">
 // Exempelbild av all grafik i Drömgården-stilen: varje sprite och ram ×Z på pergament (node tools/arket.mjs tar bilden)
 import { sprite, PAL, panel, pennant, shadow } from '../js/gfx.js';
-import { SPR } from '../js/sprites.js';
+import { FIG } from '../js/figurer.js';
+import { IKON } from '../js/ikoner.js';
+const SPR = { ...FIG }; for (const k in IKON) SPR['i_' + k] = { n: 1 };
 import { text } from '../js/font.js';
 const Z = +(new URLSearchParams(location.search).get("z") || 6), ark = document.getElementById('ark'), W = 200;
 const lo = document.createElement('canvas'); lo.width = W; lo.height = 1000;
@@ -21,7 +23,7 @@ const put = (k, label) => {
 const only = new URLSearchParams(location.search).get('bara');
 for (const name of Object.keys(SPR)) {
   if (only && !only.split(',').some((p) => name.startsWith(p))) continue;
-  const n = SPR[name].f.length;
+  const n = SPR[name].n;
   for (let f = 0; f < n; f++) put(sprite(name, f, name === 'kite' || name === 'kitepack' ? null : null), n > 1 ? name + f : name);
 }
 y += rowH + 16; x = 4;

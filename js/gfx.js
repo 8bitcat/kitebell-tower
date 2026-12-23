@@ -4,7 +4,9 @@
 // ljus uppifrån vänster, sel-out-kontur i brunlila (aldrig svart), platta ytor med ljus kant och skuggkant,
 // trä och pergament i gränssnittet, mjuka platta markskuggor.
 import { text, textW } from './font.js';
-import { SPR } from './sprites.js';
+import { Pix } from './pix.js';
+import { FIG } from './figurer.js';
+import { IKON } from './ikoner.js';
 
 // Drömgårdens ramper (ljus → mörk). Namnen är kvar från förut, så resten av koden följer med.
 export const PAL = {
@@ -71,51 +73,15 @@ export const hash = hashStr;
 export const rnd = (n) => { let x = Math.imul(n ^ 0x9e3779b9, 0x85ebca6b); x ^= x >>> 13; x = Math.imul(x, 0xc2b2ae35); x ^= x >>> 16; return (x >>> 0) / 4294967296; };
 export const mix = (a, b, u) => { const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); const A = p(a), B = p(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * u).toString(16).padStart(2, '0')).join(''); };
 
-// ---------- sprites: teckenrader + palett, förrenderade ----------
+// ---------- figurer och ikoner: ritas en gång i en pixelbuffert (js/figurer.js, js/ikoner.js) och cachas ----------
 const sprCache = new Map();
 function build(name, fi, swap, flip) {
-  const s = SPR[name]; if (!s) return null;
-  const fr = s.f[Math.max(0, Math.min(fi | 0, s.f.length - 1))];
-  if (!fr) return null;
-  const h = fr.length, w = Math.max(...fr.map((r) => r.length));
-  const k = document.createElement('canvas'); k.width = w; k.height = h;
-  const g = k.getContext('2d');
-  // 1) fyllnadsfärgerna; 'k' är kontur och får färg efter grannen (sel-out)
-  const col = [], isK = [];
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    const ch = fr[y][x] || '.', i = y * w + x;
-    isK[i] = ch === 'k';
-    col[i] = ch === '.' || ch === ' ' || ch === 'k' ? null : (swap && swap[ch]) || s.p[ch] || null;
-  }
-  const at = (x, y) => (x < 0 || y < 0 || x >= w || y >= h ? null : col[y * w + x]);
-  const solid = (x, y) => x >= 0 && y >= 0 && x < w && y < h && (col[y * w + x] || isK[y * w + x]);
-  const out = col.slice();
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    const i = y * w + x;
-    if (isK[i]) {
-      // vanligaste grannfärgen (4-grannar, sedan 8, sedan radie 2); lika många → den mörkaste
-      let pick = null;
-      for (const R of [[[0, 1], [-1, 0], [1, 0], [0, -1]], [[-1, -1], [1, -1], [-1, 1], [1, 1]], [[0, 2], [-2, 0], [2, 0], [0, -2]]]) {
-        const n = new Map();
-        for (const [dx, dy] of R) { const c2 = at(x + dx, y + dy); if (c2) n.set(c2, (n.get(c2) || 0) + 1); }
-        if (n.size) { pick = [...n.entries()].sort((a, b) => b[1] - a[1] || lum(a[0]) - lum(b[0]))[0][0]; break; }
-      }
-      out[i] = pick ? selout(pick) : PAL.ink0;
-    } else if (col[i] && !s.flat) {
-      // 2) ljus uppifrån vänster: ljus kant upptill/till vänster, skuggkant nedtill/till höger (bara på ytor, inte på enstaka prickar)
-      const c0 = col[i];
-      const same = (dx, dy) => at(x + dx, y + dy) === c0;
-      if (!(same(0, 1) || same(0, -1) || same(1, 0) || same(-1, 0))) continue;
-      const edgeT = !solid(x, y - 1) || isK[(y - 1) * w + x], edgeL = !solid(x - 1, y) || isK[y * w + x - 1];
-      const edgeB = !solid(x, y + 1) || isK[(y + 1) * w + x], edgeR = !solid(x + 1, y) || isK[y * w + x + 1];
-      if ((edgeT || edgeL) && !(edgeB && edgeT)) out[i] = lighten(c0, 0.2);
-      else if ((edgeB || edgeR) && !(edgeT || edgeL)) out[i] = darken(c0, 0.16);
-    }
-  }
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    const c2 = out[y * w + x]; if (!c2) continue;
-    g.fillStyle = c2; g.fillRect(flip ? w - 1 - x : x, y, 1, 1);
-  }
+  const ik = name.startsWith('i_') ? IKON[name.slice(2)] : null, s = ik ? { w: 18, h: 18, n: 1, dx: -1, dy: -1 } : FIG[name];
+  if (!s) return null;
+  const P = Pix(s.w, s.h);
+  if (ik) { const Q = Pix(16, 16); ik(Q); P.lagg(Q, 1, 1); } else s.rita(P, Math.max(0, Math.min(fi | 0, s.n - 1)), swap);
+  P.kontur();
+  const k = P.canvas(flip); k.dx = s.dx; k.dy = s.dy;
   return k;
 }
 // en pixelrak linje (Bresenham), utan utjämning – till drakens linor
@@ -145,12 +111,13 @@ export function sprite(name, fi = 0, swap = null, flip = false) {
   if (k === undefined) { k = build(name, fi, swap, flip); sprCache.set(key, k); }
   return k;
 }
-export const frames = (name) => SPR[name]?.f.length || 0;
+export const frames = (name) => FIG[name]?.n || 1;
 export function spr(c, name, x, y, o = {}) {
   const k = sprite(name, o.f | 0, o.swap || null, !!o.flip);
   if (!k) return;
   if (o.alpha != null) { c.save(); c.globalAlpha = o.alpha; }
-  c.drawImage(k, Math.round(o.center ? x - k.width / 2 : x), Math.round(o.center ? y - k.height / 2 : y));
+  // dx/dy: bilderna är större än de gamla, så de läggs kring samma fäste (fötter, mitt eller ögla)
+  c.drawImage(k, Math.round(o.center ? x - k.width / 2 : x + k.dx), Math.round(o.center ? y - k.height / 2 : y + k.dy));
   if (o.alpha != null) c.restore();
 }
 export const sprSize = (name) => { const k = sprite(name); return k ? { w: k.width, h: k.height } : { w: 0, h: 0 }; };
@@ -273,7 +240,7 @@ export function pennant(c, cx, y, label, col = PAL.red1) {
 
 // en ikon ur sprite-arket (16×16)
 export function icon(c, name, x, y, o = {}) {
-  if (SPR['i_' + name]) { spr(c, 'i_' + name, x, y, o); return; }
+  if (IKON[name]) { spr(c, 'i_' + name, x, y, o); return; }
   rect(c, x + 2, y + 2, 12, 12, PAL.ink3); text(c, name[0].toUpperCase(), x + 8, y + 4, { align: 'c', color: PAL.gold1 });
 }
 export { textW };
