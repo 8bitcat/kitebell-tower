@@ -93,5 +93,5 @@
 - 2026-12-23 Mätningen: alla världar öppna och allt köpt dag 2–3, fjädrarna hade inget att gå till och efter dag 7 kom inget nytt. Därför rummen, dörrarna, åtta drakar, sex följeslagare och fjorton dagliga vindar.
 - 2026-12-23 Priserna på det som redan fanns (drakdelar, Nattdraken, köpen) är oförändrade. Rummen kostar 40–440 fjädrar för möbeln och 300–1 170 för vimplarna.
 - 2026-12-23 Den som spelade före 1.4 behåller alla världar öppna (`fri`), och den brutna sviten räknas vidare.
-- 2026-12-23 Våning 51, 57 och 59 gick inte att klara utan dubbelhopp, och inte heller 61, 82 och 89 i andra varvet. Rättade i `world.js` (`RATTA`) och provade med `tools/klarbar.mjs`.
+- 2026-12-23 Våning 51, 57 och 59 gick inte att klara utan dubbelhopp, och inte heller 61, 82, 89 och 106 i andra varvet. Rättade i `world.js` (`RATTA`) och provade med `tools/klarbar.mjs`.
 - 2026-12-23 Startpaketet står först i butiken, sedan de permanenta köpen och sist fjäderkorgen. Högst ett erbjudande per spelpass.

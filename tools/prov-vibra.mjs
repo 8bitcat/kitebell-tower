@@ -12,7 +12,7 @@ pg.on('pageerror', (e) => fel.push('pageerror: ' + e.message));
 await pg.route('**/stats.8bitcat.io/**', (r) => r.fulfill({ status: 204, body: '' }));
 await pg.addInitScript(() => {
   window.__vinter = 0;   // vintern har ett eget prov (prov-vinter.mjs)
-  localStorage.setItem('kitebell.save', JSON.stringify({ v: 1, feathers: 420, rung: 12, best: 700, seen: { tut: 1, first: 1, ny11: 1, ny12: 1, atGuide: 1 }, sessions: 4 }));
+  localStorage.setItem('kitebell.save', JSON.stringify({ v: 1, feathers: 420, rung: 12, best: 700, seen: { tut: 1, first: 1, ny11: 1, ny12: 1, ny14: 1, atGuide: 1 }, sessions: 4 }));
   localStorage.setItem('kitebell.notis', JSON.stringify({ asked: true }));
   window.__buzz = [];
   window.Capacitor = { isNativePlatform: () => true, Plugins: { Haptics: { impact: (o) => window.__buzz.push(o.style), notification: (o) => window.__buzz.push(o.type) } } };

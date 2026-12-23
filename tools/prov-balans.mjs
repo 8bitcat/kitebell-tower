@@ -11,7 +11,7 @@ pg.on('pageerror', (e) => fel.push('pageerror: ' + e.message + ' ' + (e.stack ||
 pg.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) fel.push('console: ' + m.text()); });
 await pg.route('**/*.8bitcat.io/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' }));
 await pg.goto(`http://127.0.0.1:${PORT}/?lang=${lang}&notch&prov`);
-await pg.waitForTimeout(1200);
+await pg.evaluate(() => { window.__prov = 1; }); await pg.waitForTimeout(1200);
 const shot = async (n) => { await pg.waitForTimeout(350); await pg.screenshot({ path: `shots/bal-${lang}-${n}.png` }); };
 const ok = (v, t) => { console.log(v ? 'ok ' : 'FEL', t); if (!v) fel.push(t); };
 // en spelare med 14 klockor och stängd dörr till Urverket
@@ -24,6 +24,16 @@ await pg.evaluate(() => { const K = window.__kb; K.G.queue = []; K.G.modal = 'do
 await pg.evaluate(() => { const S = window.__kb.S; for (let f = 0; f < 13; f++) S.rum[f] = S.rum[f] || 1; const G = window.__kb.G; G.modal = 'dorr'; G.mdata = { w: 2, har: 13, krav: 13, oppen: 1 }; }); await shot('06-dorr-oppen');
 await pg.evaluate(() => { const G = window.__kb.G; G.modal = 'dagens'; G.mdata = null; }); await shot('07-dagens');
 await pg.evaluate(() => { const G = window.__kb.G; G.modal = null; for (let f = 0; f < 59; f++) window.__kb.S.rum[f] = 2; window.__kb.startClimb(2); }); await pg.waitForTimeout(700); await shot('08-torn-inrett');
+// hela vägen i appen: klockan ringer, dörren är stängd, KLÄTTRA börjar i världen under, rummen öppnar dörren och nästa klättring går in i Urverket
+await pg.evaluate(() => { const K = window.__kb, S = K.S; S.rung = 17; S.rum = {}; for (let f = 0; f < 12; f++) S.rum[f] = 1; S.feathers = 0; K.G.queue = []; K.G.modal = null; K.startClimb(18); const W = K.current().W; W.x = 104; W.y = 19 * 480 + 24; W.vy = 0; W.ground = null; });
+await pg.waitForFunction(() => window.__kb.G.modal === 'dorr', null, { timeout: 8000 }).catch(() => {});
+ok(await pg.evaluate(() => { const G = window.__kb.G; return window.__kb.S.rung === 18 && G.modal === 'dorr' && G.mdata.har === 12 && G.mdata.krav === 13; }), 'dörren stannar klättringen efter klocka 19'); await shot('09-dorr-efter-klockan');
+await pg.evaluate(() => { const K = window.__kb; K.G.close(); K.G.queue = []; K.G.modal = null; K.startClimb(); }); ok(await pg.evaluate(() => Math.floor(window.__kb.current().W.y / 480) === 9), 'KLÄTTRA börjar på Molnträdgårdens första våning');
+await pg.evaluate(() => { const K = window.__kb; K.goHome(); K.S.feathers = 5000; K.G.queue = []; K.G.atTab = 'rum'; K.G.show('atelier'); }); await pg.waitForTimeout(400);
+const kn = await pg.evaluate(() => { const K = window.__kb, h = K.hits.find((x) => x.w === 66 && x.h >= 20 && x.h <= 28), r = document.getElementById('game').getBoundingClientRect(); return h && { x: r.left + (h.x + h.w / 2) * r.width / K.V.W, y: r.top + (h.y + h.h / 2) * r.height / K.V.H }; }); if (kn) await pg.mouse.click(kn.x, kn.y); await pg.waitForTimeout(400);
+await shot('10-efter-kop');
+ok(await pg.evaluate(() => { const K = window.__kb; return Object.keys(K.S.rum).length === 13 && K.G.modal === 'dorr' && !!K.G.mdata.oppen && !K.dorr(); }), 'trettonde rummet köps med ett tryck och öppnar dörren');
+await pg.evaluate(() => { const K = window.__kb; K.G.queue = []; K.G.modal = null; K.startClimb(); }); ok(await pg.evaluate(() => Math.floor(window.__kb.current().W.y / 480) === 19), 'klättringen fortsätter in i Urverket');
 for (let i = 0; i < (process.argv[3] === 'kort' ? 0 : 14); i++) {
   const dag = `2026-12-${String(12 + i).padStart(2, '0')}`; const q = await b.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true });
   q.on('pageerror', (e) => fel.push(dag + ' ' + e.message)); await q.route('**/*.8bitcat.io/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' }));

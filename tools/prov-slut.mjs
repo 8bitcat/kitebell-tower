@@ -25,7 +25,7 @@ const sida = async (save) => {
   await pg.waitForTimeout(700);
   return pg;
 };
-const seen = { tut: 1, first: 1, ny11: 1, ny12: 1, atGuide: 1, kedja: 1 };
+const seen = { tut: 1, first: 1, ny11: 1, ny12: 1, ny14: 1, atGuide: 1, kedja: 1 };
 
 // 1) en spelare på väg upp: våning 50 är Klockspelet
 let pg = await sida({ v: 1, feathers: 420, rung: 57, best: 27000, seen, sessions: 9 });

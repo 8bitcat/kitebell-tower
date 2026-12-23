@@ -29,8 +29,10 @@ await pg.evaluate(async () => {
     const bil = Math.min(...[ST.partCost('glid'), ST.partCost('magnet'), ST.rumLista()[0]?.c].filter((x) => x != null));
     if (W.ground && S.rung >= 1 && S.feathers >= bil && performance.now() - hem > 75000) { h('går hem för att köpa'); hem = performance.now() - 1400; K.goHome(); return; }
     if (W.ground) { if (ner && W.t > till + 0.05) { ev('pointerup'); ner = false; return; } if (ner) return;
-      let best = null; for (const g of GL) { const y = prova(W, g); if (y != null && y > W.y + 4 && (!best || y > best.y + 2)) best = { y, g }; }
-      if (!best && W.t - (W._sist || 0) > 6) { const g = GL[Math.floor(Math.random() * 6)]; if (prova(W, g) != null) best = { g }; }
+      // ett hopp duger om det också går bra några hundradelar senare. Utan nytt rekord på tolv sekunder provar hon något annat, som en människa
+      if (W.best > (R._topp || 0) + 20) { R._topp = W.best; R._nar = W.t; } const vilse = W.t - (R._nar || 0) > 12 && Math.random() < 0.5, sen = { ...W, winds: new Set(), got: new Set(W.got) }; for (let i = 0; i < 4; i++) step(sen, { press: false, hold: false }, 1 / 60);
+      let best = null; const val = []; for (const g of GL) { const y = prova(W, g); if (y == null || prova(sen, g) == null) continue; val.push(g); if (y > W.y + 4 && (!best || y > best.y + 2)) best = { y, g }; }
+      if (vilse || (!best && W.t - (W._sist || 0) > 3)) best = val.length ? { g: val[Math.floor(Math.random() * val.length)] } : null;
       if (best) { W._sist = W.t; W._g = best.g; W._gt = 0; W._lt = W.t; ev('pointerdown'); ner = true; till = W.t; setTimeout(() => { if (W._g < 9) { ev('pointerup'); ner = false; } }, 70); } }
     else if (W.vy < 0) { W._gt = (W._gt || 0) + (W.t - (W._lt || W.t)); if (!ner && W._gt < W._g) { ev('pointerdown'); ner = true; } else if (ner && W._gt >= W._g) { ev('pointerup'); ner = false; } }
     W._lt = W.t;

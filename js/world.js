@@ -49,8 +49,8 @@ export function makeTower(seedStr, o = {}) {
 }
 
 // Tre våningar gick inte att klara utan dubbelhopp (tools/klarbar.mjs, 23 dec): 51 och 59 har en uppvind mitt i enda vägen
-// och 57 en glipa som är 4 px för bred. I andra varvet gällde det 61, 82 och 89. Våningsindex → avsats att flytta, eller uppvind att ta bort.
-const RATTA = { 50: { vind: 0 }, 56: { avsats: 2, dx: 16 }, 58: { vind: 0 }, 60: { avsats: 3, dx: 16 }, 81: { avsats: 5, dx: -16 }, 88: { avsats: 2, dx: -16 } };
+// och 57 en glipa som är 4 px för bred. I andra varvet gällde det 61, 82, 89 och 106. Våningsindex → avsats att flytta, eller uppvind att ta bort.
+const RATTA = { 50: { vind: 0 }, 56: { avsats: 2, dx: 16 }, 58: { vind: 0 }, 60: { avsats: 3, dx: 16 }, 81: { avsats: 5, dx: -16 }, 88: { avsats: 2, dx: -16 }, 105: { avsats: 7, dx: -16 } };
 const HUVUD = hashStr('kitebell');
 // så långt i sidled ett hopp med grundglidet räcker när nästa avsats ligger h px högre (hoppets topp är 75 px)
 const racker = (h) => 23 + 2.18 * Math.max(0, 75 - h);

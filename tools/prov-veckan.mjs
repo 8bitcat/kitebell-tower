@@ -14,7 +14,7 @@ await pg.route('**/stats.8bitcat.io/**', (r) => r.fulfill({ status: 204, body: '
 await pg.route('**/kitebell.8bitcat.io/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true,"kod":"482915","vanner":[]}' }));
 await pg.addInitScript(() => {
   window.__vinter = 0; window.__prov = 1;
-  localStorage.setItem('kitebell.save', JSON.stringify({ v: 1, feathers: 420, rung: 12, best: 700, seen: { tut: 1, first: 1, ny11: 1, ny12: 1, atGuide: 1, kedja: 1 }, sessions: 4 }));
+  localStorage.setItem('kitebell.save', JSON.stringify({ v: 1, feathers: 420, rung: 12, best: 700, seen: { tut: 1, first: 1, ny11: 1, ny12: 1, ny14: 1, atGuide: 1, kedja: 1 }, sessions: 4 }));
   localStorage.setItem('kitebell.notis', JSON.stringify({ asked: true }));
 });
 const check = (n, v) => { ok.push(`${v ? '✓' : '✗'} ${n}`); if (!v) fel.push('fel: ' + n); };
@@ -31,9 +31,9 @@ await pg.waitForTimeout(800);
 await kb(() => { const G = window.__kb.G; G.queue = []; G.modal = null; G.show('dagens'); });
 await pg.waitForTimeout(600);
 await pg.screenshot({ path: 'shots/veckan-1-dagens.png' });
-// Klättra-knappen för veckan: den gröna knappen 56 bred
+// Klättra-knappen för veckan: den gröna knappen 55 bred
 const hs = await kb(() => window.__kb.hits.map((h) => ({ x: h.x, y: h.y, w: h.w, h: h.h })));
-const k = hs.find((h) => h.w === 52 && h.h >= 22 && h.h <= 26);
+const k = hs.find((h) => h.w === 55 && h.h >= 22 && h.h <= 26);
 check('veckans Klättra-knapp finns', !!k);
 if (k) await tap(k);
 await pg.waitForTimeout(800);

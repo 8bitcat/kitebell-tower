@@ -14,7 +14,7 @@ await pg.route('**/stats.8bitcat.io/**', (r) => r.fulfill({ status: 204, body: '
 await pg.route('**/kitebell.8bitcat.io/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true,"kod":"482915","vanner":[]}' }));
 await pg.addInitScript(() => {
   window.__vinter = 0; window.__prov = 1;
-  if (!localStorage.getItem('kitebell.save')) localStorage.setItem('kitebell.save', JSON.stringify({ v: 1, feathers: 420, rung: 12, best: 700, seen: { tut: 1, first: 1, ny11: 1, ny12: 1, atGuide: 1, kedja: 1 }, sessions: 4 }));
+  if (!localStorage.getItem('kitebell.save')) localStorage.setItem('kitebell.save', JSON.stringify({ v: 1, feathers: 420, rung: 12, best: 700, seen: { tut: 1, first: 1, ny11: 1, ny12: 1, ny14: 1, atGuide: 1, kedja: 1 }, sessions: 4 }));
   localStorage.setItem('kitebell.notis', JSON.stringify({ asked: true }));
 });
 const check = (n, v) => { ok.push(`${v ? '✓' : '✗'} ${n}`); if (!v) fel.push('fel: ' + n); };

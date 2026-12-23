@@ -19,7 +19,7 @@ await pg.route('**/stats.8bitcat.io/**', (r) => r.fulfill({ status: 204, body: '
 await pg.addInitScript(() => {
   window.__vinter = 0;   // vintern har ett eget prov (prov-vinter.mjs)
   const d = (n) => { const x = new Date(); x.setDate(x.getDate() - n); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
-  if (!localStorage.getItem('kitebell.save')) localStorage.setItem('kitebell.save', JSON.stringify({ v: 1, feathers: 420, rung: 12, best: 700, seen: { tut: 1, first: 1, ny11: 1, ny12: 1, atGuide: 1 }, sessions: 4, streak: { n: 5, last: d(1), best: 5, freeze: '' }, gift: { i: 2, last: d(1) }, offers: [{ k: 'startpaket', t: Date.now(), until: Date.now() + 72 * 3600e3 }] }));
+  if (!localStorage.getItem('kitebell.save')) localStorage.setItem('kitebell.save', JSON.stringify({ v: 1, feathers: 420, rung: 12, best: 700, seen: { tut: 1, first: 1, ny11: 1, ny12: 1, ny14: 1, atGuide: 1 }, sessions: 4, streak: { n: 5, last: d(1), best: 5, freeze: '' }, gift: { i: 2, last: d(1) }, offers: [{ k: 'startpaket', t: Date.now(), until: Date.now() + 72 * 3600e3 }] }));
   localStorage.setItem('kitebell.notis', JSON.stringify({ asked: true }));
 });
 await pg.goto(`http://127.0.0.1:${PORT}/?lang=${lang}&notch&prov`);
